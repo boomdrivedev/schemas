@@ -1,0 +1,212 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "What version 3's event shares: an entry's signed part as boom wrote it, its signature, the bodies that it names first, the files that it names first, and the signed part of a version of a change record. Version 3 holds a version of a change record that names no unit, bolt or approval, which version 1's `Recorded` names.",
+  "$defs": {
+    "signed": {
+      "description": "The entry's signed part, one JSON object as one string, exactly as boom wrote it: a signature covers these bytes. It holds no number of the log and no hash of another event. The definition named for each event, in snake case with `_entry`, describes what its signed part holds: `recorded_entry` for `v3.Recorded`.",
+      "type": "string",
+      "minLength": 1
+    },
+    "signature": {
+      "description": "The entry's armored SSH signature over its signed part, in the namespace boom, or null for an entry that a person or an agent makes with no signature.",
+      "type": ["string", "null"]
+    },
+    "blobs": {
+      "description": "The body of each version that the entry names and that no event before it carries, each once. An event of an older boom, with no files, carries each blob that its entry names first here, a body or a file.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/blob"
+      }
+    },
+    "blob": {
+      "description": "A blob that an event carries: a body, or a file that an older boom's event carried, named by its fingerprint.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fingerprint", "bytes"],
+      "properties": {
+        "fingerprint": {
+          "description": "The SHA-256 of the blob's bytes, 64 lowercase hexadecimal characters.",
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "bytes": {
+          "description": "The blob's bytes in base64.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9+/]*={0,2}$"
+        }
+      }
+    },
+    "files": {
+      "description": "Each file that the entry names and that no event before it names, each once: a file of an origin, a narrative's image or a file of a change record. Its bytes are not in the event: they lie beside the store, by their fingerprint.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/file"
+      }
+    },
+    "file": {
+      "description": "A file that an entry names, by its fingerprint, and its size.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fingerprint", "size"],
+      "properties": {
+        "fingerprint": {
+          "description": "The SHA-256 of the file's bytes, 64 lowercase hexadecimal characters.",
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "size": {
+          "description": "The file's size in bytes.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      }
+    },
+    "actor": {
+      "description": "Who made an entry: a person, by their name, whose act is signed, or an agent, by its provenance. It names one of `person` and `agent`, and never both.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "person": {
+          "description": "The person, by the name the store registers, kebab case.",
+          "type": "string"
+        },
+        "agent": {
+          "description": "An agent, by the session or run that it names.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["provenance"],
+          "properties": {
+            "provenance": {
+              "description": "The session or run.",
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "read_up_to": {
+      "description": "How far a signer had read the log: the number of the newest event that the store had fixed, and the tree's head there.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["number", "head"],
+      "properties": {
+        "number": {
+          "description": "The event's number, 0 for a log of no event.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "head": {
+          "description": "The tree's head at that event.",
+          "type": "string"
+        }
+      }
+    },
+    "change_file": {
+      "description": "A file of a change's folder, by its path in the folder and the SHA-256 of its bytes.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256"],
+      "properties": {
+        "path": {
+          "description": "Its path in the change's folder, with `/` between its parts.",
+          "type": "string"
+        },
+        "sha256": {
+          "description": "The SHA-256 of its bytes, 64 hexadecimal characters.",
+          "type": "string"
+        }
+      }
+    },
+    "change": {
+      "description": "A version of a change record: the change, its base, the claims it covers and its files. It names no unit, bolt or approval.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repository", "name", "version", "covers", "files"],
+      "properties": {
+        "repository": {
+          "description": "The repository of the change, kebab case.",
+          "type": "string"
+        },
+        "name": {
+          "description": "The change's name, kebab case.",
+          "type": "string"
+        },
+        "version": {
+          "description": "The version: the first 12 hexadecimal characters of the fingerprint of the rest.",
+          "type": "string"
+        },
+        "base": {
+          "description": "The version it amends; null or absent for a first version.",
+          "type": ["string", "null"]
+        },
+        "covers": {
+          "description": "The claims it covers, each `<name>@<version>`.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "files": {
+          "description": "The files of the change's folder, sorted by path.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/change_file"
+          }
+        }
+      }
+    },
+    "recorded_entry": {
+      "description": "The signed part of a `v3.Recorded` event: an agent's record of a version of a change record.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["format", "act", "at", "actor", "change"],
+      "properties": {
+        "format": {
+          "description": "The format of every entry.",
+          "type": "string",
+          "const": "boom-entry/1"
+        },
+        "act": {
+          "description": "The act.",
+          "type": "string",
+          "const": "recorded"
+        },
+        "at": {
+          "description": "When it was made, in Unix seconds, as its maker's clock read.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "rules": {
+          "description": "The rule set it was written under, by which boom judges it; absent for rule set 0, written before entries named their rule set.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "actor": {
+          "description": "Who made it.",
+          "$ref": "#/$defs/actor"
+        },
+        "read_up_to": {
+          "description": "For a signed act of rule set 2 or later, how far its signer had read. A signed act names both `read_up_to` and `signers_last_act`, or neither.",
+          "$ref": "#/$defs/read_up_to"
+        },
+        "signers_last_act": {
+          "description": "For a signed act of rule set 2 or later, the act hash of its signer's last signed act, or null where they signed none. A signed act names both `read_up_to` and `signers_last_act`, or neither.",
+          "type": ["string", "null"]
+        },
+        "change": {
+          "description": "The version of the change record.",
+          "$ref": "#/$defs/change"
+        },
+        "origin": {
+          "description": "The commit that the change's folder came from, `git:<repository>@<commit>:<path>`.",
+          "type": "string"
+        }
+      }
+    }
+  }
+}
