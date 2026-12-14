@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Repositories planned",
+  "description": "A planning run planned these repositories, from a brief read after the entries of Boom's store that `boom_point` counts. The run writes it with its result alone: in one commit with the proposal, the joined changes and the next elaborations that it writes, after them, or by itself where it proposes nothing, and never at its launch or on its failure.",
+  "x-permission": "rollway.propose",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["repositories", "place", "boom_point", "at"],
+  "properties": {
+    "repositories": {
+      "description": "Each repository the run planned, whether it proposed work there or nothing.",
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "shared.schema.json#/$defs/repository" }
+    },
+    "place": {
+      "description": "The planning run's place, or null where its brief named none.",
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "boom_point": { "$ref": "shared.schema.json#/$defs/boom_point" },
+    "at": { "description": "When the run wrote it.", "$ref": "shared.schema.json#/$defs/time" }
+  },
+  "examples": [
+    {
+      "repositories": ["boomdrivedev/boomdrive-cloud", "boomdrivedev/timber"],
+      "place": "0af7651916cd43dd8448eb211c80319c",
+      "boom_point": 4725,
+      "at": "2026-12-10T09:00:00Z"
+    },
+    {
+      "repositories": ["boomdrivedev/flume"],
+      "place": null,
+      "boom_point": 0,
+      "at": "2026-12-10T09:05:00Z"
+    }
+  ]
+}

@@ -1,0 +1,2017 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "What version 6's events share: the names and values of a branch's records, each document and each line of its logs as sluice writes them less the host's own parts, a write's put, appended line and removal, and a signed run's envelope.",
+  "$defs": {
+    "repository": {
+      "description": "The repository, as sluice names it: owner/name from the address of its origin, else its folder's name.",
+      "type": "string",
+      "pattern": "^[^/]+(/[^/]+)?$"
+    },
+    "branch": { "description": "A branch, by its name in git.", "type": "string", "minLength": 1 },
+    "revision": {
+      "description": "A commit, by its full id: 40 hexadecimal digits for SHA-1, or 64 for SHA-256.",
+      "type": "string",
+      "pattern": "^([0-9a-f]{40}|[0-9a-f]{64})$"
+    },
+    "submission_number": {
+      "description": "A submission, by the number that the branch's records give it.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "count": {
+      "description": "A count, a whole number from 0.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "time": {
+      "description": "A time, by RFC 3339 with its offset, as sluice host's clock read it.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "place": {
+      "description": "A place sluice made, by its name: segments joined by /, none empty, with no leading /, as sluice/try/<branch>/<n>. A place named by a path on the host is the host's own, and is no place here.",
+      "type": "string",
+      "pattern": "^[^/]+(/[^/]+)*$"
+    },
+    "repository_path": {
+      "description": "A path in the repository, relative to its top, with no leading /.",
+      "type": "string",
+      "pattern": "^[^/]"
+    },
+    "host": {
+      "description": "An instance of sluice, by the name its peers know it by.",
+      "type": "string",
+      "minLength": 1
+    },
+    "home": {
+      "description": "A home of a branch's queue: here, for a host's own files, or a remote's name.",
+      "type": "string",
+      "minLength": 1
+    },
+    "check": {
+      "description": "A check or a task, by the name the branch's gate gives it.",
+      "type": "string",
+      "minLength": 1
+    },
+    "system": {
+      "description": "A system, by the name the branch's policy gives it.",
+      "type": "string",
+      "minLength": 1
+    },
+    "key": {
+      "description": "A check's key: the task runner's hash of its inputs.",
+      "type": "string",
+      "minLength": 1
+    },
+    "git_ref": {
+      "description": "A ref, by its full name in git.",
+      "type": "string",
+      "minLength": 1
+    },
+    "outcome": {
+      "description": "A check's result: pass or fail.",
+      "type": "string",
+      "enum": ["pass", "fail"]
+    },
+    "submission_state": {
+      "description": "A submission's state: queued; waiting on a submission it lands after; testing; passed; landing; refused, its landing refused by the forge; landed; failed, blamed for a failure; conflict; or withdrawn.",
+      "type": "string",
+      "enum": [
+        "queued",
+        "waiting",
+        "testing",
+        "passed",
+        "landing",
+        "refused",
+        "landed",
+        "failed",
+        "conflict",
+        "withdrawn"
+      ]
+    },
+    "queue_step": {
+      "description": "A step of the queue: intake, combine, gate or land.",
+      "type": "string",
+      "enum": ["intake", "combine", "gate", "land"]
+    },
+    "way_back": {
+      "description": "A way back: blamed or conflicting, which sends work back to its submitter, or a refused push or a check with no outcome, which leaves it in its step.",
+      "type": "string",
+      "enum": ["blamed", "conflicting", "a refused push", "a check with no outcome"]
+    },
+    "candidate_state": {
+      "description": "A combination's state: formed, testing, passed, failed, timed out, or not passed where a run no host took ended at its time limit.",
+      "type": "string",
+      "enum": ["formed", "testing", "passed", "failed", "timed-out", "not-passed"]
+    },
+    "run_state": {
+      "description": "A run's state, moving only forward: open, claimed, running, ended or closed.",
+      "type": "string",
+      "enum": ["open", "claimed", "running", "ended", "closed"]
+    },
+    "home_state": {
+      "description": "A home's state: open, moving, or closed.",
+      "type": "string",
+      "enum": ["open", "moving", "closed"]
+    },
+    "submitter": {
+      "description": "Who submitted: the agent and the work, by the driver's names. A path on the host and a session are the host's own, and are not here.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["agent", "worktree"],
+      "properties": {
+        "agent": { "description": "The agent that submitted.", "type": "string", "minLength": 1 },
+        "worktree": {
+          "description": "The work submitted, as its driver names it: a checkout's branch, or a pull request's pull/<n>.",
+          "type": "string",
+          "minLength": 1
+        },
+        "head": {
+          "description": "The branch a pull request was opened from; absent for a worktree's own submission.",
+          "$ref": "#/$defs/branch"
+        },
+        "host": { "description": "The instance the submit ran on.", "$ref": "#/$defs/host" }
+      }
+    },
+    "contested": {
+      "description": "A submission contested in a conflict, with who submitted it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "from"],
+      "properties": {
+        "id": { "$ref": "#/$defs/submission_number" },
+        "from": { "$ref": "#/$defs/submitter" }
+      }
+    },
+    "covering_verdict": {
+      "description": "The verdict that covers a branch's revision: the revision of the branch whose landing named it, its result, and how many checks it ran and replayed.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["at", "result", "ran", "replayed"],
+      "properties": {
+        "at": {
+          "description": "The branch's revision that landed on it.",
+          "$ref": "#/$defs/revision"
+        },
+        "result": {
+          "description": "Its result, in words: passed.",
+          "type": "string",
+          "minLength": 1
+        },
+        "ran": { "description": "How many checks it ran.", "$ref": "#/$defs/count" },
+        "replayed": { "description": "How many checks it replayed.", "$ref": "#/$defs/count" }
+      }
+    },
+    "not_run": {
+      "description": "A check a run did not judge, with why, and the key of the record that is missing where the check profile names one.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["task", "reason"],
+      "properties": {
+        "task": { "$ref": "#/$defs/check" },
+        "reason": { "description": "Why, for the person told of it.", "type": "string" },
+        "key": {
+          "description": "The key of the task runner's record that is missing.",
+          "$ref": "#/$defs/key"
+        }
+      }
+    },
+    "run_detail": {
+      "description": "What a runner said of a whole run beyond its results, which is shown and never read for a verdict.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "took_ms": {
+          "description": "How long the run took, in milliseconds.",
+          "$ref": "#/$defs/count"
+        },
+        "estimate_ms": {
+          "description": "How long the runner estimates it would have taken with nothing replayed, in milliseconds.",
+          "$ref": "#/$defs/count"
+        },
+        "changed": {
+          "description": "The files the runner took as changed.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/repository_path" }
+        }
+      }
+    },
+    "unproven_key": {
+      "description": "A replay that no counted pass proves, with its key and why none does.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["task", "key", "why"],
+      "properties": {
+        "task": { "$ref": "#/$defs/check" },
+        "key": { "$ref": "#/$defs/key" },
+        "why": { "description": "Why no counted pass proves it.", "type": "string" }
+      }
+    },
+    "recorded": {
+      "description": "A result recorded under a key, as a submitter is pointed at it. Where its output is kept, and a session's worktree, are the host's own, and are not here.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["outcome", "at", "branch", "combination"],
+      "properties": {
+        "outcome": { "$ref": "#/$defs/outcome" },
+        "at": { "description": "When it was recorded.", "$ref": "#/$defs/time" },
+        "branch": { "description": "The branch whose run recorded it.", "$ref": "#/$defs/branch" },
+        "combination": {
+          "description": "The combination it was recorded for.",
+          "$ref": "#/$defs/revision"
+        },
+        "host": { "description": "The instance that ran it.", "$ref": "#/$defs/host" }
+      }
+    },
+    "flaky_key": {
+      "description": "A task read as failed because its key holds a pass and a fail: what this run observed, and the newest result at the key that says otherwise.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["here", "other"],
+      "properties": {
+        "here": { "description": "What this run observed.", "$ref": "#/$defs/outcome" },
+        "at": { "description": "When this run's result was recorded.", "$ref": "#/$defs/time" },
+        "host": {
+          "description": "The instance that ran this run's check.",
+          "$ref": "#/$defs/host"
+        },
+        "other": {
+          "description": "The newest result recorded at the key that says otherwise.",
+          "$ref": "#/$defs/recorded"
+        }
+      }
+    },
+    "failed_task": {
+      "description": "A required check that failed, or was left with no result. Where what it printed is kept is the host's own, and is not here.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["task"],
+      "properties": {
+        "task": { "$ref": "#/$defs/check" },
+        "hash": {
+          "description": "Its key; absent for a check no run gave a key.",
+          "$ref": "#/$defs/key"
+        },
+        "flaky": { "description": "Its key held a pass and a fail.", "$ref": "#/$defs/flaky_key" },
+        "system": {
+          "description": "The system it failed on, or was missing on.",
+          "$ref": "#/$defs/system"
+        },
+        "not_run": {
+          "description": "Why the check could not run, or why no host took its run.",
+          "type": "string"
+        },
+        "failed_by": {
+          "description": "The tasks it depends on that ran and failed.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/check" }
+        },
+        "unsigned": {
+          "description": "Why the combination's tree does not bear out the check's key.",
+          "type": "string"
+        },
+        "unsigned_pass": {
+          "description": "Why no signed result the gate counts bears out the check's pass.",
+          "type": "string"
+        }
+      }
+    },
+    "tested": {
+      "description": "The combination a submission was tested in: its commit, the branch's revision it was formed on, and its submissions in order.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["combination", "on", "submissions"],
+      "properties": {
+        "combination": { "$ref": "#/$defs/revision" },
+        "on": {
+          "description": "The branch's revision it was formed on.",
+          "$ref": "#/$defs/revision"
+        },
+        "submissions": {
+          "description": "Its submissions, in order.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/submission_number" }
+        }
+      }
+    },
+    "conflict_record": {
+      "description": "A conflict: the paths it is on, and each submission contested.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["paths", "with"],
+      "properties": {
+        "paths": {
+          "description": "The paths in conflict.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/repository_path" }
+        },
+        "with": {
+          "description": "Each submission contested.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/contested" }
+        }
+      }
+    },
+    "withdrawal": {
+      "description": "A withdrawal: by whom, when, and the instance a hand-over of the branch's intake went to where it withdrew the submission.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["by", "at"],
+      "properties": {
+        "by": { "description": "Who withdrew it.", "type": "string", "minLength": 1 },
+        "at": { "$ref": "#/$defs/time" },
+        "handed_over_to": {
+          "description": "The instance that takes the branch's pull requests in, where a hand-over of its intake withdrew it.",
+          "$ref": "#/$defs/host"
+        }
+      }
+    },
+    "hold": {
+      "description": "What a passed submission waits for: the deeper combination under test, by its submissions, and when the hold runs out.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["by", "until"],
+      "properties": {
+        "by": {
+          "description": "The submissions of the deeper combination.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/submission_number" }
+        },
+        "until": { "description": "When the hold runs out.", "$ref": "#/$defs/time" }
+      }
+    },
+    "beside": {
+      "description": "Work no required check reads at the branch's revision: landed beside the chain where it names nothing, or waiting behind the entry it names, for why: read, where a formed combination's checks would read it, or conflict, where it does not merge cleanly with the work of that entry.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "behind": {
+          "description": "The entry it waits behind.",
+          "$ref": "#/$defs/submission_number"
+        },
+        "why": { "description": "Why it waits.", "type": "string", "enum": ["read", "conflict"] }
+      }
+    },
+    "kept_way_back": {
+      "description": "A way back that left a submission in its step, with its first time and how many times it came.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "first", "times"],
+      "properties": {
+        "name": { "$ref": "#/$defs/way_back" },
+        "first": { "$ref": "#/$defs/time" },
+        "times": {
+          "description": "How many times it came.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      }
+    },
+    "in_step": {
+      "description": "The step a submission stands in, since when, and each way back that left it there.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "since"],
+      "properties": {
+        "name": { "$ref": "#/$defs/queue_step" },
+        "since": { "$ref": "#/$defs/time" },
+        "ways_back": {
+          "description": "Each way back that left it there.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/kept_way_back" }
+        }
+      }
+    },
+    "sent_back": {
+      "description": "The way back that sent a submission's work back, and when.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "at"],
+      "properties": { "name": { "$ref": "#/$defs/way_back" }, "at": { "$ref": "#/$defs/time" } }
+    },
+    "submission": {
+      "description": "A submission's document, submissions/<n>.json while it lives and .finished/<n>.json once it is finished, in sluice's form sluice/submission@1. Its trace context, its span, and where its runs' output is kept are the host's own, and are not here.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "id",
+        "branch",
+        "head",
+        "from",
+        "submitted",
+        "after",
+        "priority",
+        "attempt",
+        "state"
+      ],
+      "properties": {
+        "schema": { "description": "The document's form.", "const": "sluice/submission@1" },
+        "id": { "$ref": "#/$defs/submission_number" },
+        "branch": { "description": "The branch it was submitted to.", "$ref": "#/$defs/branch" },
+        "head": { "description": "The commit submitted.", "$ref": "#/$defs/revision" },
+        "from": { "$ref": "#/$defs/submitter" },
+        "submitted": { "description": "When it was submitted.", "$ref": "#/$defs/time" },
+        "after": {
+          "description": "The submissions it lands after.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/submission_number" }
+        },
+        "priority": {
+          "description": "Its priority: a higher number lands sooner.",
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "attempt": {
+          "description": "How many times its work has been submitted to the branch, this time counted.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "state": { "$ref": "#/$defs/submission_state" },
+        "tested": {
+          "description": "The combination it was last tested in.",
+          "$ref": "#/$defs/tested"
+        },
+        "result": {
+          "description": "Its combination's result, in words.",
+          "type": "string",
+          "minLength": 1
+        },
+        "failed": {
+          "description": "The checks its combination failed.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/failed_task" }
+        },
+        "conflict": { "$ref": "#/$defs/conflict_record" },
+        "withdrawn": { "$ref": "#/$defs/withdrawal" },
+        "landed_as": { "description": "The commit that landed it.", "$ref": "#/$defs/revision" },
+        "landed_elsewhere": {
+          "description": "Landed by a landing this queue did not make, found when the branch already held its work.",
+          "type": "boolean"
+        },
+        "was": {
+          "description": "Its number in the home it was carried from.",
+          "$ref": "#/$defs/submission_number"
+        },
+        "carried_from": {
+          "description": "The home it was carried from, beside was.",
+          "$ref": "#/$defs/home"
+        },
+        "held": {
+          "description": "Passed and waiting to land with a deeper combination.",
+          "$ref": "#/$defs/hold"
+        },
+        "subject": {
+          "description": "The submitter's words for what lands.",
+          "type": "string",
+          "minLength": 1
+        },
+        "beside": { "$ref": "#/$defs/beside" },
+        "covered_by": {
+          "description": "For work landed beside the chain, the verdict that covered the revision it landed on.",
+          "$ref": "#/$defs/covering_verdict"
+        },
+        "act": {
+          "description": "The first head of the act it was submitted in, where the act gave several.",
+          "$ref": "#/$defs/submission_number"
+        },
+        "drive": {
+          "description": "The drive its work belongs to, as its submit named it.",
+          "type": "string",
+          "minLength": 1
+        },
+        "under_test_ms": {
+          "description": "The milliseconds a combination holding it was under test.",
+          "$ref": "#/$defs/count"
+        },
+        "under_test_since": {
+          "description": "Since when a combination holding it is under test.",
+          "$ref": "#/$defs/time"
+        },
+        "runs_with_no_outcome": {
+          "description": "The runs of its combinations that decided nothing.",
+          "$ref": "#/$defs/count"
+        },
+        "step": { "$ref": "#/$defs/in_step" },
+        "sent_back": { "$ref": "#/$defs/sent_back" }
+      }
+    },
+    "finished_line": {
+      "description": "A line of the branch's finished index, finished.jsonl: a finished submission, its state, its work and its subject.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "state", "worktree"],
+      "properties": {
+        "id": { "$ref": "#/$defs/submission_number" },
+        "state": { "$ref": "#/$defs/submission_state" },
+        "worktree": {
+          "description": "Its work, as its driver names it.",
+          "type": "string",
+          "minLength": 1
+        },
+        "subject": { "description": "Its submission's subject.", "type": "string", "minLength": 1 }
+      }
+    },
+    "home_doc": {
+      "description": "A home's document, home.json, in sluice's form sluice/home@1: where the branch's queue lives, the revision whose policy chose it, and whether it is open, moving or closed.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "at", "state"],
+      "properties": {
+        "schema": { "description": "The document's form.", "const": "sluice/home@1" },
+        "at": { "$ref": "#/$defs/home" },
+        "chosen_at": {
+          "description": "The branch's revision whose policy chose it.",
+          "$ref": "#/$defs/revision"
+        },
+        "state": { "$ref": "#/$defs/home_state" },
+        "moving": {
+          "description": "While moving: where to, the revision whose policy named it, and since when.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["to", "since"],
+          "properties": {
+            "to": { "$ref": "#/$defs/home" },
+            "chosen_at": { "$ref": "#/$defs/revision" },
+            "since": { "$ref": "#/$defs/time" }
+          }
+        },
+        "came_from": {
+          "description": "The move that opened it: the home it came from, the instance whose own files that was, and each number carried, as it was there and as it is here.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["home", "carried"],
+          "properties": {
+            "home": { "$ref": "#/$defs/home" },
+            "host": { "$ref": "#/$defs/host" },
+            "carried": {
+              "description": "Each number carried, by its number there.",
+              "type": "object",
+              "additionalProperties": {
+                "description": "Its number here.",
+                "$ref": "#/$defs/submission_number"
+              }
+            }
+          }
+        },
+        "closed": {
+          "description": "Once closed: the home that took it, and each submission carried there by its number here.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["to", "carried"],
+          "properties": {
+            "to": { "$ref": "#/$defs/home" },
+            "carried": {
+              "description": "Each submission carried, by its number here.",
+              "type": "object",
+              "additionalProperties": {
+                "description": "Its number in the home that took it, and the instance whose own files that is.",
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["number"],
+                "properties": {
+                  "number": { "$ref": "#/$defs/submission_number" },
+                  "host": { "$ref": "#/$defs/host" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "claim": {
+      "description": "Who holds a run, an instance or a pool's job pool/<pool>/<n>, and when it claimed.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["by", "at"],
+      "properties": {
+        "by": {
+          "description": "The instance, or the pool's job, that holds it.",
+          "type": "string",
+          "minLength": 1
+        },
+        "at": { "$ref": "#/$defs/time" },
+        "dispatched": {
+          "description": "For a pool's claim, when its job was dispatched.",
+          "$ref": "#/$defs/time"
+        }
+      }
+    },
+    "check_outcome": {
+      "description": "One check's outcome at a run's end: passed, failed, unproven where a replay no counted pass proved, or none, with why.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["outcome"],
+      "properties": {
+        "outcome": {
+          "description": "The outcome.",
+          "type": "string",
+          "enum": ["passed", "failed", "unproven", "none"]
+        },
+        "why": { "description": "For none, why.", "type": "string" }
+      }
+    },
+    "ended": {
+      "description": "A run's end: when, each check it was given with its outcome, whether its time limit ended it, why it ended with nothing run, and whether no host took it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["at"],
+      "properties": {
+        "at": { "$ref": "#/$defs/time" },
+        "outcomes": {
+          "description": "Each check it was given, by its name, with its outcome.",
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/check_outcome" }
+        },
+        "timed_out": { "description": "Its time limit ended it.", "type": "boolean" },
+        "why": {
+          "description": "Why it ended with checks undecided or nothing run.",
+          "type": "string"
+        },
+        "untaken": {
+          "description": "It ended at the time limit with no live executor that may take it.",
+          "type": "boolean"
+        }
+      }
+    },
+    "lost_run": {
+      "description": "A run that left checks not run and judged nothing: the instance it was read on, its system, and each check it left not run.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["host", "not_run"],
+      "properties": {
+        "host": { "$ref": "#/$defs/host" },
+        "system": { "$ref": "#/$defs/system" },
+        "not_run": {
+          "description": "Each check it left not run, in the run's order.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/not_run" }
+        }
+      }
+    },
+    "system_run": {
+      "description": "One run of a combination: the required checks that need one system, or any one system.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["checks", "state"],
+      "properties": {
+        "system": {
+          "description": "The system its checks must pass on; absent for any one system.",
+          "$ref": "#/$defs/system"
+        },
+        "checks": {
+          "description": "The checks it runs.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/check" }
+        },
+        "state": { "$ref": "#/$defs/run_state" },
+        "place": { "description": "The place its claim named.", "$ref": "#/$defs/place" },
+        "run": {
+          "description": "The handle of its started checks, the run's name.",
+          "$ref": "#/$defs/place"
+        },
+        "no_replay": { "description": "Started again with no replay.", "type": "boolean" },
+        "declined": {
+          "description": "Each instance that turned the run down for what it lacks, by its name, with why.",
+          "type": "object",
+          "additionalProperties": { "description": "Why it turned the run down.", "type": "string" }
+        },
+        "lost": { "description": "Why its last run had no outcome.", "$ref": "#/$defs/lost_run" },
+        "opened": { "description": "When it was opened.", "$ref": "#/$defs/time" },
+        "claim": { "$ref": "#/$defs/claim" },
+        "running": { "description": "The run's own start.", "$ref": "#/$defs/time" },
+        "ended": { "$ref": "#/$defs/ended" },
+        "closed": { "description": "When nothing of it was left to do.", "$ref": "#/$defs/time" },
+        "follows": {
+          "description": "The run of the same combination it follows up, by its index.",
+          "$ref": "#/$defs/count"
+        },
+        "no_executor": {
+          "description": "The lead's last reading found no live executor that may take it.",
+          "type": "boolean"
+        }
+      }
+    },
+    "candidate": {
+      "description": "A combination: the branch's revision it was formed on, extended in order by its submissions. Where its runs' output is kept is the host's own, and is not here.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "on", "submissions", "revision", "state", "ran", "replayed"],
+      "properties": {
+        "id": {
+          "description": "The combination's id, as the branch's records give it.",
+          "type": "string",
+          "minLength": 1
+        },
+        "on": {
+          "description": "The branch's revision it was formed on.",
+          "$ref": "#/$defs/revision"
+        },
+        "submissions": {
+          "description": "Its submissions, in order.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/submission_number" }
+        },
+        "revision": { "description": "Its commit.", "$ref": "#/$defs/revision" },
+        "state": { "$ref": "#/$defs/candidate_state" },
+        "runs": {
+          "description": "Its runs, one for each system its checks need.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/system_run" }
+        },
+        "opened": { "description": "When it was chosen for testing.", "$ref": "#/$defs/time" },
+        "failed": {
+          "description": "The checks it failed.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/failed_task" }
+        },
+        "every_check": {
+          "description": "Started on a revision covered by no verdict, so every required check had to run.",
+          "type": "boolean"
+        },
+        "ran": { "description": "How many checks it ran.", "$ref": "#/$defs/count" },
+        "replayed": { "description": "How many checks it replayed.", "$ref": "#/$defs/count" },
+        "not_run_runs": {
+          "description": "Its runs in a row that left a check not run and failed none.",
+          "$ref": "#/$defs/count"
+        },
+        "passed_at": { "description": "When its verdict read passed.", "$ref": "#/$defs/time" },
+        "carries": {
+          "description": "The heads of the work landed beside the chain since it was formed, in order.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/revision" }
+        }
+      }
+    },
+    "landing_commit": {
+      "description": "One landing commit of a landing, for the submission it lands, and the combination whose verdict it landed on.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "commit", "tested"],
+      "properties": {
+        "id": { "$ref": "#/$defs/submission_number" },
+        "commit": { "$ref": "#/$defs/revision" },
+        "tested": { "$ref": "#/$defs/revision" }
+      }
+    },
+    "decided_record": {
+      "description": "An outcome decided for a submission: landed, failed, conflict, or refused by the forge. Where what a failed check printed is kept is the host's own, and is not here.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["outcome", "landed_as"],
+          "properties": {
+            "outcome": { "const": "landed" },
+            "landed_as": { "$ref": "#/$defs/revision" },
+            "beside": {
+              "description": "Landed beside the chain, with no check run.",
+              "type": "boolean"
+            },
+            "covered_by": { "$ref": "#/$defs/covering_verdict" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["outcome", "failed", "combination", "submissions", "timed_out"],
+          "properties": {
+            "outcome": { "const": "failed" },
+            "failed": {
+              "description": "The checks that failed.",
+              "type": "array",
+              "items": { "$ref": "#/$defs/check" }
+            },
+            "combination": { "$ref": "#/$defs/revision" },
+            "submissions": {
+              "description": "The combination's submissions.",
+              "type": "array",
+              "items": { "$ref": "#/$defs/submission_number" }
+            },
+            "timed_out": { "description": "Its time limit ended it.", "type": "boolean" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["outcome", "paths", "with"],
+          "properties": {
+            "outcome": { "const": "conflict" },
+            "paths": {
+              "description": "The paths in conflict.",
+              "type": "array",
+              "items": { "$ref": "#/$defs/repository_path" }
+            },
+            "with": {
+              "description": "Each submission contested.",
+              "type": "array",
+              "items": { "$ref": "#/$defs/contested" }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["outcome", "words"],
+          "properties": {
+            "outcome": { "const": "refused" },
+            "words": { "description": "The forge's words.", "type": "string" }
+          }
+        }
+      ]
+    },
+    "outbox_item": {
+      "description": "An outcome decided and not yet delivered: its notification, its submission, and the outcome.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "submission", "told"],
+      "properties": {
+        "id": {
+          "description": "The notification it is delivered under, <n>:<outcome>.",
+          "type": "string",
+          "minLength": 1
+        },
+        "submission": { "$ref": "#/$defs/submission_number" },
+        "told": { "$ref": "#/$defs/decided_record" }
+      }
+    },
+    "failed_release": {
+      "description": "A place whose release failed: what failed, how many times it was tried, when it last failed, whether it is tried no more, and the instance that made it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["place", "failed", "tries", "at"],
+      "properties": {
+        "place": { "$ref": "#/$defs/place" },
+        "failed": { "description": "What failed.", "type": "string" },
+        "tries": {
+          "description": "How many times its release was tried.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "at": { "$ref": "#/$defs/time" },
+        "stopped": { "description": "It is tried no more.", "type": "boolean" },
+        "host": { "$ref": "#/$defs/host" }
+      }
+    },
+    "branch_hold": {
+      "description": "A branch read at a revision that lacks the landing its records say it must contain, and since when.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["read", "lacks", "since"],
+      "properties": {
+        "read": { "$ref": "#/$defs/revision" },
+        "lacks": { "$ref": "#/$defs/revision" },
+        "since": { "$ref": "#/$defs/time" }
+      }
+    },
+    "key_hold": {
+      "description": "The branch held on a check whose key names a file the combination's tree does not hold.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["check", "file", "why", "at", "ids", "since"],
+      "properties": {
+        "check": { "$ref": "#/$defs/check" },
+        "file": { "description": "The file its key names.", "$ref": "#/$defs/repository_path" },
+        "why": { "description": "The check profile's words for it.", "type": "string" },
+        "at": {
+          "description": "The branch's revision the refused combination was formed on.",
+          "$ref": "#/$defs/revision"
+        },
+        "ids": {
+          "description": "The entries it holds.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/submission_number" }
+        },
+        "since": { "$ref": "#/$defs/time" }
+      }
+    },
+    "copy_behind": {
+      "description": "An instance's copy of the branch left behind its landing: the value it holds, or null where it has none, the landing it lacks, why, and since when.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["at", "lacks", "why", "since"],
+      "properties": {
+        "at": {
+          "description": "The value the copy holds, or null.",
+          "type": ["string", "null"],
+          "pattern": "^([0-9a-f]{40}|[0-9a-f]{64})$"
+        },
+        "lacks": { "$ref": "#/$defs/revision" },
+        "why": { "description": "Why the levelling failed.", "type": "string" },
+        "since": { "$ref": "#/$defs/time" }
+      }
+    },
+    "refused_write": {
+      "description": "A cause of writes the branch's protection refused, standing until a day passes with none refused.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["host", "ref", "command", "times", "first", "last", "from", "to"],
+      "properties": {
+        "host": { "description": "The instance whose ref was tried.", "$ref": "#/$defs/host" },
+        "ref": { "$ref": "#/$defs/git_ref" },
+        "command": {
+          "description": "The command, each full object name in it as <revision>.",
+          "type": "string",
+          "minLength": 1
+        },
+        "times": {
+          "description": "How many of its writes were refused while it stood.",
+          "$ref": "#/$defs/count"
+        },
+        "first": { "$ref": "#/$defs/time" },
+        "last": { "$ref": "#/$defs/time" },
+        "from": { "description": "The value the ref held.", "$ref": "#/$defs/revision" },
+        "to": {
+          "description": "The value it would have set, or null for a deletion.",
+          "type": ["string", "null"],
+          "pattern": "^([0-9a-f]{40}|[0-9a-f]{64})$"
+        }
+      }
+    },
+    "proof_missing": {
+      "description": "A cause of passes an instance's runs kept no proof of, since when, and how many of its runs it touched.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["host", "why", "since", "runs"],
+      "properties": {
+        "host": { "$ref": "#/$defs/host" },
+        "why": { "description": "The check profile's words.", "type": "string" },
+        "since": { "$ref": "#/$defs/time" },
+        "runs": { "$ref": "#/$defs/count" }
+      }
+    },
+    "start_failure": {
+      "description": "An instance whose runs of the branch could not start: the step that failed last, its words, since when, and over how many runs.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["host", "step", "words", "since", "runs"],
+      "properties": {
+        "host": { "$ref": "#/$defs/host" },
+        "step": {
+          "description": "The step of the start that failed.",
+          "type": "string",
+          "minLength": 1
+        },
+        "words": { "description": "Its words.", "type": "string" },
+        "since": { "$ref": "#/$defs/time" },
+        "runs": { "$ref": "#/$defs/count" }
+      }
+    },
+    "branch_doc": {
+      "description": "The branch's document, branch.json, in sluice's form sluice/branch@1: the queue's own state.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "branch",
+        "log",
+        "base",
+        "verified",
+        "window",
+        "next_place",
+        "next_candidate",
+        "candidates",
+        "landing",
+        "release",
+        "outbox"
+      ],
+      "properties": {
+        "schema": { "description": "The document's form.", "const": "sluice/branch@1" },
+        "branch": { "$ref": "#/$defs/branch" },
+        "log": { "description": "The form of the branch's log.", "const": "sluice/log@1" },
+        "base": {
+          "description": "The branch's revision the combinations are formed on, or null.",
+          "type": ["string", "null"],
+          "pattern": "^([0-9a-f]{40}|[0-9a-f]{64})$"
+        },
+        "verified": {
+          "description": "The base is covered by a verdict: sluice landed it.",
+          "type": "boolean"
+        },
+        "covered_by": {
+          "description": "The verdict that covers the base.",
+          "$ref": "#/$defs/covering_verdict"
+        },
+        "window": {
+          "description": "How many combinations are under test at once.",
+          "$ref": "#/$defs/count"
+        },
+        "next_place": { "description": "The number of the next place.", "$ref": "#/$defs/count" },
+        "next_candidate": {
+          "description": "The number of the next combination.",
+          "$ref": "#/$defs/count"
+        },
+        "candidates": {
+          "description": "The combinations formed.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/candidate" }
+        },
+        "landing": {
+          "description": "A landing decided and written before the branch moves, or null.",
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["ids", "from", "to", "commits"],
+          "properties": {
+            "ids": {
+              "description": "The submissions it lands.",
+              "type": "array",
+              "items": { "$ref": "#/$defs/submission_number" }
+            },
+            "from": {
+              "description": "The branch's revision it moves from.",
+              "$ref": "#/$defs/revision"
+            },
+            "to": {
+              "description": "The revision it moves the branch to.",
+              "$ref": "#/$defs/revision"
+            },
+            "commits": {
+              "description": "Each landing commit.",
+              "type": "array",
+              "items": { "$ref": "#/$defs/landing_commit" }
+            },
+            "beside": {
+              "description": "A landing beside the chain, with nothing run.",
+              "type": "boolean"
+            },
+            "covering": {
+              "description": "The verdict that covers the revision it moves to.",
+              "$ref": "#/$defs/covering_verdict"
+            },
+            "refused": {
+              "description": "The forge refused it: its words and when.",
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["words", "at"],
+              "properties": {
+                "words": { "description": "The forge's words, whole.", "type": "string" },
+                "at": { "$ref": "#/$defs/time" }
+              }
+            }
+          }
+        },
+        "release": {
+          "description": "Places decided released and not yet confirmed.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/place" }
+        },
+        "failed_releases": {
+          "description": "Each place whose release failed, still tried or held.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/failed_release" }
+        },
+        "outbox": {
+          "description": "Each outcome decided and not yet delivered.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/outbox_item" }
+        },
+        "lead": { "description": "The instance that keeps the branch.", "$ref": "#/$defs/host" },
+        "landed": {
+          "description": "The revision every read of the branch must contain.",
+          "$ref": "#/$defs/revision"
+        },
+        "held": { "$ref": "#/$defs/branch_hold" },
+        "key_held": { "$ref": "#/$defs/key_hold" },
+        "copies": {
+          "description": "Each instance whose copy of the branch was left behind its landing, by its name.",
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/copy_behind" }
+        },
+        "refused_writes": {
+          "description": "Each cause of refused writes that stands.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/refused_write" }
+        },
+        "proof_missing": {
+          "description": "Each cause of passes kept with no proof that stands.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/proof_missing" }
+        },
+        "start_failures": {
+          "description": "Each instance whose runs of the branch could not start.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/start_failure" }
+        },
+        "kept": {
+          "description": "The lead's own time of its last write of the branch.",
+          "$ref": "#/$defs/time"
+        }
+      }
+    },
+    "line": {
+      "description": "A line of the branch's log, log.jsonl, by its kind, as sluice writes it less its time and its form: each of the forty-nine kinds sluice writes.",
+      "oneOf": [
+        {
+          "description": "A submission was made.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["event", "id", "head"],
+          "properties": {
+            "event": { "const": "submitted" },
+            "id": { "$ref": "#/$defs/submission_number" },
+            "head": { "description": "The commit submitted.", "$ref": "#/$defs/revision" }
+          }
+        },
+        {
+          "description": "A submission was withdrawn.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["event", "id", "by"],
+          "properties": {
+            "event": { "const": "withdrawn" },
+            "id": { "$ref": "#/$defs/submission_number" },
+            "by": { "description": "Who withdrew it.", "type": "string", "minLength": 1 },
+            "handed_over_to": { "$ref": "#/$defs/host" }
+          }
+        },
+        {
+          "description": "A submission's order was amended.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["event", "id", "after", "priority"],
+          "properties": {
+            "event": { "const": "amended" },
+            "id": { "$ref": "#/$defs/submission_number" },
+            "after": {
+              "description": "The submissions it lands after.",
+              "type": "array",
+              "items": { "$ref": "#/$defs/submission_number" }
+            },
+            "priority": {
+              "description": "Its priority.",
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        {
+          "description": "The branch was found at a revision sluice did not move it to.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["event", "from", "to"],
+          "properties": {
+            "event": { "const": "moved" },
+            "from": { "$ref": "#/$defs/revision" },
+            "to": { "$ref": "#/$defs/revision" }
+          }
+        },
+        {
+          "description": "Submissions whose work the branch already held, landed by a landing this queue did not make.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["event", "ids", "to"],
+          "properties": {
+            "event": { "const": "found_landed" },
+            "ids": {
+              "description": "The submissions.",
+              "type": "array",
+              "items": { "$ref": "#/$defs/submission_number" }
+            },
+            "to": { "description": "The commit that landed them.", "$ref": "#/$defs/revision" }
+          }
+        },
+        {
+          "description": "A submission met a conflict.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["event", "id", "paths", "with"],
+          "properties": {
+            "event": { "const": "conflict" },
+            "id": { "$ref": "#/$defs/submission_number" },
+            "paths": {
+              "description": "The paths in conflict.",
+              "type": "array",
+              "items": { "$ref": "#/$defs/repository_path" }
+            },
+            "with": {
+              "description": "The submissions it conflicts with.",
+              "type": "array",
+              "items": { "$ref": "#/$defs/submission_number" }
+            }
+          }
+        },
+        {
+          "description": "A combination went under test.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["event", "combination", "submissions", "place"],
+          "properties": {
+            "event": { "const": "testing" },
+            "combination": { "$ref": "#/$defs/revision" },
+            "submissions": {
+              "description": "Its submissions, in order.",
+              "type": "array",
+              "items": { "$ref": "#/$defs/submission_number" }
+            },
+            "place": { "$ref": "#/$defs/place" }
+          }
+        },
+        {
+          "description": "A check ran on a combination.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["event", "combination", "task", "hash", "outcome", "host"],
+          "properties": {
+            "event": { "const": "ran" },
+            "combination": { "$ref": "#/$defs/revision" },
+            "task": { "$ref": "#/$defs/check" },
+            "hash": { "$ref": "#/$defs/key" },
+            "outcome": { "$ref": "#/$defs/outcome" },
+            "host": { "$ref": "#/$defs/host" }
+          }
+        },
+        {
+          "description": "A check's result was replayed from an earlier run.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["event", "combination", "task", "hash", "outcome"],
+          "properties": {
+            "event": { "const": "replayed" },
+            "combination": { "$ref": "#/$defs/revision" },
+            "task": { "$ref": "#/$defs/check" },
+            "hash": { "$ref": "#/$defs/key" },
+            "outcome": { "$ref": "#/$defs/outcome" },
+            "from_run_at": {
+              "description": "When the run it was read from ran.",
+              "$ref": "#/$defs/time"
+            }
+          }
+        },
+        {
+          "description": "A move of the queue was written in this home.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["event", "to"],
+          "properties": {
+            "event": { "const": "moving" },
+            "to": { "$ref": "#/$defs/home" },
+            "chosen_at": {
+              "description": "The revision whose policy chose it.",
+              "$ref": "#/$defs/revision"
+            }
+          }
+        },
+        {
+          "description": "A written move ended, the policy naming this home again.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["event"],
+          "properties": {
+            "event": { "const": "stayed" },
+            "chosen_at": {
+              "description": "The revision whose policy named it.",
+              "$ref": "#/$defs/revision"
+            }
+          }
+        },
+        {
+          "description": "The queue's live submissions were carried to another home.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["event", "to", "numbers"],
+          "properties": {
+            "event": { "const": "carried" },
+            "to": { "$ref": "#/$defs/home" },
+            "numbers": {
+              "description": "Each submission carried, by the number it had, with the number it has there.",
+              "type": "object",
+              "additionalProperties": { "$ref": "#/$defs/submission_number" }
+            }
+          }
+        },
+        {
+          "description": "An instance took the branch.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["event", "by"],
+          "properties": {
+            "event": { "const": "took" },
+            "by": { "description": "The instance that took it.", "$ref": "#/$defs/host" },
+            "from": { "description": "The lead it took it from.", "$ref": "#/$defs/host" }
+          }
+        },
+        {
+          "description": "A combination the records said passed, with no signed results to bear it out.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["event", "combination"],
+          "properties": {
+            "event": { "const": "unsigned" },
+            "combination": { "$ref": "#/$defs/revision" },
+            "checks": {
+              "description": "The checks no signed result bears out.",
+              "type": "array",
+              "items": { "$ref": "#/$defs/check" }
+            }
+          }
+        },
+        {
+          "description": "An instance claimed one of a combination's runs.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["event", "combination", "host"],
+          "properties": {
+            "event": { "const": "claimed" },
+            "combination": { "$ref": "#/$defs/revision" },
+            "system": { "$ref": "#/$defs/system" },
+            "host": { "$ref": "#/$defs/host" },
+            "unanswered": {
+              "description": "A pool's dispatch that went unanswered: the forge's words.",
+              "type": "string"
+            }
+          }
+        },
+        {
+          "description": "A combination's run was opened.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["event", "combination", "run"],
+          "properties": {
+            "event": { "const": "opened" },
+            "combination": { "$ref": "#/$defs/revision" },
+            "system": { "$ref": "#/$defs/system" },
+            "run": {
+              "description": "The run, by its index among the combination's runs.",
+              "$ref": "#/$defs/count"
+            }
+          }
+        },
+        {
+          "description": "A run was written running, from its own start.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["event", "combination", "run"],
+          "properties": {
+            "event": { "const": "running" },
+            "combination": { "$ref": "#/$defs/revision" },
+            "system": { "$ref": "#/$defs/system" },
+            "run": {
+              "description": "The run, by its index among the combination's runs.",
+              "$ref": "#/$defs/count"
+            }
+          }
+        },
+        {
+          "description": "A run was written ended.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["event", "combination", "run"],
+          "properties": {
+            "event": { "const": "ended" },
+            "combination": { "$ref": "#/$defs/revision" },
+            "system": { "$ref": "#/$defs/system" },
+            "run": {
+              "description": "The run, by its index among the combination's runs.",
+              "$ref": "#/$defs/count"
+            },
+            "why": {
+              "description": "Why it ended with checks undecided or nothing run.",
+              "type": "string"
+            }
+          }
+        },
+        {
+          "description": "A run was written closed.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["event", "combination", "run"],
+          "properties": {
+            "event": { "const": "closed" },
+            "combination": { "$ref": "#/$defs/revision" },
+            "system": { "$ref": "#/$defs/system" },
+            "run": {
+              "description": "The run, by its index among the combination's runs.",
+              "$ref": "#/$defs/count"
+            }
+          }
+        },
+        {
+          "description": "The forge refused a landing, with the branch where it expected it.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["event", "ids", "words"],
+          "properties": {
+            "event": { "const": "forge_refused" },
+            "ids": {
+              "description": "The submissions it would have landed.",
+              "type": "array",
+              "items": { "$ref": "#/$defs/submission_number" }
+            },
+            "words": { "description": "The forge's words.", "type": "string" }
+          }
+        },
+        {
+          "description": "A claim whose instance showed no sign of life for the bound lapsed.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["event", "combination", "host"],
+          "properties": {
+            "event": { "const": "lapsed" },
+            "combination": { "$ref": "#/$defs/revision" },
+            "host": { "$ref": "#/$defs/host" }
+          }
+        },
+        {
+          "description": "An instance turned a run down for what it lacks.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["event", "combination", "host", "why"],
+          "properties": {
+            "event": { "const": "declined" },
+            "combination": { "$ref": "#/$defs/revision" },
+            "system": { "$ref": "#/$defs/system" },
+            "host": { "$ref": "#/$defs/host" },
+            "why": { "description": "Why.", "type": "string" }
+          }
+        },
+        {
+          "description": "A run had no outcome, and the combination runs again.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["event", "combination"],
+          "properties": {
+            "event": { "const": "lost" },
+            "combination": { "$ref": "#/$defs/revision" },
+            "not_run": {
+              "description": "Each check it left not run.",
+              "type": "array",
+              "items": { "$ref": "#/$defs/not_run" }
+            }
+          }
+        },
+        {
+          "description": "Replays no trusted pass proved, so the checks run again with no replay.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["event", "combination", "tasks"],
+          "properties": {
+            "event": { "const": "unproven" },
+            "combination": { "$ref": "#/$defs/revision" },
+            "tasks": {
+              "description": "The checks.",
+              "type": "array",
+              "items": { "$ref": "#/$defs/check" }
+            },
+            "keys": {
+              "description": "Each replay's key, and why no counted pass proves it.",
+              "type": "array",
+              "items": { "$ref": "#/$defs/unproven_key" }
+            }
+          }
+        },
+        {
+          "description": "Checks an instance ran whose results the gate does not count.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["event", "combination", "tasks", "host"],
+          "properties": {
+            "event": { "const": "uncounted" },
+            "combination": { "$ref": "#/$defs/revision" },
+            "tasks": {
+              "description": "The checks.",
+              "type": "array",
+              "items": { "$ref": "#/$defs/check" }
+            },
+            "host": { "$ref": "#/$defs/host" }
+          }
+        },
+        {
+          "description": "What a run's runner said of it beyond its results.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["event", "combination"],
+          "properties": {
+            "event": { "const": "detail" },
+            "combination": { "$ref": "#/$defs/revision" },
+            "system": { "$ref": "#/$defs/system" },
+            "detail": { "$ref": "#/$defs/run_detail" },
+            "kept_out": {
+              "description": "The required checks the runner keeps out of its CI mode.",
+              "type": "array",
+              "items": { "$ref": "#/$defs/check" }
+            },
+            "refusals_unread": {
+              "description": "Why the run's executor could not read what it refused the run.",
+              "type": "string"
+            },
+            "refused": {
+              "description": "What the run's executor reports it refused the run.",
+              "type": "string"
+            }
+          }
+        },
+        {
+          "description": "A combination had its result.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["event", "combination", "result"],
+          "properties": {
+            "event": { "const": "result" },
+            "combination": { "$ref": "#/$defs/revision" },
+            "result": { "description": "The result, in words.", "type": "string", "minLength": 1 },
+            "failed": {
+              "description": "The checks that failed.",
+              "type": "array",
+              "items": { "$ref": "#/$defs/check" }
+            }
+          }
+        },
+        {
+          "description": "A submission was blamed for a combination's failure.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["event", "id", "combination"],
+          "properties": {
+            "event": { "const": "blamed" },
+            "id": { "$ref": "#/$defs/submission_number" },
+            "combination": { "$ref": "#/$defs/revision" }
+          }
+        },
+        {
+          "description": "A landing was written before the branch moves.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["event", "ids", "from", "to"],
+          "properties": {
+            "event": { "const": "landing" },
+            "ids": {
+              "description": "The submissions it lands.",
+              "type": "array",
+              "items": { "$ref": "#/$defs/submission_number" }
+            },
+            "from": { "$ref": "#/$defs/revision" },
+            "to": { "$ref": "#/$defs/revision" }
+          }
+        },
+        {
+          "description": "Submissions landed.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["event", "ids", "to"],
+          "properties": {
+            "event": { "const": "landed" },
+            "ids": {
+              "description": "The submissions landed.",
+              "type": "array",
+              "items": { "$ref": "#/$defs/submission_number" }
+            },
+            "to": { "$ref": "#/$defs/revision" },
+            "beside": {
+              "description": "Landed beside the chain, with no check run.",
+              "type": "boolean"
+            }
+          }
+        },
+        {
+          "description": "The branch was read at a revision lacking the landing it must contain.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["event", "read", "lacks"],
+          "properties": {
+            "event": { "const": "held" },
+            "read": { "$ref": "#/$defs/revision" },
+            "lacks": { "$ref": "#/$defs/revision" }
+          }
+        },
+        {
+          "description": "The branch was held on a check whose key names a file the tree does not hold.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["event", "check", "file", "combination", "ids"],
+          "properties": {
+            "event": { "const": "key_held" },
+            "check": { "$ref": "#/$defs/check" },
+            "file": { "$ref": "#/$defs/repository_path" },
+            "combination": { "$ref": "#/$defs/revision" },
+            "ids": {
+              "description": "The entries it holds.",
+              "type": "array",
+              "items": { "$ref": "#/$defs/submission_number" }
+            }
+          }
+        },
+        {
+          "description": "The hold on a key ended.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["event", "check"],
+          "properties": {
+            "event": { "const": "key_hold_ended" },
+            "check": { "$ref": "#/$defs/check" },
+            "revision": {
+              "description": "The revision of the branch that changes the check's inputs.",
+              "$ref": "#/$defs/revision"
+            }
+          }
+        },
+        {
+          "description": "The operator accepted the revision a held branch was read at.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["event", "revision", "lacked"],
+          "properties": {
+            "event": { "const": "accepted" },
+            "revision": { "$ref": "#/$defs/revision" },
+            "lacked": { "$ref": "#/$defs/revision" }
+          }
+        },
+        {
+          "description": "An instance's copy of the branch could not be levelled to the landing.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["event", "host", "copy", "lacks", "why"],
+          "properties": {
+            "event": { "const": "copy-behind" },
+            "host": { "$ref": "#/$defs/host" },
+            "copy": {
+              "description": "The value the copy holds, or null.",
+              "type": ["string", "null"],
+              "pattern": "^([0-9a-f]{40}|[0-9a-f]{64})$"
+            },
+            "lacks": { "$ref": "#/$defs/revision" },
+            "why": { "description": "Why.", "type": "string" }
+          }
+        },
+        {
+          "description": "An instance's copy that was behind holds the landing again.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["event", "host", "copy"],
+          "properties": {
+            "event": { "const": "copy-levelled" },
+            "host": { "$ref": "#/$defs/host" },
+            "copy": { "description": "The value the copy holds.", "$ref": "#/$defs/revision" }
+          }
+        },
+        {
+          "description": "A read of the branch's remote, its intake or a pool's jobs that a round could not make.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["event", "host", "remote", "asked", "said"],
+          "properties": {
+            "event": { "const": "read-refused" },
+            "host": { "$ref": "#/$defs/host" },
+            "remote": {
+              "description": "The remote, or the pool.",
+              "type": "string",
+              "minLength": 1
+            },
+            "asked": { "description": "What was asked.", "type": "string" },
+            "said": { "description": "What was said.", "type": "string" },
+            "intake": { "description": "A read of the branch's intake.", "type": "boolean" },
+            "pool": { "description": "A read of a pool's jobs.", "type": "boolean" }
+          }
+        },
+        {
+          "description": "The first round that read the remote again after a refusal.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["event", "host", "remote", "since", "stood", "rounds"],
+          "properties": {
+            "event": { "const": "read-again" },
+            "host": { "$ref": "#/$defs/host" },
+            "remote": {
+              "description": "The remote, or the pool.",
+              "type": "string",
+              "minLength": 1
+            },
+            "since": { "$ref": "#/$defs/time" },
+            "stood": {
+              "description": "How many seconds the refusal stood.",
+              "$ref": "#/$defs/count"
+            },
+            "rounds": { "description": "How many rounds it refused.", "$ref": "#/$defs/count" },
+            "intake": {
+              "description": "The end of a refusal of the branch's intake.",
+              "type": "boolean"
+            },
+            "pool": { "description": "The end of a refusal of a pool's reads.", "type": "boolean" }
+          }
+        },
+        {
+          "description": "A run kept no proof of a pass.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["event", "host", "why"],
+          "properties": {
+            "event": { "const": "proof-missing" },
+            "host": { "$ref": "#/$defs/host" },
+            "why": { "description": "Why.", "type": "string" }
+          }
+        },
+        {
+          "description": "The first run that proved its passes after a cause of missing proof.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["event", "host", "why", "since", "stood", "runs"],
+          "properties": {
+            "event": { "const": "proof-kept" },
+            "host": { "$ref": "#/$defs/host" },
+            "why": { "description": "The cause it ended.", "type": "string" },
+            "since": { "$ref": "#/$defs/time" },
+            "stood": { "description": "How many seconds it stood.", "$ref": "#/$defs/count" },
+            "runs": { "description": "How many runs it touched.", "$ref": "#/$defs/count" }
+          }
+        },
+        {
+          "description": "A run could not start.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["event", "host", "step", "words"],
+          "properties": {
+            "event": { "const": "start-failed" },
+            "host": { "$ref": "#/$defs/host" },
+            "step": { "description": "The step that failed.", "type": "string", "minLength": 1 },
+            "words": { "description": "Its words.", "type": "string" }
+          }
+        },
+        {
+          "description": "The first run that started after runs that could not.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["event", "host", "step", "since", "stood", "runs"],
+          "properties": {
+            "event": { "const": "started-again" },
+            "host": { "$ref": "#/$defs/host" },
+            "step": {
+              "description": "The step that failed last.",
+              "type": "string",
+              "minLength": 1
+            },
+            "since": { "$ref": "#/$defs/time" },
+            "stood": { "description": "How many seconds it stood.", "$ref": "#/$defs/count" },
+            "runs": { "description": "How many runs could not start.", "$ref": "#/$defs/count" }
+          }
+        },
+        {
+          "description": "A landing found the branch elsewhere than it expected, and did not move it.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["event", "ids", "expected", "found"],
+          "properties": {
+            "event": { "const": "refused" },
+            "ids": {
+              "description": "The submissions.",
+              "type": "array",
+              "items": { "$ref": "#/$defs/submission_number" }
+            },
+            "expected": { "$ref": "#/$defs/revision" },
+            "found": {
+              "description": "Where it found the branch, or null.",
+              "type": ["string", "null"],
+              "pattern": "^([0-9a-f]{40}|[0-9a-f]{64})$"
+            }
+          }
+        },
+        {
+          "description": "A place was released. The worktree of a session's place is the host's own, and is not here.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["event", "place"],
+          "properties": {
+            "event": { "const": "released" },
+            "place": { "$ref": "#/$defs/place" },
+            "accepted": {
+              "description": "Freed at the operator's accepting that its release failed: what failed last.",
+              "type": "string"
+            }
+          }
+        },
+        {
+          "description": "A place's release failed.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["event", "place", "failed", "tries"],
+          "properties": {
+            "event": { "const": "release_failed" },
+            "place": { "$ref": "#/$defs/place" },
+            "failed": { "description": "What failed.", "type": "string" },
+            "tries": {
+              "description": "How many times it was tried.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "held": { "description": "The try spent its retries.", "type": "boolean" }
+          }
+        },
+        {
+          "description": "A place whose working copy was gone was released. The worktree of a session's place is the host's own, and is not here.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["event", "place", "ran"],
+          "properties": {
+            "event": { "const": "gone" },
+            "place": { "$ref": "#/$defs/place" },
+            "ran": {
+              "description": "A release command its runs stored was run.",
+              "type": "boolean"
+            },
+            "failed": { "description": "How the release failed.", "type": "string" }
+          }
+        },
+        {
+          "description": "An update to the branch made by anything but sluice was refused.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["event", "ref", "from", "to", "by"],
+          "properties": {
+            "event": { "const": "protected" },
+            "ref": { "$ref": "#/$defs/git_ref" },
+            "from": { "$ref": "#/$defs/revision" },
+            "to": {
+              "description": "The value it would have set, or null for a deletion.",
+              "type": ["string", "null"],
+              "pattern": "^([0-9a-f]{40}|[0-9a-f]{64})$"
+            },
+            "by": { "description": "The command that tried it.", "type": "string", "minLength": 1 },
+            "host": { "description": "The instance whose ref was tried.", "$ref": "#/$defs/host" }
+          }
+        },
+        {
+          "description": "A cause of refused writes ended.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["event", "host", "ref", "command", "times", "first", "last"],
+          "properties": {
+            "event": { "const": "protected-ended" },
+            "host": { "$ref": "#/$defs/host" },
+            "ref": { "$ref": "#/$defs/git_ref" },
+            "command": { "description": "The command.", "type": "string", "minLength": 1 },
+            "times": { "description": "How many writes it refused.", "$ref": "#/$defs/count" },
+            "first": { "$ref": "#/$defs/time" },
+            "last": { "$ref": "#/$defs/time" }
+          }
+        },
+        {
+          "description": "An outcome its driver did not deliver; it stays owed.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["event", "id", "notification", "why"],
+          "properties": {
+            "event": { "const": "pending" },
+            "id": { "$ref": "#/$defs/submission_number" },
+            "notification": {
+              "description": "The notification, <n>:<outcome>.",
+              "type": "string",
+              "minLength": 1
+            },
+            "why": { "description": "Why, in the carrier's words.", "type": "string" }
+          }
+        }
+      ]
+    },
+    "put": {
+      "description": "A document the write puts, by its kind: the branch's, its home, a live submission, or a finished one. Its name follows from its kind and its number.",
+      "oneOf": [
+        {
+          "description": "branch.json.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "branch"],
+          "properties": {
+            "kind": { "const": "branch" },
+            "branch": { "$ref": "#/$defs/branch_doc" }
+          }
+        },
+        {
+          "description": "home.json.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "home"],
+          "properties": { "kind": { "const": "home" }, "home": { "$ref": "#/$defs/home_doc" } }
+        },
+        {
+          "description": "submissions/<n>.json.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "submission"],
+          "properties": {
+            "kind": { "const": "submission" },
+            "submission": { "$ref": "#/$defs/submission" }
+          }
+        },
+        {
+          "description": ".finished/<n>.json.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "submission"],
+          "properties": {
+            "kind": { "const": "finished" },
+            "submission": { "$ref": "#/$defs/submission" }
+          }
+        }
+      ]
+    },
+    "appended": {
+      "description": "A line the write appends, by its log: the branch's log with the line's time, or its finished index.",
+      "oneOf": [
+        {
+          "description": "log.jsonl.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["log", "at", "line"],
+          "properties": {
+            "log": { "const": "log" },
+            "at": { "description": "When the line was written.", "$ref": "#/$defs/time" },
+            "line": { "$ref": "#/$defs/line" }
+          }
+        },
+        {
+          "description": "finished.jsonl.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["log", "line"],
+          "properties": {
+            "log": { "const": "finished" },
+            "line": { "$ref": "#/$defs/finished_line" }
+          }
+        }
+      ]
+    },
+    "removed": {
+      "description": "A document the write removes, by its kind: a live submission's, submissions/<n>.json, as the same write puts it among the finished.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "id"],
+      "properties": {
+        "kind": {
+          "const": "submission",
+          "description": "The document's kind: submission, the one kind a write removes."
+        },
+        "id": { "$ref": "#/$defs/submission_number" }
+      }
+    },
+    "signer": {
+      "description": "A signer, by the name the branch's policy gives it.",
+      "type": "string",
+      "minLength": 1
+    },
+    "signature": {
+      "description": "A signature over the envelope's pre-authentication encoding of its type and its payload, as DSSE gives it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sig"],
+      "properties": {
+        "keyid": {
+          "description": "Which key signed it, as the signer names it.",
+          "type": "string",
+          "minLength": 1
+        },
+        "sig": {
+          "description": "The signature's bytes, as base64.",
+          "type": "string",
+          "minLength": 4,
+          "pattern": "^([A-Za-z0-9+/]{4})*([A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$"
+        }
+      }
+    },
+    "envelope": {
+      "description": "A DSSE envelope of an in-toto statement: the statement's bytes as base64, its type, and one or more signatures over both.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["payload", "payloadType", "signatures"],
+      "properties": {
+        "payload": {
+          "description": "The statement's bytes, as base64.",
+          "type": "string",
+          "minLength": 4,
+          "pattern": "^([A-Za-z0-9+/]{4})*([A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$"
+        },
+        "payloadType": {
+          "description": "The payload's type, an in-toto statement.",
+          "const": "application/vnd.in-toto+json"
+        },
+        "signatures": {
+          "description": "The signatures, one or more.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/signature" },
+          "minItems": 1
+        }
+      }
+    },
+    "signed_record": {
+      "description": "One signed record of a run's results: the combination it ran, the system it ran on, and its envelope.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["combination", "envelope"],
+      "properties": {
+        "combination": {
+          "description": "The combination the run tested.",
+          "$ref": "#/$defs/revision"
+        },
+        "system": { "description": "The system it ran on.", "$ref": "#/$defs/system" },
+        "envelope": { "$ref": "#/$defs/envelope" }
+      }
+    }
+  }
+}

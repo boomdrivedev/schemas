@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "What version 3's events share: a repository and a time, each as version 1's are, and how many entries of Boom's store of the drive a planning run's brief was read after.",
+  "$defs": {
+    "repository": {
+      "description": "A repository, as flume's store names it: `owner/name` on its forge.",
+      "type": "string",
+      "maxLength": 200,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*/[A-Za-z0-9_.-]+$"
+    },
+    "time": {
+      "description": "A moment, in RFC 3339 in UTC.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "boom_point": {
+      "description": "How many entries of Boom's store of the drive a planning run's brief was read after, from 0: the number of the newest entry it read. A repository's point is the greatest of the events of version 3 that name it, and the repository is due when Boom's list of what does not hold there changed at an entry after it.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    }
+  }
+}

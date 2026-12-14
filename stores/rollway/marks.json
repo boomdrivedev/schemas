@@ -6,5 +6,9 @@
   {
     "version": 2,
     "mark": "stable"
+  },
+  {
+    "version": 3,
+    "mark": "beta"
   }
 ]

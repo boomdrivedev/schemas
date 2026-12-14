@@ -1,0 +1,1225 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A branch's records written",
+  "description": "sluice host wrote a shared branch's records: one write, all or nothing, as the store's order takes it. It puts each document it puts, appends each line it appends and removes each document it removes, each in a closed form of its kind, and takes a number from the repository's count or raises the count. No document and no line holds a part of the host's own.",
+  "x-permission": "sluice.record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["repository", "branch", "write", "put", "append", "remove", "written_at"],
+  "properties": {
+    "repository": { "$ref": "shared.schema.json#/$defs/repository" },
+    "branch": {
+      "description": "The branch whose records it writes.",
+      "$ref": "shared.schema.json#/$defs/branch"
+    },
+    "write": {
+      "description": "The write's id: a UUID of version 7, hyphenated and in lower case.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "read": {
+      "description": "The version of the branch's records the write read; absent for a write that leases no version.",
+      "$ref": "shared.schema.json#/$defs/count"
+    },
+    "takes": {
+      "description": "A number the write takes from the repository's count, for a submission it makes.",
+      "$ref": "shared.schema.json#/$defs/submission_number"
+    },
+    "raises": {
+      "description": "A number the write raises the repository's count past, for a submission a carry kept.",
+      "$ref": "shared.schema.json#/$defs/submission_number"
+    },
+    "put": {
+      "description": "Each document the write puts, whole.",
+      "type": "array",
+      "items": { "$ref": "shared.schema.json#/$defs/put" }
+    },
+    "append": {
+      "description": "Each line the write appends, in order.",
+      "type": "array",
+      "items": { "$ref": "shared.schema.json#/$defs/appended" }
+    },
+    "remove": {
+      "description": "Each document the write removes.",
+      "type": "array",
+      "items": { "$ref": "shared.schema.json#/$defs/removed" }
+    },
+    "written_at": {
+      "description": "When sluice host wrote it.",
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "examples": [
+    {
+      "repository": "o/r",
+      "branch": "main",
+      "write": "0193b7a4-5c2e-7d41-9a3b-6f1e2d3c4b5a",
+      "read": 57,
+      "put": [
+        {
+          "kind": "branch",
+          "branch": {
+            "schema": "sluice/branch@1",
+            "branch": "main",
+            "log": "sluice/log@1",
+            "base": "1405df66cbe219b0bf6355bc3d60361a8376b6b4",
+            "verified": true,
+            "window": 2,
+            "next_place": 5,
+            "next_candidate": 5,
+            "candidates": [
+              {
+                "id": "c4",
+                "on": "1405df66cbe219b0bf6355bc3d60361a8376b6b4",
+                "submissions": [7, 8],
+                "revision": "e4666a670f042877c67a84473a71675ee0950a08",
+                "state": "failed",
+                "runs": [
+                  {
+                    "system": "aarch64-darwin",
+                    "checks": ["control-plane:test", "ui:build"],
+                    "state": "closed",
+                    "place": "sluice/try/main/4",
+                    "run": "sluice/try/main/4",
+                    "opened": "2026-12-12T09:20:00Z",
+                    "claim": { "by": "deneb", "at": "2026-12-12T09:20:03Z" },
+                    "running": "2026-12-12T09:20:05Z",
+                    "ended": {
+                      "at": "2026-12-12T09:26:52Z",
+                      "outcomes": {
+                        "control-plane:test": { "outcome": "failed" },
+                        "ui:build": { "outcome": "passed" }
+                      }
+                    },
+                    "closed": "2026-12-12T09:26:53Z"
+                  }
+                ],
+                "opened": "2026-12-12T09:20:00Z",
+                "failed": [
+                  {
+                    "task": "control-plane:test",
+                    "hash": "6de6b709f3a1c2d4",
+                    "system": "aarch64-darwin"
+                  }
+                ],
+                "ran": 1,
+                "replayed": 1
+              }
+            ],
+            "landing": null,
+            "release": [],
+            "outbox": [
+              {
+                "id": "8:failed",
+                "submission": 8,
+                "told": {
+                  "outcome": "failed",
+                  "failed": ["control-plane:test"],
+                  "combination": "e4666a670f042877c67a84473a71675ee0950a08",
+                  "submissions": [7, 8],
+                  "timed_out": false
+                }
+              }
+            ],
+            "covered_by": {
+              "at": "1405df66cbe219b0bf6355bc3d60361a8376b6b4",
+              "result": "passed",
+              "ran": 41,
+              "replayed": 112
+            },
+            "lead": "deneb",
+            "landed": "1405df66cbe219b0bf6355bc3d60361a8376b6b4",
+            "kept": "2026-12-12T09:26:53Z"
+          }
+        },
+        {
+          "kind": "submission",
+          "submission": {
+            "schema": "sluice/submission@1",
+            "id": 8,
+            "branch": "main",
+            "head": "037546b5369c7d4c7df15be057fc7f799a7a65d2",
+            "from": { "agent": "claude", "worktree": "change/unit-8", "host": "deneb" },
+            "submitted": "2026-12-12T09:00:00Z",
+            "after": [7],
+            "priority": 0,
+            "attempt": 1,
+            "state": "failed",
+            "tested": {
+              "combination": "e4666a670f042877c67a84473a71675ee0950a08",
+              "on": "1405df66cbe219b0bf6355bc3d60361a8376b6b4",
+              "submissions": [7, 8]
+            },
+            "result": "failed",
+            "failed": [
+              {
+                "task": "control-plane:test",
+                "hash": "6de6b709f3a1c2d4",
+                "system": "aarch64-darwin"
+              },
+              {
+                "task": "ui:test",
+                "hash": "91ab03c7e5d2f468",
+                "flaky": {
+                  "here": "pass",
+                  "at": "2026-12-12T09:25:10Z",
+                  "host": "deneb",
+                  "other": {
+                    "outcome": "fail",
+                    "at": "2026-12-11T17:02:44Z",
+                    "branch": "main",
+                    "combination": "a625406f6977d45c1391b078f4d3656e0b75bfcb",
+                    "host": "vega"
+                  }
+                },
+                "system": "aarch64-darwin"
+              }
+            ],
+            "subject": "feat(store): sluice's version 6",
+            "drive": "acme",
+            "under_test_ms": 412000,
+            "sent_back": { "name": "blamed", "at": "2026-12-12T09:26:53Z" }
+          }
+        }
+      ],
+      "append": [
+        {
+          "log": "log",
+          "at": "2026-12-12T09:26:52Z",
+          "line": {
+            "event": "ran",
+            "combination": "e4666a670f042877c67a84473a71675ee0950a08",
+            "task": "control-plane:test",
+            "hash": "6de6b709f3a1c2d4",
+            "outcome": "fail",
+            "host": "deneb"
+          }
+        },
+        {
+          "log": "log",
+          "at": "2026-12-12T09:26:52Z",
+          "line": {
+            "event": "replayed",
+            "combination": "e4666a670f042877c67a84473a71675ee0950a08",
+            "task": "ui:build",
+            "hash": "4c7e19a2b8d05f63",
+            "outcome": "pass",
+            "from_run_at": "2026-12-11T17:01:02Z"
+          }
+        },
+        {
+          "log": "log",
+          "at": "2026-12-12T09:26:52Z",
+          "line": {
+            "event": "detail",
+            "combination": "e4666a670f042877c67a84473a71675ee0950a08",
+            "system": "aarch64-darwin",
+            "detail": {
+              "took_ms": 407000,
+              "estimate_ms": 455000,
+              "changed": ["workers/control-plane/src/store/stores.ts"]
+            },
+            "kept_out": ["ui:paint"]
+          }
+        },
+        {
+          "log": "log",
+          "at": "2026-12-12T09:26:52Z",
+          "line": {
+            "event": "ended",
+            "combination": "e4666a670f042877c67a84473a71675ee0950a08",
+            "system": "aarch64-darwin",
+            "run": 0
+          }
+        },
+        {
+          "log": "log",
+          "at": "2026-12-12T09:26:53Z",
+          "line": {
+            "event": "closed",
+            "combination": "e4666a670f042877c67a84473a71675ee0950a08",
+            "system": "aarch64-darwin",
+            "run": 0
+          }
+        },
+        {
+          "log": "log",
+          "at": "2026-12-12T09:26:53Z",
+          "line": {
+            "event": "result",
+            "combination": "e4666a670f042877c67a84473a71675ee0950a08",
+            "result": "failed",
+            "failed": ["control-plane:test"]
+          }
+        },
+        {
+          "log": "log",
+          "at": "2026-12-12T09:26:53Z",
+          "line": {
+            "event": "blamed",
+            "id": 8,
+            "combination": "e4666a670f042877c67a84473a71675ee0950a08"
+          }
+        },
+        {
+          "log": "log",
+          "at": "2026-12-12T09:26:53Z",
+          "line": { "event": "released", "place": "sluice/try/main/4" }
+        },
+        {
+          "log": "log",
+          "at": "2026-12-12T09:26:54Z",
+          "line": {
+            "event": "pending",
+            "id": 8,
+            "notification": "8:failed",
+            "why": "the session's pane is closed"
+          }
+        }
+      ],
+      "remove": [],
+      "written_at": "2026-12-12T09:26:54Z"
+    },
+    {
+      "repository": "o/r",
+      "branch": "main",
+      "write": "0193b7a5-0a11-7c02-8e44-2b9d7f61a0c3",
+      "read": 58,
+      "takes": 9,
+      "put": [
+        {
+          "kind": "submission",
+          "submission": {
+            "schema": "sluice/submission@1",
+            "id": 9,
+            "branch": "main",
+            "head": "e8eb24662a582a023488c78cdff31c5e9214ef56",
+            "from": { "agent": "claude", "worktree": "change/unit-9", "host": "deneb" },
+            "submitted": "2026-12-12T09:30:00Z",
+            "after": [],
+            "priority": 0,
+            "attempt": 1,
+            "state": "queued",
+            "subject": "fix(store): name the event a push refused",
+            "drive": "acme",
+            "step": { "name": "intake", "since": "2026-12-12T09:30:00Z" }
+          }
+        }
+      ],
+      "append": [
+        {
+          "log": "log",
+          "at": "2026-12-12T09:30:00Z",
+          "line": {
+            "event": "submitted",
+            "id": 9,
+            "head": "e8eb24662a582a023488c78cdff31c5e9214ef56"
+          }
+        }
+      ],
+      "remove": [],
+      "written_at": "2026-12-12T09:30:00Z"
+    },
+    {
+      "repository": "acme/shop",
+      "branch": "bolt/checkout",
+      "write": "0193b6f0-11d2-7a3e-b5c6-0d4e8f2a6b19",
+      "put": [
+        {
+          "kind": "branch",
+          "branch": {
+            "schema": "sluice/branch@1",
+            "branch": "bolt/checkout",
+            "log": "sluice/log@1",
+            "base": null,
+            "verified": false,
+            "window": 0,
+            "next_place": 1,
+            "next_candidate": 1,
+            "candidates": [],
+            "landing": null,
+            "release": [],
+            "outbox": [],
+            "lead": "vega",
+            "kept": "2026-12-12T08:00:00Z"
+          }
+        },
+        {
+          "kind": "home",
+          "home": {
+            "schema": "sluice/home@1",
+            "at": "origin",
+            "chosen_at": "1405df66cbe219b0bf6355bc3d60361a8376b6b4",
+            "state": "open"
+          }
+        }
+      ],
+      "append": [
+        { "log": "log", "at": "2026-12-12T08:00:00Z", "line": { "event": "took", "by": "vega" } }
+      ],
+      "remove": [],
+      "written_at": "2026-12-12T08:00:00Z"
+    },
+    {
+      "repository": "o/r",
+      "branch": "main",
+      "write": "0193b7a6-3f40-7b15-a0d8-5c6e7f8091a2",
+      "read": 60,
+      "put": [
+        {
+          "kind": "branch",
+          "branch": {
+            "schema": "sluice/branch@1",
+            "branch": "main",
+            "log": "sluice/log@1",
+            "base": "5e142a4b65ebbac7b40a627cac14f4f7f049340c",
+            "verified": false,
+            "window": 2,
+            "next_place": 6,
+            "next_candidate": 6,
+            "candidates": [
+              {
+                "id": "c5",
+                "on": "5e142a4b65ebbac7b40a627cac14f4f7f049340c",
+                "submissions": [9, 10],
+                "revision": "8dc29fc58c0bd99068c2e5c752aa61521d4f11ce",
+                "state": "testing",
+                "runs": [
+                  {
+                    "system": "aarch64-darwin",
+                    "checks": ["control-plane:test"],
+                    "state": "running",
+                    "place": "sluice/try/main/5",
+                    "run": "sluice/try/main/5",
+                    "opened": "2026-12-12T09:40:00Z",
+                    "claim": { "by": "deneb", "at": "2026-12-12T09:40:01Z" },
+                    "running": "2026-12-12T09:40:02Z"
+                  },
+                  {
+                    "system": "x86_64-linux",
+                    "checks": ["ui:test"],
+                    "state": "open",
+                    "declined": { "vega": "no container engine answers" },
+                    "opened": "2026-12-12T09:40:00Z"
+                  }
+                ],
+                "opened": "2026-12-12T09:40:00Z",
+                "every_check": true,
+                "ran": 0,
+                "replayed": 0
+              }
+            ],
+            "landing": null,
+            "release": [],
+            "outbox": [],
+            "lead": "deneb",
+            "landed": "1405df66cbe219b0bf6355bc3d60361a8376b6b4",
+            "copies": {
+              "vega": {
+                "at": null,
+                "lacks": "1405df66cbe219b0bf6355bc3d60361a8376b6b4",
+                "why": "the host has no copy",
+                "since": "2026-12-12T09:40:00Z"
+              }
+            },
+            "refused_writes": [
+              {
+                "host": "deneb",
+                "ref": "refs/heads/main",
+                "command": "git push origin <revision>:refs/heads/main",
+                "times": 1,
+                "first": "2026-12-12T09:39:58Z",
+                "last": "2026-12-12T09:39:58Z",
+                "from": "5e142a4b65ebbac7b40a627cac14f4f7f049340c",
+                "to": null
+              }
+            ],
+            "proof_missing": [
+              {
+                "host": "vega",
+                "why": "no record of the task",
+                "since": "2026-12-12T09:39:59Z",
+                "runs": 1
+              }
+            ],
+            "start_failures": [
+              {
+                "host": "rigel",
+                "step": "executor",
+                "words": "the supervisor could not start",
+                "since": "2026-12-12T09:39:59Z",
+                "runs": 1
+              }
+            ],
+            "kept": "2026-12-12T09:40:02Z"
+          }
+        },
+        {
+          "kind": "submission",
+          "submission": {
+            "schema": "sluice/submission@1",
+            "id": 11,
+            "branch": "main",
+            "head": "f0d03c8247b2dacdf0377079474f0679361027bf",
+            "from": { "agent": "ada", "worktree": "pull/41", "head": "fix/totals", "host": "vega" },
+            "submitted": "2026-12-12T09:00:00Z",
+            "after": [],
+            "priority": 1,
+            "attempt": 2,
+            "state": "conflict",
+            "conflict": {
+              "paths": ["packages/ui/src/board.ts"],
+              "with": [
+                {
+                  "id": 9,
+                  "from": { "agent": "claude", "worktree": "change/unit-9", "host": "deneb" }
+                }
+              ]
+            },
+            "sent_back": { "name": "conflicting", "at": "2026-12-12T09:40:00Z" }
+          }
+        }
+      ],
+      "append": [
+        {
+          "log": "log",
+          "at": "2026-12-12T09:39:58Z",
+          "line": {
+            "event": "moved",
+            "from": "1405df66cbe219b0bf6355bc3d60361a8376b6b4",
+            "to": "5e142a4b65ebbac7b40a627cac14f4f7f049340c"
+          }
+        },
+        {
+          "log": "log",
+          "at": "2026-12-12T09:39:58Z",
+          "line": {
+            "event": "found_landed",
+            "ids": [6],
+            "to": "5e142a4b65ebbac7b40a627cac14f4f7f049340c"
+          }
+        },
+        {
+          "log": "log",
+          "at": "2026-12-12T09:39:58Z",
+          "line": {
+            "event": "protected",
+            "ref": "refs/heads/main",
+            "from": "5e142a4b65ebbac7b40a627cac14f4f7f049340c",
+            "to": null,
+            "by": "git push origin <revision>:refs/heads/main",
+            "host": "deneb"
+          }
+        },
+        {
+          "log": "log",
+          "at": "2026-12-12T09:39:59Z",
+          "line": {
+            "event": "read-refused",
+            "host": "deneb",
+            "remote": "origin",
+            "asked": "refs/pull/*",
+            "said": "403 rate limited",
+            "intake": true
+          }
+        },
+        {
+          "log": "log",
+          "at": "2026-12-12T09:39:59Z",
+          "line": { "event": "proof-missing", "host": "vega", "why": "no record of the task" }
+        },
+        {
+          "log": "log",
+          "at": "2026-12-12T09:39:59Z",
+          "line": {
+            "event": "start-failed",
+            "host": "rigel",
+            "step": "executor",
+            "words": "the supervisor could not start"
+          }
+        },
+        {
+          "log": "log",
+          "at": "2026-12-12T09:40:00Z",
+          "line": {
+            "event": "copy-behind",
+            "host": "vega",
+            "copy": null,
+            "lacks": "1405df66cbe219b0bf6355bc3d60361a8376b6b4",
+            "why": "the host has no copy"
+          }
+        },
+        {
+          "log": "log",
+          "at": "2026-12-12T09:40:00Z",
+          "line": {
+            "event": "conflict",
+            "id": 11,
+            "paths": ["packages/ui/src/board.ts"],
+            "with": [9]
+          }
+        },
+        {
+          "log": "log",
+          "at": "2026-12-12T09:40:00Z",
+          "line": {
+            "event": "testing",
+            "combination": "8dc29fc58c0bd99068c2e5c752aa61521d4f11ce",
+            "submissions": [9, 10],
+            "place": "sluice/try/main/5"
+          }
+        },
+        {
+          "log": "log",
+          "at": "2026-12-12T09:40:00Z",
+          "line": {
+            "event": "opened",
+            "combination": "8dc29fc58c0bd99068c2e5c752aa61521d4f11ce",
+            "system": "aarch64-darwin",
+            "run": 0
+          }
+        },
+        {
+          "log": "log",
+          "at": "2026-12-12T09:40:00Z",
+          "line": {
+            "event": "declined",
+            "combination": "8dc29fc58c0bd99068c2e5c752aa61521d4f11ce",
+            "system": "x86_64-linux",
+            "host": "vega",
+            "why": "no container engine answers"
+          }
+        },
+        {
+          "log": "log",
+          "at": "2026-12-12T09:40:01Z",
+          "line": {
+            "event": "claimed",
+            "combination": "8dc29fc58c0bd99068c2e5c752aa61521d4f11ce",
+            "system": "aarch64-darwin",
+            "host": "deneb"
+          }
+        },
+        {
+          "log": "log",
+          "at": "2026-12-12T09:40:02Z",
+          "line": {
+            "event": "running",
+            "combination": "8dc29fc58c0bd99068c2e5c752aa61521d4f11ce",
+            "system": "aarch64-darwin",
+            "run": 0
+          }
+        }
+      ],
+      "remove": [],
+      "written_at": "2026-12-12T09:40:02Z"
+    },
+    {
+      "repository": "o/r",
+      "branch": "main",
+      "write": "0193b7a7-7e21-7f03-9c1d-a2b3c4d5e6f7",
+      "read": 61,
+      "put": [],
+      "append": [
+        {
+          "log": "log",
+          "at": "2026-12-12T09:50:00Z",
+          "line": {
+            "event": "read-again",
+            "host": "deneb",
+            "remote": "origin",
+            "since": "2026-12-12T09:39:59Z",
+            "stood": 601,
+            "rounds": 7,
+            "intake": true
+          }
+        },
+        {
+          "log": "log",
+          "at": "2026-12-12T09:50:00Z",
+          "line": {
+            "event": "proof-kept",
+            "host": "vega",
+            "why": "no record of the task",
+            "since": "2026-12-12T09:39:59Z",
+            "stood": 601,
+            "runs": 3
+          }
+        },
+        {
+          "log": "log",
+          "at": "2026-12-12T09:50:00Z",
+          "line": {
+            "event": "started-again",
+            "host": "rigel",
+            "step": "executor",
+            "since": "2026-12-12T09:39:59Z",
+            "stood": 601,
+            "runs": 2
+          }
+        },
+        {
+          "log": "log",
+          "at": "2026-12-12T09:50:00Z",
+          "line": {
+            "event": "copy-levelled",
+            "host": "vega",
+            "copy": "1405df66cbe219b0bf6355bc3d60361a8376b6b4"
+          }
+        },
+        {
+          "log": "log",
+          "at": "2026-12-12T09:50:00Z",
+          "line": {
+            "event": "protected-ended",
+            "host": "deneb",
+            "ref": "refs/heads/main",
+            "command": "git push origin <revision>:refs/heads/main",
+            "times": 3,
+            "first": "2026-12-11T09:39:58Z",
+            "last": "2026-12-11T10:02:13Z"
+          }
+        },
+        {
+          "log": "log",
+          "at": "2026-12-12T09:50:01Z",
+          "line": {
+            "event": "lapsed",
+            "combination": "8dc29fc58c0bd99068c2e5c752aa61521d4f11ce",
+            "host": "rigel"
+          }
+        },
+        {
+          "log": "log",
+          "at": "2026-12-12T09:50:01Z",
+          "line": {
+            "event": "lost",
+            "combination": "8dc29fc58c0bd99068c2e5c752aa61521d4f11ce",
+            "not_run": [{ "task": "ui:test", "reason": "its program could not be started" }]
+          }
+        },
+        {
+          "log": "log",
+          "at": "2026-12-12T09:50:01Z",
+          "line": {
+            "event": "unproven",
+            "combination": "8dc29fc58c0bd99068c2e5c752aa61521d4f11ce",
+            "tasks": ["ui:build"],
+            "keys": [
+              {
+                "task": "ui:build",
+                "key": "4c7e19a2b8d05f63",
+                "why": "no run of its key on the run's system"
+              }
+            ]
+          }
+        },
+        {
+          "log": "log",
+          "at": "2026-12-12T09:50:01Z",
+          "line": {
+            "event": "uncounted",
+            "combination": "8dc29fc58c0bd99068c2e5c752aa61521d4f11ce",
+            "tasks": ["control-plane:test"],
+            "host": "rigel"
+          }
+        },
+        {
+          "log": "log",
+          "at": "2026-12-12T09:50:01Z",
+          "line": {
+            "event": "unsigned",
+            "combination": "8dc29fc58c0bd99068c2e5c752aa61521d4f11ce",
+            "checks": ["control-plane:test"]
+          }
+        }
+      ],
+      "remove": [],
+      "written_at": "2026-12-12T09:50:01Z"
+    },
+    {
+      "repository": "o/r",
+      "branch": "main",
+      "write": "0193b7a8-0b0c-7d0e-8f10-111213141516",
+      "read": 63,
+      "put": [
+        {
+          "kind": "branch",
+          "branch": {
+            "schema": "sluice/branch@1",
+            "branch": "main",
+            "log": "sluice/log@1",
+            "base": "1405df66cbe219b0bf6355bc3d60361a8376b6b4",
+            "verified": true,
+            "window": 2,
+            "next_place": 6,
+            "next_candidate": 6,
+            "candidates": [],
+            "landing": {
+              "ids": [9, 10],
+              "from": "1405df66cbe219b0bf6355bc3d60361a8376b6b4",
+              "to": "4d0c5f267c6b99b61ad11f78d2ed553c35ba714d",
+              "commits": [
+                {
+                  "id": 9,
+                  "commit": "36c8e4a5ed1aee23d274d9bd3c804c8440df04c1",
+                  "tested": "8dc29fc58c0bd99068c2e5c752aa61521d4f11ce"
+                },
+                {
+                  "id": 10,
+                  "commit": "4d0c5f267c6b99b61ad11f78d2ed553c35ba714d",
+                  "tested": "8dc29fc58c0bd99068c2e5c752aa61521d4f11ce"
+                }
+              ],
+              "covering": {
+                "at": "4d0c5f267c6b99b61ad11f78d2ed553c35ba714d",
+                "result": "passed",
+                "ran": 2,
+                "replayed": 39
+              }
+            },
+            "release": [],
+            "outbox": [],
+            "covered_by": {
+              "at": "1405df66cbe219b0bf6355bc3d60361a8376b6b4",
+              "result": "passed",
+              "ran": 41,
+              "replayed": 112
+            },
+            "lead": "deneb",
+            "landed": "1405df66cbe219b0bf6355bc3d60361a8376b6b4"
+          }
+        }
+      ],
+      "append": [
+        {
+          "log": "log",
+          "at": "2026-12-12T10:00:00Z",
+          "line": {
+            "event": "landing",
+            "ids": [9, 10],
+            "from": "1405df66cbe219b0bf6355bc3d60361a8376b6b4",
+            "to": "4d0c5f267c6b99b61ad11f78d2ed553c35ba714d"
+          }
+        }
+      ],
+      "remove": [],
+      "written_at": "2026-12-12T10:00:00Z"
+    },
+    {
+      "repository": "o/r",
+      "branch": "main",
+      "write": "0193b7a8-2c2d-7e2f-a031-323334353637",
+      "read": 64,
+      "put": [
+        {
+          "kind": "finished",
+          "submission": {
+            "schema": "sluice/submission@1",
+            "id": 9,
+            "branch": "main",
+            "head": "e8eb24662a582a023488c78cdff31c5e9214ef56",
+            "from": { "agent": "claude", "worktree": "change/unit-9", "host": "deneb" },
+            "submitted": "2026-12-12T09:00:00Z",
+            "after": [],
+            "priority": 0,
+            "attempt": 1,
+            "state": "landed",
+            "tested": {
+              "combination": "8dc29fc58c0bd99068c2e5c752aa61521d4f11ce",
+              "on": "1405df66cbe219b0bf6355bc3d60361a8376b6b4",
+              "submissions": [9, 10]
+            },
+            "result": "passed",
+            "landed_as": "36c8e4a5ed1aee23d274d9bd3c804c8440df04c1",
+            "subject": "fix(store): name the event a push refused",
+            "drive": "acme",
+            "under_test_ms": 388000
+          }
+        },
+        {
+          "kind": "finished",
+          "submission": {
+            "schema": "sluice/submission@1",
+            "id": 10,
+            "branch": "main",
+            "head": "9b556ba2d383eddfc97c009c8553b53c1fa85858",
+            "from": { "agent": "claude", "worktree": "change/unit-10", "host": "deneb" },
+            "submitted": "2026-12-12T09:00:00Z",
+            "after": [9],
+            "priority": 0,
+            "attempt": 1,
+            "state": "landed",
+            "tested": {
+              "combination": "8dc29fc58c0bd99068c2e5c752aa61521d4f11ce",
+              "on": "1405df66cbe219b0bf6355bc3d60361a8376b6b4",
+              "submissions": [9, 10]
+            },
+            "result": "passed",
+            "landed_as": "4d0c5f267c6b99b61ad11f78d2ed553c35ba714d",
+            "drive": "acme",
+            "under_test_ms": 388000
+          }
+        }
+      ],
+      "append": [
+        {
+          "log": "log",
+          "at": "2026-12-12T10:00:04Z",
+          "line": {
+            "event": "landed",
+            "ids": [9, 10],
+            "to": "4d0c5f267c6b99b61ad11f78d2ed553c35ba714d"
+          }
+        },
+        {
+          "log": "log",
+          "at": "2026-12-12T10:00:05Z",
+          "line": {
+            "event": "release_failed",
+            "place": "sluice/try/main/5",
+            "failed": "the checkout is busy",
+            "tries": 1
+          }
+        },
+        {
+          "log": "log",
+          "at": "2026-12-12T10:00:05Z",
+          "line": { "event": "gone", "place": "sluice/try/main/3", "ran": true }
+        },
+        {
+          "log": "finished",
+          "line": {
+            "id": 9,
+            "state": "landed",
+            "worktree": "change/unit-9",
+            "subject": "fix(store): name the event a push refused"
+          }
+        },
+        { "log": "finished", "line": { "id": 10, "state": "landed", "worktree": "change/unit-10" } }
+      ],
+      "remove": [{ "kind": "submission", "id": 9 }, { "kind": "submission", "id": 10 }],
+      "written_at": "2026-12-12T10:00:05Z"
+    },
+    {
+      "repository": "acme/shop",
+      "branch": "bolt/checkout",
+      "write": "0193b7b0-4041-7243-8445-464748494a4b",
+      "read": 12,
+      "put": [
+        {
+          "kind": "branch",
+          "branch": {
+            "schema": "sluice/branch@1",
+            "branch": "bolt/checkout",
+            "log": "sluice/log@1",
+            "base": "1405df66cbe219b0bf6355bc3d60361a8376b6b4",
+            "verified": true,
+            "window": 2,
+            "next_place": 4,
+            "next_candidate": 4,
+            "candidates": [],
+            "landing": {
+              "ids": [3],
+              "from": "1405df66cbe219b0bf6355bc3d60361a8376b6b4",
+              "to": "555c3f9218ba41a596519c8f01708a0ec9ef821b",
+              "commits": [
+                {
+                  "id": 3,
+                  "commit": "555c3f9218ba41a596519c8f01708a0ec9ef821b",
+                  "tested": "555c3f9218ba41a596519c8f01708a0ec9ef821b"
+                }
+              ],
+              "beside": true,
+              "refused": { "words": "protected branch hook declined", "at": "2026-12-12T11:00:00Z" }
+            },
+            "release": [],
+            "outbox": [],
+            "failed_releases": [
+              {
+                "place": "sluice/try/bolt/checkout/2",
+                "failed": "the checkout is busy",
+                "tries": 3,
+                "at": "2026-12-12T10:59:00Z",
+                "stopped": true,
+                "host": "vega"
+              }
+            ],
+            "lead": "vega",
+            "landed": "1405df66cbe219b0bf6355bc3d60361a8376b6b4",
+            "held": {
+              "read": "5e142a4b65ebbac7b40a627cac14f4f7f049340c",
+              "lacks": "1405df66cbe219b0bf6355bc3d60361a8376b6b4",
+              "since": "2026-12-12T11:00:01Z"
+            },
+            "key_held": {
+              "check": "ui:test",
+              "file": "packages/ui/fixtures/board.json",
+              "why": "the key names a file the tree does not hold",
+              "at": "1405df66cbe219b0bf6355bc3d60361a8376b6b4",
+              "ids": [4],
+              "since": "2026-12-12T11:00:01Z"
+            }
+          }
+        }
+      ],
+      "append": [
+        {
+          "log": "log",
+          "at": "2026-12-12T11:00:00Z",
+          "line": {
+            "event": "forge_refused",
+            "ids": [3],
+            "words": "protected branch hook declined"
+          }
+        },
+        {
+          "log": "log",
+          "at": "2026-12-12T11:00:01Z",
+          "line": {
+            "event": "refused",
+            "ids": [3],
+            "expected": "1405df66cbe219b0bf6355bc3d60361a8376b6b4",
+            "found": "5e142a4b65ebbac7b40a627cac14f4f7f049340c"
+          }
+        },
+        {
+          "log": "log",
+          "at": "2026-12-12T11:00:01Z",
+          "line": {
+            "event": "held",
+            "read": "5e142a4b65ebbac7b40a627cac14f4f7f049340c",
+            "lacks": "1405df66cbe219b0bf6355bc3d60361a8376b6b4"
+          }
+        },
+        {
+          "log": "log",
+          "at": "2026-12-12T11:00:01Z",
+          "line": {
+            "event": "key_held",
+            "check": "ui:test",
+            "file": "packages/ui/fixtures/board.json",
+            "combination": "555c3f9218ba41a596519c8f01708a0ec9ef821b",
+            "ids": [4]
+          }
+        }
+      ],
+      "remove": [],
+      "written_at": "2026-12-12T11:00:01Z"
+    },
+    {
+      "repository": "o/r",
+      "branch": "main",
+      "write": "0193b7b1-5051-7253-9455-565758595a5b",
+      "read": 65,
+      "put": [
+        {
+          "kind": "finished",
+          "submission": {
+            "schema": "sluice/submission@1",
+            "id": 11,
+            "branch": "main",
+            "head": "f0d03c8247b2dacdf0377079474f0679361027bf",
+            "from": { "agent": "ada", "worktree": "pull/41", "head": "fix/totals", "host": "vega" },
+            "submitted": "2026-12-12T09:00:00Z",
+            "after": [],
+            "priority": 0,
+            "attempt": 2,
+            "state": "withdrawn",
+            "withdrawn": { "by": "ada", "at": "2026-12-12T11:10:00Z" }
+          }
+        },
+        {
+          "kind": "submission",
+          "submission": {
+            "schema": "sluice/submission@1",
+            "id": 12,
+            "branch": "main",
+            "head": "f6332115f437cf1bbb28b5bdadfd85d69a66bd6f",
+            "from": { "agent": "claude", "worktree": "change/unit-12", "host": "deneb" },
+            "submitted": "2026-12-12T09:00:00Z",
+            "after": [7],
+            "priority": 2,
+            "attempt": 1,
+            "state": "waiting",
+            "step": {
+              "name": "combine",
+              "since": "2026-12-12T11:05:00Z",
+              "ways_back": [
+                { "name": "a refused push", "first": "2026-12-12T11:06:00Z", "times": 2 }
+              ]
+            },
+            "beside": { "behind": 7, "why": "read" }
+          }
+        }
+      ],
+      "append": [
+        {
+          "log": "log",
+          "at": "2026-12-12T11:10:00Z",
+          "line": { "event": "withdrawn", "id": 11, "by": "ada" }
+        },
+        {
+          "log": "log",
+          "at": "2026-12-12T11:10:00Z",
+          "line": { "event": "amended", "id": 12, "after": [7], "priority": 2 }
+        },
+        { "log": "finished", "line": { "id": 11, "state": "withdrawn", "worktree": "pull/41" } }
+      ],
+      "remove": [{ "kind": "submission", "id": 11 }],
+      "written_at": "2026-12-12T11:10:00Z"
+    },
+    {
+      "repository": "acme/shop",
+      "branch": "bolt/checkout",
+      "write": "0193b7b2-6061-7263-a465-666768696a6b",
+      "read": 13,
+      "put": [],
+      "append": [
+        {
+          "log": "log",
+          "at": "2026-12-12T11:20:00Z",
+          "line": {
+            "event": "accepted",
+            "revision": "5e142a4b65ebbac7b40a627cac14f4f7f049340c",
+            "lacked": "1405df66cbe219b0bf6355bc3d60361a8376b6b4"
+          }
+        },
+        {
+          "log": "log",
+          "at": "2026-12-12T11:20:00Z",
+          "line": {
+            "event": "key_hold_ended",
+            "check": "ui:test",
+            "revision": "5e142a4b65ebbac7b40a627cac14f4f7f049340c"
+          }
+        }
+      ],
+      "remove": [],
+      "written_at": "2026-12-12T11:20:00Z"
+    },
+    {
+      "repository": "o/r",
+      "branch": "main",
+      "write": "0193b7b3-7071-7273-b475-767778797a7b",
+      "read": 66,
+      "put": [
+        {
+          "kind": "home",
+          "home": {
+            "schema": "sluice/home@1",
+            "at": "here",
+            "state": "moving",
+            "moving": {
+              "to": "origin",
+              "chosen_at": "5e142a4b65ebbac7b40a627cac14f4f7f049340c",
+              "since": "2026-12-12T11:30:00Z"
+            }
+          }
+        }
+      ],
+      "append": [
+        {
+          "log": "log",
+          "at": "2026-12-12T11:30:00Z",
+          "line": {
+            "event": "moving",
+            "to": "origin",
+            "chosen_at": "5e142a4b65ebbac7b40a627cac14f4f7f049340c"
+          }
+        }
+      ],
+      "remove": [],
+      "written_at": "2026-12-12T11:30:00Z"
+    },
+    {
+      "repository": "o/r",
+      "branch": "main",
+      "write": "0193b7b3-8081-7283-8485-868788898a8b",
+      "read": 67,
+      "put": [
+        {
+          "kind": "home",
+          "home": {
+            "schema": "sluice/home@1",
+            "at": "here",
+            "chosen_at": "1405df66cbe219b0bf6355bc3d60361a8376b6b4",
+            "state": "open"
+          }
+        }
+      ],
+      "append": [
+        {
+          "log": "log",
+          "at": "2026-12-12T11:31:00Z",
+          "line": { "event": "stayed", "chosen_at": "1405df66cbe219b0bf6355bc3d60361a8376b6b4" }
+        }
+      ],
+      "remove": [],
+      "written_at": "2026-12-12T11:31:00Z"
+    },
+    {
+      "repository": "o/r",
+      "branch": "main",
+      "write": "0193b7b4-9091-7293-9495-969798999a9b",
+      "read": 0,
+      "raises": 12,
+      "put": [
+        {
+          "kind": "branch",
+          "branch": {
+            "schema": "sluice/branch@1",
+            "branch": "main",
+            "log": "sluice/log@1",
+            "base": "1405df66cbe219b0bf6355bc3d60361a8376b6b4",
+            "verified": false,
+            "window": 0,
+            "next_place": 1,
+            "next_candidate": 1,
+            "candidates": [],
+            "landing": null,
+            "release": [],
+            "outbox": []
+          }
+        },
+        {
+          "kind": "home",
+          "home": {
+            "schema": "sluice/home@1",
+            "at": "origin",
+            "chosen_at": "5e142a4b65ebbac7b40a627cac14f4f7f049340c",
+            "state": "open",
+            "came_from": { "home": "here", "host": "deneb", "carried": { "12": 12 } }
+          }
+        },
+        {
+          "kind": "submission",
+          "submission": {
+            "schema": "sluice/submission@1",
+            "id": 12,
+            "branch": "main",
+            "head": "f6332115f437cf1bbb28b5bdadfd85d69a66bd6f",
+            "from": { "agent": "claude", "worktree": "change/unit-12", "host": "deneb" },
+            "submitted": "2026-12-12T09:00:00Z",
+            "after": [],
+            "priority": 2,
+            "attempt": 1,
+            "state": "queued",
+            "was": 12,
+            "carried_from": "here"
+          }
+        }
+      ],
+      "append": [
+        {
+          "log": "log",
+          "at": "2026-12-12T11:40:00Z",
+          "line": { "event": "carried", "to": "origin", "numbers": { "12": 12 } }
+        }
+      ],
+      "remove": [],
+      "written_at": "2026-12-12T11:40:00Z"
+    }
+  ]
+}

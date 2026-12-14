@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Runs signed",
+  "description": "sluice host signed the results of its runs: one or more records, each a DSSE envelope of an in-toto statement of sluice's run predicate, the statement kept in its bytes so that every host verifies its signature from the records alone.",
+  "x-permission": "sluice.sign",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["repository", "signer", "signed_at", "records"],
+  "properties": {
+    "repository": { "$ref": "shared.schema.json#/$defs/repository" },
+    "signer": {
+      "description": "The signer that signed each record.",
+      "$ref": "shared.schema.json#/$defs/signer"
+    },
+    "signed_at": {
+      "description": "When sluice host signed them.",
+      "$ref": "shared.schema.json#/$defs/time"
+    },
+    "records": {
+      "description": "The signed records, one or more, grouped as the host groups its results.",
+      "type": "array",
+      "items": { "$ref": "shared.schema.json#/$defs/signed_record" },
+      "minItems": 1
+    }
+  },
+  "examples": [
+    {
+      "repository": "o/r",
+      "signer": "deneb",
+      "signed_at": "2026-12-12T09:26:52Z",
+      "records": [
+        {
+          "combination": "e4666a670f042877c67a84473a71675ee0950a08",
+          "system": "aarch64-darwin",
+          "envelope": {
+            "payload": "eyJfdHlwZSI6Imh0dHBzOi8vaW4tdG90by5pby9TdGF0ZW1lbnQvdjEiLCJzdWJqZWN0IjpbeyJuYW1lIjoiY29udHJvbC1wbGFuZTp0ZXN0QGFhcmNoNjQtZGFyd2luIiwiZGlnZXN0Ijp7InNoYTI1NiI6IjZkZTZiNzA5ZjNhMWMyZDQifX0seyJuYW1lIjoidWk6YnVpbGRAYWFyY2g2NC1kYXJ3aW4iLCJkaWdlc3QiOnsic2hhMjU2IjoiNGM3ZTE5YTJiOGQwNWY2MyJ9fV0sInByZWRpY2F0ZVR5cGUiOiJodHRwczovL2FnZW50cGxvdC5naXRodWIuaW8vc2x1aWNlL3J1bi92MSIsInByZWRpY2F0ZSI6eyJyZXN1bHRzIjpbeyJjaGVjayI6ImNvbnRyb2wtcGxhbmU6dGVzdCIsImtleSI6IjZkZTZiNzA5ZjNhMWMyZDQiLCJvdXRjb21lIjoiZmFpbCIsInRvb2tfbXMiOjQwMTAwMCwiYXR0ZW1wdHMiOjF9LHsiY2hlY2siOiJ1aTpidWlsZCIsImtleSI6IjRjN2UxOWEyYjhkMDVmNjMiLCJvdXRjb21lIjoicGFzcyIsInJlcGxheWVkIjp0cnVlfV0sImNsYWltcyI6eyJleGVjdXRvciI6InByb2Nlc3MiLCJjb25maW5lZCI6ZmFsc2UsInN5c3RlbSI6ImFhcmNoNjQtZGFyd2luIn0sImJyYW5jaCI6Im1haW4iLCJjb21iaW5hdGlvbiI6ImU0NjY2YTY3MGYwNDI4NzdjNjdhODQ0NzNhNzE2NzVlZTA5NTBhMDgiLCJjbGFpbSI6ImRlbmViIiwiYXQiOiIyMDI2LTEyLTEyVDA5OjI2OjUxWiJ9fQ==",
+            "payloadType": "application/vnd.in-toto+json",
+            "signatures": [
+              {
+                "keyid": "SHA256:FLERNAwV33Oo5uEsZVW5xjK2hOWcWg0ZAiBHpvY7/XM",
+                "sig": "LS0tLS1CRUdJTiBTU0ggU0lHTkFUVVJFLS0tLS0KVTFOSVUwbEhBQUFBQVFBQUFETUFBQUFMYzNOb0xXVmtNalUxTVRrQUFBQWdPRGFBSXhnRER5L2pqeUZwVStrOVpnSTBzZgovaGpwUmI1WkdGbWp6Z08yNEFBQUFLYzJ4MWFXTmxMWEoxYmdBQUFBQUFBQUFHYzJoaE5URXlBQUFBVXdBQUFBdHpjMmd0ClpXUXlOVFV4T1FBQUFFREJjOWpSeFVrcFN2bm1kL0xHdHNBTEJKaDA5am85ZVVpbTVBSGdpbFUvS1JPeUpoNkdnTFdEdUsKQ0xaYzVnbk9jRFcxYnEwd1M1ODZhM1d2N04ydVFFCi0tLS0tRU5EIFNTSCBTSUdOQVRVUkUtLS0tLQo="
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "repository": "o/r",
+      "signer": "rigel",
+      "signed_at": "2026-12-12T09:47:41Z",
+      "records": [
+        {
+          "combination": "8dc29fc58c0bd99068c2e5c752aa61521d4f11ce",
+          "system": "x86_64-linux",
+          "envelope": {
+            "payload": "eyJfdHlwZSI6Imh0dHBzOi8vaW4tdG90by5pby9TdGF0ZW1lbnQvdjEiLCJzdWJqZWN0IjpbeyJuYW1lIjoidWk6dGVzdEB4ODZfNjQtbGludXgiLCJkaWdlc3QiOnsic2hhMjU2IjoiOTFhYjAzYzdlNWQyZjQ2OCJ9fV0sInByZWRpY2F0ZVR5cGUiOiJodHRwczovL2FnZW50cGxvdC5naXRodWIuaW8vc2x1aWNlL3J1bi92MSIsInByZWRpY2F0ZSI6eyJyZXN1bHRzIjpbeyJjaGVjayI6InVpOnRlc3QiLCJrZXkiOiI5MWFiMDNjN2U1ZDJmNDY4Iiwib3V0Y29tZSI6InBhc3MiLCJ0b29rX21zIjo1MjAwMH1dLCJjbGFpbXMiOnsiZXhlY3V0b3IiOiJjb250YWluZXIiLCJjb25maW5lZCI6dHJ1ZSwic3lzdGVtIjoieDg2XzY0LWxpbnV4In0sImJyYW5jaCI6Im1haW4iLCJjb21iaW5hdGlvbiI6IjhkYzI5ZmM1OGMwYmQ5OTA2OGMyZTVjNzUyYWE2MTUyMWQ0ZjExY2UiLCJjbGFpbSI6InJpZ2VsIiwiYXQiOiIyMDI2LTEyLTEyVDA5OjQ3OjEyWiJ9fQ==",
+            "payloadType": "application/vnd.in-toto+json",
+            "signatures": [
+              {
+                "keyid": "SHA256:FLERNAwV33Oo5uEsZVW5xjK2hOWcWg0ZAiBHpvY7/XM",
+                "sig": "LS0tLS1CRUdJTiBTU0ggU0lHTkFUVVJFLS0tLS0KVTFOSVUwbEhBQUFBQVFBQUFETUFBQUFMYzNOb0xXVmtNalUxTVRrQUFBQWdPRGFBSXhnRER5L2pqeUZwVStrOVpnSTBzZgovaGpwUmI1WkdGbWp6Z08yNEFBQUFLYzJ4MWFXTmxMWEoxYmdBQUFBQUFBQUFHYzJoaE5URXlBQUFBVXdBQUFBdHpjMmd0ClpXUXlOVFV4T1FBQUFFQnRSNVNSeVQzblRHdFA2SzNXZHR3N1NQS1ZFVE53STF5TFcxN2xEUDhvTXg2dWZ1ME8rdm96dmEKYldIWjNDOVArZzgvTWFNNE1NVnBGd1VjWUh1bXNDCi0tLS0tRU5EIFNTSCBTSUdOQVRVUkUtLS0tLQo="
+              }
+            ]
+          }
+        },
+        {
+          "combination": "8dc29fc58c0bd99068c2e5c752aa61521d4f11ce",
+          "envelope": {
+            "payload": "eyJfdHlwZSI6Imh0dHBzOi8vaW4tdG90by5pby9TdGF0ZW1lbnQvdjEiLCJzdWJqZWN0IjpbeyJuYW1lIjoiY29udHJvbC1wbGFuZTp0ZXN0QGFhcmNoNjQtZGFyd2luIiwiZGlnZXN0Ijp7InNoYTI1NiI6IjBhOWI4YzdkNmU1ZjRhM2IifX1dLCJwcmVkaWNhdGVUeXBlIjoiaHR0cHM6Ly9hZ2VudHBsb3QuZ2l0aHViLmlvL3NsdWljZS9ydW4vdjEiLCJwcmVkaWNhdGUiOnsicmVzdWx0cyI6W3siY2hlY2siOiJjb250cm9sLXBsYW5lOnRlc3QiLCJrZXkiOiIwYTliOGM3ZDZlNWY0YTNiIiwib3V0Y29tZSI6InBhc3MiLCJ0b29rX21zIjozOTgwMDB9XSwiY2xhaW1zIjp7ImV4ZWN1dG9yIjoicHJvY2VzcyIsImNvbmZpbmVkIjpmYWxzZSwic3lzdGVtIjoiYWFyY2g2NC1kYXJ3aW4ifSwiYnJhbmNoIjoibWFpbiIsImNvbWJpbmF0aW9uIjoiOGRjMjlmYzU4YzBiZDk5MDY4YzJlNWM3NTJhYTYxNTIxZDRmMTFjZSIsImNsYWltIjoicmlnZWwiLCJhdCI6IjIwMjYtMTItMTJUMDk6NDc6NDBaIn19",
+            "payloadType": "application/vnd.in-toto+json",
+            "signatures": [
+              {
+                "sig": "LS0tLS1CRUdJTiBTU0ggU0lHTkFUVVJFLS0tLS0KVTFOSVUwbEhBQUFBQVFBQUFETUFBQUFMYzNOb0xXVmtNalUxTVRrQUFBQWdPRGFBSXhnRER5L2pqeUZwVStrOVpnSTBzZgovaGpwUmI1WkdGbWp6Z08yNEFBQUFLYzJ4MWFXTmxMWEoxYmdBQUFBQUFBQUFHYzJoaE5URXlBQUFBVXdBQUFBdHpjMmd0ClpXUXlOVFV4T1FBQUFFQ3F2ei9WSUZKWXh6dTdzMGllZnJ2VEFCNjUwOUxhbFdKMnRKSzF5TWsrMFg1OUp1Z202MmFUcmUKVWQvVFpJU2JtSENJb0ZFUFNuV3E0d1o3ajdBTzhECi0tLS0tRU5EIFNTSCBTSUdOQVRVUkUtLS0tLQo="
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A host's sign of life",
+  "description": "sluice host showed a sign of life on a repository whose branches it keeps on their remotes: its name, its signer, its system and the systems it runs, the runs it holds and its bound, as its beat gives them.",
+  "x-permission": "sluice.alive",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["repository", "host", "held", "bound", "at"],
+  "properties": {
+    "repository": { "$ref": "shared.schema.json#/$defs/repository" },
+    "host": {
+      "description": "The instance, by sluice's name of it, which the cloud does not know.",
+      "$ref": "shared.schema.json#/$defs/host"
+    },
+    "signer": {
+      "description": "The signer its results are signed by, where it has one.",
+      "$ref": "shared.schema.json#/$defs/signer"
+    },
+    "system": {
+      "description": "The system its executor is, by the branch's policy, where the policy names one.",
+      "$ref": "shared.schema.json#/$defs/system"
+    },
+    "systems": {
+      "description": "The systems it runs, by the policy's names, where it names them.",
+      "type": "array",
+      "items": { "$ref": "shared.schema.json#/$defs/system" }
+    },
+    "held": { "description": "How many runs it holds.", "$ref": "shared.schema.json#/$defs/count" },
+    "bound": {
+      "description": "How many runs it may hold at once.",
+      "$ref": "shared.schema.json#/$defs/count"
+    },
+    "at": { "description": "When it showed it.", "$ref": "shared.schema.json#/$defs/time" }
+  },
+  "examples": [
+    {
+      "repository": "o/r",
+      "host": "deneb",
+      "signer": "deneb",
+      "system": "aarch64-darwin",
+      "systems": ["aarch64-darwin"],
+      "held": 1,
+      "bound": 4,
+      "at": "2026-12-12T09:40:05Z"
+    },
+    {
+      "repository": "acme/shop",
+      "host": "vega",
+      "held": 0,
+      "bound": 2,
+      "at": "2026-12-12T09:40:07+01:00"
+    }
+  ]
+}
