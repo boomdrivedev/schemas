@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "The versions that the host runs: the Boomdrive set's version, and each tool's version, flume's among them.",
+  "x-permission": "boomdrive.host.report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["set", "tools"],
+  "properties": {
+    "set": {
+      "description": "The Boomdrive set's version, as the set names it, or null where the host runs no set.",
+      "type": ["string", "null"],
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[0-9][0-9A-Za-z.+_-]{0,63}$"
+    },
+    "tools": {
+      "description": "Each tool that the host runs, with its version.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": {
+        "$ref": "shared.schema.json#/$defs/tool"
+      }
+    }
+  },
+  "examples": [
+    {
+      "set": "0.55.4",
+      "tools": [
+        {
+          "name": "boom",
+          "version": "0.12.3"
+        },
+        {
+          "name": "flume",
+          "version": "0.51.4"
+        },
+        {
+          "name": "millpond",
+          "version": "0.8.1"
+        },
+        {
+          "name": "sluice",
+          "version": "0.40.2"
+        },
+        {
+          "name": "timber",
+          "version": "0.19.0"
+        }
+      ]
+    },
+    {
+      "set": null,
+      "tools": [
+        {
+          "name": "flume",
+          "version": "0.51.4"
+        }
+      ]
+    }
+  ]
+}

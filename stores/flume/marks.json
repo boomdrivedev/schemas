@@ -14,5 +14,9 @@
   {
     "version": 4,
     "mark": "stable"
+  },
+  {
+    "version": 5,
+    "mark": "beta"
   }
 ]

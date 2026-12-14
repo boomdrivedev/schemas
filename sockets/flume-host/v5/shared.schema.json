@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "What version 5's message shares: a version as its tool names it, and a tool with its version.",
+  "$defs": {
+    "version": {
+      "description": "A version as its tool names it: a digit first, then letters, digits, `.`, `+`, `_` and `-`.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[0-9][0-9A-Za-z.+_-]{0,63}$"
+    },
+    "tool": {
+      "description": "One tool that the host runs: its name and its version.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version"],
+      "properties": {
+        "name": {
+          "description": "The tool's name: lowercase letters, digits and `-`, a letter or a digit first.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+        },
+        "version": {
+          "$ref": "#/$defs/version"
+        }
+      }
+    }
+  }
+}

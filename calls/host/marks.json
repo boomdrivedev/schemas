@@ -2,5 +2,9 @@
   {
     "version": 1,
     "mark": "stable"
+  },
+  {
+    "version": 2,
+    "mark": "beta"
   }
 ]

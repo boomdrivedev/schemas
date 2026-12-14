@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$comment": "What version 2's events share: the id Rollway gives each of its objects, flume's place, a branch, a revision and a time, each as version 1's are, and the number of the event of flume's store that a unit's run was read from.",
+  "$comment": "What version 2's events share: the id Rollway gives each of its objects, flume's place, a branch, a revision and a time, each as version 1's are, the number of the event of flume's store that a unit's run was read from, a bolt's promotion policy, a member, and an approver's signature.",
   "$defs": {
     "id": {
       "description": "The id Rollway gives a proposal, a bolt, a unit or an elaboration: 32 lowercase hexadecimal digits, made at random by the host that makes the object.",
@@ -33,6 +33,23 @@
       "type": "integer",
       "minimum": 1,
       "maximum": 9007199254740991
+    },
+    "policy": {
+      "description": "A bolt's promotion policy: `auto` lands it once its required checks pass, and `manual` also waits for an approval of its head.",
+      "type": "string",
+      "enum": ["auto", "manual"]
+    },
+    "member": {
+      "description": "A member, by their id.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "signature": {
+      "description": "An approver's act, signed: an armored SSH signature in the namespace `rollway`, by the approver's passkey itself in OpenSSH's `webauthn-sk` form or by a security key, each a key that the ledger holds for them, over the RFC 8785 canonical JSON of the event's arguments without `signature`.",
+      "type": "string",
+      "maxLength": 4000,
+      "pattern": "^-----BEGIN SSH SIGNATURE-----\n[A-Za-z0-9+/=\n]+\n-----END SSH SIGNATURE-----\n?$"
     }
   }
 }
