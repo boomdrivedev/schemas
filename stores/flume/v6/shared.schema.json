@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "The definitions that version 6's events share.",
+  "$defs": {
+    "time": {
+      "description": "A moment, in RFC 3339 in UTC.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "usage_window": {
+      "description": "One usage window that an account's program reported: its name as the program gives it, how much of it is used in hundredths of a percent, and when it resets, absent where the program gave no reset.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "used"],
+      "properties": {
+        "name": {
+          "description": "The window's name, as the program gives it.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "used": {
+          "description": "How much of the window is used, in hundredths of a percent: 0 is none and 10000 is all of it.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "resets_at": {
+          "$ref": "#/$defs/time",
+          "description": "When the window resets, as the program gave it."
+        }
+      }
+    }
+  }
+}

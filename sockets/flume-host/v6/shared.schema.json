@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "The definitions that version 6's message shares: a drive's id as version 3 gives it, a follow's id, and a channel.",
+  "$defs": {
+    "drive_id": {
+      "description": "A drive's id, as the account holds it.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "follow_id": {
+      "description": "A follow, by the id the following drive gives it when its follow is asked: a UUID of version 4, hyphenated and in lower case.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "channel": {
+      "description": "A channel of the followed drive's releases: 1 to 64 letters, digits, `.`, `_` or `-`.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9._-]{1,64}$"
+    }
+  }
+}

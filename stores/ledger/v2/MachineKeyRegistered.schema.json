@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A machine's key registered",
+  "description": "A machine's signing key in a ledger, signed by an owner: in an account's ledger, which the ledger's object writes after it checks the entry that a host of its Account carries, and no client pushes, or in a local domain's. It holds the machine by its name, its key in OpenSSH's form, the ARN of the key in AWS KMS for a KMS key, the digest of the machine's previous key event but for its first, the head the signer read, the signer, their signature, and when it was written. The signature is in `timber-key`, over a message of the event's fields, so every copy checks it again.",
+  "x-permission": "boomdrive.machines.keys",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "machine",
+    "key",
+    "size",
+    "head",
+    "by",
+    "signature",
+    "at"
+  ],
+  "properties": {
+    "machine": {
+      "description": "The machine whose key it is, by its name in its domain.",
+      "$ref": "shared.schema.json#/$defs/machine"
+    },
+    "key": {
+      "description": "The machine's key in OpenSSH's form: an `ssh-ed25519` key, or an `ecdsa-sha2-nistp256` key in AWS KMS.",
+      "$ref": "shared.schema.json#/$defs/machine_key"
+    },
+    "kms": {
+      "description": "The ARN of the key in AWS KMS, given for an `ecdsa-sha2-nistp256` key alone.",
+      "$ref": "shared.schema.json#/$defs/kms_key"
+    },
+    "previous": {
+      "description": "The digest of the machine's previous key event, the leaf of its entry; absent from the machine's first registration, whose leaf is the machine's id.",
+      "$ref": "shared.schema.json#/$defs/digest"
+    },
+    "size": {
+      "description": "The number of the last entry of the ledger that the signer read: the head the entry was signed at.",
+      "$ref": "shared.schema.json#/$defs/size"
+    },
+    "head": {
+      "description": "The digest of that entry, the leaf of the entry `size` numbers, so that an entry signed over a cut or another log shows.",
+      "$ref": "shared.schema.json#/$defs/digest"
+    },
+    "by": {
+      "description": "The owner who signed it, its maker.",
+      "$ref": "shared.schema.json#/$defs/signer"
+    },
+    "signature": {
+      "description": "The entry, signed by a key that stands for the signer: an `sshsig` in `timber-key` over the lines `timber-key/1`, `machine-registered`, the domain's digest, the machine, the key, `kms` or an empty line, `previous` or an empty line, `size`, `head` and `by`.",
+      "$ref": "shared.schema.json#/$defs/sshsig"
+    },
+    "at": {
+      "description": "When the registration was written.",
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "examples": [
+    {
+      "machine": "deploy",
+      "key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJOaYse+GRobiK8Gxe8sltbtDNxteP9+c9+Qm1R24qps",
+      "size": 12,
+      "head": "sha256:ff176bb6f699145f6da33ae09637120764bfdb8098fd7c32cd290aa4ec1cfb35",
+      "by": "mbr-3f2b8c1e-5d4a-4e6b-9c7d-8a1f2e3d4c5b",
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAH8AAAAic2stZWNkc2Etc2hhMi1uaXN0cDI1NkBvcGVuc3NoLmNvbQ\nAAAAhuaXN0cDI1NgAAAEEEbV9XxObRuuuaDXHKWnO0ekP1jWn7LrZZQWugyKxMnjybtnZ+\nUMgH8qsQLVwi3XOcizBdxqmdAXcP0u0fOOkJ2gAAAARzc2g6AAAACnRpbWJlci1rZXkAAA\nAAAAAABnNoYTUxMgAAAHcAAAAic2stZWNkc2Etc2hhMi1uaXN0cDI1NkBvcGVuc3NoLmNv\nbQAAAEgAAAAgeEnw+7xzDo7ym3mt1PE6Xt3+xg701RPTIIRXVlzo/igAAAAgEHCKbti4GD\newXoUIBg9od/6Lyo15qaXeibMxUQq86wYBAAAAAQ==\n-----END SSH SIGNATURE-----\n",
+      "at": "2026-12-13T10:00:00Z"
+    },
+    {
+      "machine": "deploy",
+      "key": "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBDL5xYb2d6zw0ghoTkKIDNTAkGEjZUWzeVDD5WtIRSDInRrck13jDr1H6a1sroRRX6FaoUn4lfRv9NcvLcS8a1Q=",
+      "kms": "arn:aws:kms:us-east-1:111122223333:key/3dae7bc2-4818-d232-2cf7-dce07897a47e",
+      "previous": "sha256:1413cd9dbc5be15817e58fedc588db72a439a9da0812e50857c146eab4c869b6",
+      "size": 4,
+      "head": "sha256:7fb5116d48cdb73d6a4d974e41da7862979954faf1b3e1978cece3e1be6eb12d",
+      "by": "sha256:7d790fc8ecaa0d13b912ddc24d72a01b551b67e70fc5cb1949b5d521fa632019",
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAH8AAAAic2stZWNkc2Etc2hhMi1uaXN0cDI1NkBvcGVuc3NoLmNvbQ\nAAAAhuaXN0cDI1NgAAAEEEysC6Tf3c4Xr2jkTbFdNp8IX8wfg2ky9H6D9654mT8rAAAhFC\nyzS7m/rL6kEVhDwkbgDyYz9hy7vKsI8GEfZG/AAAAARzc2g6AAAACnRpbWJlci1rZXkAAA\nAAAAAABnNoYTUxMgAAAHgAAAAic2stZWNkc2Etc2hhMi1uaXN0cDI1NkBvcGVuc3NoLmNv\nbQAAAEkAAAAhANuWJWcWXiut4H7UhAiWaB/BGcKE1SYQBiA+OhuQqReKAAAAIHxf+nIgK/\nEEZKhBuB3Ab9saLUl85NmfWhAo/aEJFXkGAQAAAAE=\n-----END SSH SIGNATURE-----\n",
+      "at": "2026-12-13T10:30:00Z"
+    }
+  ]
+}

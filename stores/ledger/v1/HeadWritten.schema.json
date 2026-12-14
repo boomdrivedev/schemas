@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A head written",
+  "description": "A store's signed head, as the tool that keeps the store wrote it into its account's ledger after a signed act: the store and its drive, the host that wrote it, the store's tree's size and root, and the head as the tool signed it.",
+  "x-permission": "timber.head",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["store", "drive", "host", "size", "root", "checkpoint", "at"],
+  "properties": {
+    "store": {
+      "description": "The store whose head it is.",
+      "$ref": "shared.schema.json#/$defs/store"
+    },
+    "drive": {
+      "description": "The store's drive, or `local` for the host's own.",
+      "$ref": "shared.schema.json#/$defs/drive"
+    },
+    "host": {
+      "description": "The host that wrote the head, which pushes it.",
+      "$ref": "shared.schema.json#/$defs/host"
+    },
+    "size": {
+      "description": "The size of the store's tree at the head: the number of its log's events.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "root": {
+      "description": "The store's tree's root at that size.",
+      "$ref": "shared.schema.json#/$defs/root"
+    },
+    "checkpoint": {
+      "description": "The head as its tool signed it, a signed note, as text. The ledger keeps it as written and verifies none of it.",
+      "type": "string",
+      "minLength": 1
+    },
+    "at": {
+      "description": "When the head was written.",
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "examples": [
+    {
+      "store": "boom",
+      "drive": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "host": "hst-21fe31dfa154a261626bf854046fd227",
+      "size": 12,
+      "root": "bQwYhLVQM2np+Hnphq8LrWkFlWAEJFblSyfJk0GNEw8=",
+      "checkpoint": "boomdrive.dev/boom/7c9e6679-7425-40de-944b-e07fc1f90ae7\n12\nbQwYhLVQM2np+Hnphq8LrWkFlWAEJFblSyfJk0GNEw8=\n\n— boomdrive.dev/boom/7c9e6679-7425-40de-944b-e07fc1f90ae7 e1P7yWjsSf5FJsrDH6SYmyFird9EDqwZCP30Il3nDkj1h7GxNmXJ7kvcgG3mK8o1lxrGimvIu9m8xXBcvgyFF7n9bms=\n",
+      "at": "2026-12-12T09:30:00Z"
+    },
+    {
+      "store": "sluice",
+      "drive": "local",
+      "host": "hst-21fe31dfa154a261626bf854046fd227",
+      "size": 3,
+      "root": "8KC60fL2sp05/U+C5fErQgdgMwvlNyE+O/SIP4pd1lY=",
+      "checkpoint": "boomdrive.dev/sluice/local/hst-21fe31dfa154a261626bf854046fd227\n3\n8KC60fL2sp05/U+C5fErQgdgMwvlNyE+O/SIP4pd1lY=\n\n— boomdrive.dev/sluice/local/hst-21fe31dfa154a261626bf854046fd227 W1/Q/kcZw59FIpJrpoik3X3sU+m40KRZWLnUvonK6mb4w71WLBiLcJK3C1K5oCTWpXtFZ14SF1TZokYCvfIkb/6mEyU=\n",
+      "at": "2026-12-12T09:31:00Z"
+    }
+  ]
+}

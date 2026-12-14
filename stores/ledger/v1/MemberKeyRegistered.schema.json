@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A member's later key registered",
+  "description": "A member's later key in the account's ledger, which the ledger's object writes at the member's own asking, after it checks the entry, and no client pushes: the member, the key in OpenSSH's form, the passkey's credential where the key is a passkey, the digest of the member's previous key event, a signature by a key that stands for the member and the new key's own, and when it was written. Each signature is in `timber-key`, over a message of the event's fields, so every copy checks it again.",
+  "x-permission": "boomdrive.read",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "member",
+    "key",
+    "previous",
+    "signature",
+    "possession",
+    "at"
+  ],
+  "properties": {
+    "member": {
+      "description": "The member whose key it is, who asked for it.",
+      "$ref": "shared.schema.json#/$defs/member"
+    },
+    "key": {
+      "description": "The new key in OpenSSH's form, a security key's or a passkey's.",
+      "$ref": "shared.schema.json#/$defs/person_key"
+    },
+    "credential": {
+      "description": "The passkey's credential id, where the key is a passkey.",
+      "$ref": "shared.schema.json#/$defs/credential"
+    },
+    "previous": {
+      "description": "The digest of the member's previous key event, the leaf of its entry: the place in the member's chain the entry was signed for.",
+      "$ref": "shared.schema.json#/$defs/digest"
+    },
+    "signature": {
+      "description": "The entry, signed by a key that stands for the member: an `sshsig` in `timber-key` over the lines `timber-key/1`, `registered`, the domain's digest, the member, the key, the credential or an empty line, and `previous`.",
+      "$ref": "shared.schema.json#/$defs/sshsig"
+    },
+    "possession": {
+      "description": "The new key's own signature, that its member holds it: an `sshsig` in `timber-key` over the lines `timber-key/1`, `holds`, the member and the key.",
+      "$ref": "shared.schema.json#/$defs/sshsig"
+    },
+    "at": {
+      "description": "When the registration was written.",
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "examples": [
+    {
+      "member": "mbr-6f1d2c3b-4a5e-4f60-8172-93a4b5c6d7e8",
+      "key": "sk-ecdsa-sha2-nistp256@openssh.com AAAAInNrLWVjZHNhLXNoYTItbmlzdHAyNTZAb3BlbnNzaC5jb20AAAAIbmlzdHAyNTYAAABBBFfwuf3kAe3Gg9xQyqlhaL2hNKTCpCM2C/K9ffb9bzx153WKFWZOU9p8ltmygN1LZ4kw0hkEG/KqagEjmsTZLC8AAAARYXBwLmJvb21kcml2ZS5kZXY=",
+      "credential": "AISX5i9At4vB3xYi5jRywA",
+      "previous": "sha256:de5a1025c2ae9387788335b8c757acab3b7d89ab6ffc65ae2ac97ef5586949f7",
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAIwAAAAic2stZWNkc2Etc2hhMi1uaXN0cDI1NkBvcGVuc3NoLmNvbQ\nAAAAhuaXN0cDI1NgAAAEEEb70h9bG+mFiCcykUTyP3N7KwThtetyg4ifH1yWY+WzcwEs21\nLnTilJFWZMIqR3F4ZUXM3qEII3otvuHimGIXqgAAABFhcHAuYm9vbWRyaXZlLmRldgAAAA\np0aW1iZXIta2V5AAAAAAAAAAZzaGE1MTIAAAGMAAAAK3dlYmF1dGhuLXNrLWVjZHNhLXNo\nYTItbmlzdHAyNTZAb3BlbnNzaC5jb20AAABIAAAAIDit18IKrStRA5410R5P5FbHAErNv3\nAKBbvZhv2nCpazAAAAIE4/X/jZjVO9JYUpsVx6s3vYGPSpMEoPUzSzZOVZm0lVBQAAAAAA\nAAAZaHR0cHM6Ly9hcHAuYm9vbWRyaXZlLmRldgAAAOd7InR5cGUiOiJ3ZWJhdXRobi5nZX\nQiLCJjaGFsbGVuZ2UiOiJVMU5JVTBsSEFBQUFDblJwYldKbGNpMXJaWGtBQUFBQUFBQUFC\nbk5vWVRVeE1nQUFBRUFBLU4yOUtCTlF5WnYwWC1XQm1OUkpiMGNmRERGR0MyajB3OWFiM2\nozZkJCMWNKM0lBWDl2dDBWZlRUN2pyeWNLUlBHVmJJb0tKQnl1bEZVNmF6UTEwIiwib3Jp\nZ2luIjoiaHR0cHM6Ly9hcHAuYm9vbWRyaXZlLmRldiIsImNyb3NzT3JpZ2luIjpmYWxzZX\n0AAAAA\n-----END SSH SIGNATURE-----\n",
+      "possession": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAIwAAAAic2stZWNkc2Etc2hhMi1uaXN0cDI1NkBvcGVuc3NoLmNvbQ\nAAAAhuaXN0cDI1NgAAAEEEV/C5/eQB7caD3FDKqWFovaE0pMKkIzYL8r199v1vPHXndYoV\nZk5T2nyW2bKA3UtniTDSGQQb8qpqASOaxNksLwAAABFhcHAuYm9vbWRyaXZlLmRldgAAAA\np0aW1iZXIta2V5AAAAAAAAAAZzaGE1MTIAAAGMAAAAK3dlYmF1dGhuLXNrLWVjZHNhLXNo\nYTItbmlzdHAyNTZAb3BlbnNzaC5jb20AAABIAAAAIGR4s+O7JGr0Uqyk9I3rNj2szP9ECA\nSXQv5lt1baub2YAAAAIFHJZYXkKSw3y9/P2ql4kazoeJQ+L0K/QTvhfyK0PURwBQAAAAAA\nAAAZaHR0cHM6Ly9hcHAuYm9vbWRyaXZlLmRldgAAAOd7InR5cGUiOiJ3ZWJhdXRobi5nZX\nQiLCJjaGFsbGVuZ2UiOiJVMU5JVTBsSEFBQUFDblJwYldKbGNpMXJaWGtBQUFBQUFBQUFC\nbk5vWVRVeE1nQUFBRUFTZjM3LUFDSHlZanZvNEk2UWE1clpmR1FBNjhyaGdMWE0wSnM1ZG\ntLczFTRzV6NEczaXFFY1pNY1lkbGpWTHlWY3ZZMk9mMXd6SENrWkprSFJLbkYzIiwib3Jp\nZ2luIjoiaHR0cHM6Ly9hcHAuYm9vbWRyaXZlLmRldiIsImNyb3NzT3JpZ2luIjpmYWxzZX\n0AAAAA\n-----END SSH SIGNATURE-----\n",
+      "at": "2026-12-12T10:15:00Z"
+    },
+    {
+      "member": "mbr-6f1d2c3b-4a5e-4f60-8172-93a4b5c6d7e8",
+      "key": "sk-ssh-ed25519@openssh.com AAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAILCjX+7G8c+YNsJLRPoDaTWYDtFDDzopYxnet3HvYvBJAAAABHNzaDo=",
+      "previous": "sha256:c10732ecd5a20c9e1790dedd8eb8794dba02478eb36fddf28642534a49a6d405",
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAIwAAAAic2stZWNkc2Etc2hhMi1uaXN0cDI1NkBvcGVuc3NoLmNvbQ\nAAAAhuaXN0cDI1NgAAAEEEb70h9bG+mFiCcykUTyP3N7KwThtetyg4ifH1yWY+WzcwEs21\nLnTilJFWZMIqR3F4ZUXM3qEII3otvuHimGIXqgAAABFhcHAuYm9vbWRyaXZlLmRldgAAAA\np0aW1iZXIta2V5AAAAAAAAAAZzaGE1MTIAAAGOAAAAK3dlYmF1dGhuLXNrLWVjZHNhLXNo\nYTItbmlzdHAyNTZAb3BlbnNzaC5jb20AAABKAAAAIQDkpa4cnCm99TKQZdCXp1FtghGk72\naetQH2TZkLv1zEqAAAACEA2Y6PWtYIdc/E9h/27/mxKhRMMf6TjseOCQqdZTrKlLEFAAAA\nAAAAABlodHRwczovL2FwcC5ib29tZHJpdmUuZGV2AAAA53sidHlwZSI6IndlYmF1dGhuLm\ndldCIsImNoYWxsZW5nZSI6IlUxTklVMGxIQUFBQUNuUnBiV0psY2kxclpYa0FBQUFBQUFB\nQUJuTm9ZVFV4TWdBQUFFQXM3YzctUHA4ZzY3OTE3YXB4b01lc1BBVG5zZks5QVY4c0Q0VF\nJOUG5oZm9PVDFsemQxODItUFVmUXRJcDNycXExT2x3VEFQM016RklrMV94SkV5MEEiLCJv\ncmlnaW4iOiJodHRwczovL2FwcC5ib29tZHJpdmUuZGV2IiwiY3Jvc3NPcmlnaW4iOmZhbH\nNlfQAAAAA=\n-----END SSH SIGNATURE-----\n",
+      "possession": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAEoAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgsKNf7s\nbxz5g2wktE+gNpNZgO0UMPOiljGd63ce9i8EkAAAAEc3NoOgAAAAp0aW1iZXIta2V5AAAA\nAAAAAAZzaGE1MTIAAABnAAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAQPFurT\nwJOvBZ61pigrfmieegnqGoe+4EdWwMZC/xPPSgL8QAZjUNXILT7rKS8PnH+vLzKLNPyCKA\n6frKnKrB4QgBAAAABw==\n-----END SSH SIGNATURE-----\n",
+      "at": "2026-12-12T10:40:00Z"
+    }
+  ]
+}

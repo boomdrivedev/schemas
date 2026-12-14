@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "What version 2's events share: a person's key in OpenSSH's form, an armored `sshsig` and an event's digest, as version 1 defines them, of a local owner's key events and a machine's; and a machine's name, its key in OpenSSH's form, a key's ARN in AWS KMS, the size of the ledger a signer read and a machine key event's signer, of a machine's key events. The examples are of two domains. The account's is `sha256:b79633cacba3e9fba12465963784d2b9013a8d95c14ab79dc3334b3b556ba6ef`, version 1's examples' domain, whose member `mbr-3f2b8c1e-5d4a-4e6b-9c7d-8a1f2e3d4c5b` signs the machine `deploy`'s first key and its revocation. The local one's is `sha256:7d790fc8ecaa0d13b912ddc24d72a01b551b67e70fc5cb1949b5d521fa632019`, the leaf of its first entry and its owner's id, whose owner signs the owner's second key, `deploy`'s later key in AWS KMS, and the revocations of the owner's two keys. Each signature is over its message in the namespace `timber-key`, built from the event's fields and its domain's digest, by keys made in software and signed as a security key signs, whose private halves were not kept. The examples' ARN names AWS's documented example account.",
+  "$defs": {
+    "digest": {
+      "description": "An event's digest: `sha256:` and the lowercase hex of its entry's leaf in the ledger's tree, which every copy of the ledger computes alike: a key event's, or the domain's first entry's.",
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "person_key": {
+      "description": "A person's key as OpenSSH writes a security key's or a passkey's: `sk-ecdsa-sha2-nistp256@openssh.com` or `sk-ssh-ed25519@openssh.com`, a space, and the base64 of its blob, with no comment.",
+      "type": "string",
+      "pattern": "^(sk-ecdsa-sha2-nistp256|sk-ssh-ed25519)@openssh\\.com [A-Za-z0-9+/]+={0,2}$"
+    },
+    "sshsig": {
+      "description": "A person's signature: an armored `sshsig`, as `ssh-keygen -Y sign` writes it, each line of base64 at most 76 characters, at most 4,096 characters in all.",
+      "type": "string",
+      "maxLength": 4096,
+      "pattern": "^-----BEGIN SSH SIGNATURE-----\n(?:[A-Za-z0-9+/=]{1,76}\n)+-----END SSH SIGNATURE-----\n?$"
+    },
+    "machine": {
+      "description": "A machine, by its name in its domain, as `timber keys add --machine` takes it: a lowercase letter, then up to 62 lowercase letters, digits and hyphens.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,62}$"
+    },
+    "machine_key": {
+      "description": "A machine's key as OpenSSH writes it: `ssh-ed25519`, a space, and the base64 of the key type and the key's 32 bytes; or `ecdsa-sha2-nistp256`, a space, and the base64 of the key type, the curve and the key's uncompressed point.",
+      "type": "string",
+      "pattern": "^(ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI[A-Za-z0-9+/]{43}|ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBB[A-Za-z0-9+/]{85}[AEIMQUYcgkosw048]=)$"
+    },
+    "kms_key": {
+      "description": "A key in AWS KMS, by its ARN: `arn:aws:kms:`, its region, its account's 12 digits, and `key/` and the key's id, a UUID or a multi-Region key's `mrk-` id, in lower case. An alias is refused.",
+      "type": "string",
+      "pattern": "^arn:aws:kms:[a-z]{2}(-[a-z]+)+-[0-9]+:[0-9]{12}:key/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|mrk-[0-9a-f]{32})$"
+    },
+    "size": {
+      "description": "The size of the ledger that a signer read: the number of its last entry, at least 1.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "signer": {
+      "description": "Who signed a machine's key event: in an account's ledger, a member, by the id the cloud minted for them, mbr- and a UUID in lower case; in a local domain's, its owner, by their id, the domain's digest, `sha256:` and 64 hexadecimal digits in lower case.",
+      "type": "string",
+      "pattern": "^(mbr-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|sha256:[0-9a-f]{64})$"
+    }
+  }
+}

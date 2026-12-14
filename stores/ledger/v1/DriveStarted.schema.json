@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A drive started",
+  "description": "A drive's start in the account's ledger, which the ledger's object writes at the member's own asking, after it checks the entry, and no client pushes: the drive, the member who started it, their signature, and when it was written. The signature is an `sshsig` in `timber-grant`, by a key that stands for the member, over the lines `timber-grant/1`, `drive-started`, the domain's digest, the drive and the member, so every copy checks it again.",
+  "x-permission": "boomdrive.drive.create",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "drive",
+    "member",
+    "signature",
+    "at"
+  ],
+  "properties": {
+    "drive": {
+      "description": "The drive started, by its id: a UUID in lower case, derived from the Account, the member and the start.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "member": {
+      "description": "The member who started the drive, who asked for it.",
+      "$ref": "shared.schema.json#/$defs/member"
+    },
+    "signature": {
+      "description": "The start, signed by a key that stands for the member: an `sshsig` in `timber-grant` over the lines `timber-grant/1`, `drive-started`, the domain's digest, the drive and the member.",
+      "$ref": "shared.schema.json#/$defs/sshsig"
+    },
+    "at": {
+      "description": "When the start was written.",
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "examples": [
+    {
+      "drive": "0bc8f58a-dcdf-80a9-974d-71196d4a35ed",
+      "member": "mbr-6f1d2c3b-4a5e-4f60-8172-93a4b5c6d7e8",
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAEoAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgr0L9GX\n3NrFArCiLGeNyUJT5b8/NJx6YxOkNWkVulWMoAAAAEc3NoOgAAAAx0aW1iZXItZ3JhbnQA\nAAAAAAAABnNoYTUxMgAAAGcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAABAil\nuqI4RBv9VUQK/vnx/RyMiadOm03AWDugPJTSJbo75l9wLUh6+JioUB4a7hT+TmkHJFfhH9\nKyOt2NaZZ5FHCgEAAAAB\n-----END SSH SIGNATURE-----\n",
+      "at": "2026-12-14T09:20:00Z"
+    },
+    {
+      "drive": "a3459958-b39d-8194-9de9-dbc3599bef7f",
+      "member": "mbr-6f1d2c3b-4a5e-4f60-8172-93a4b5c6d7e8",
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAEoAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgr0L9GX\n3NrFArCiLGeNyUJT5b8/NJx6YxOkNWkVulWMoAAAAEc3NoOgAAAAx0aW1iZXItZ3JhbnQA\nAAAAAAAABnNoYTUxMgAAAGcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAABA9H\n0DmZLv9mKGFjKf1QoCFPwNwS+rW75O5sSbFrm5ODX92BvpYIZ9ZarsL03rM3ub10JtTAPo\npIl5I9zNLr/3DwEAAAAB\n-----END SSH SIGNATURE-----\n",
+      "at": "2026-12-14T11:05:00Z"
+    }
+  ]
+}

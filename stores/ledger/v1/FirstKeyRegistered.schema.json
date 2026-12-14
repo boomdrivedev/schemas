@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A first key registered",
+  "description": "A member's first key in the account's ledger, which the ledger's object writes at the member's own sign-in and no client pushes: the member, the passkey's credential, its key in OpenSSH's form, when the sign-in that vouches for it was made, and when it was written. It opens the member's chain of key events.",
+  "x-permission": "boomdrive.read",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["member", "credential", "key", "signedIn", "at"],
+  "properties": {
+    "member": {
+      "description": "The member whose first key it is, who asked for it.",
+      "$ref": "shared.schema.json#/$defs/member"
+    },
+    "credential": {
+      "description": "The passkey's credential id.",
+      "$ref": "shared.schema.json#/$defs/credential"
+    },
+    "key": {
+      "description": "The passkey's public key in OpenSSH's form, its application the relying party that made it.",
+      "$ref": "shared.schema.json#/$defs/key"
+    },
+    "signedIn": {
+      "description": "When the member's sign-in that vouches for the key was made: the key's proof.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "at": {
+      "description": "When the first key was written.",
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "examples": [
+    {
+      "member": "mbr-3f2b8c1e-5d4a-4e6b-9c7d-8a1f2e3d4c5b",
+      "credential": "Xq9VWm1QfE3dJ2rT8uYbNg",
+      "key": "sk-ecdsa-sha2-nistp256@openssh.com AAAAInNrLWVjZHNhLXNoYTItbmlzdHAyNTZAb3BlbnNzaC5jb20AAAAIbmlzdHAyNTYAAABBBGsX0fLhLEJH+Lzm5WOkQPJ3A32BLeszoPShOUXYmMKWT+NC4v4af5uO5+tKfA+eFivOM1drMV7Oy7ZAaDe/UfUAAAARYXBwLmJvb21kcml2ZS5kZXY=",
+      "signedIn": "2026-12-12T09:28:00Z",
+      "at": "2026-12-12T09:30:00Z"
+    },
+    {
+      "member": "mbr-9a7e6d5c-4b3a-4f2e-8d1c-0b9a8f7e6d5c",
+      "credential": "pL4kR7sT2vW9xY1zA3bC5dE6fG8hJ0kM",
+      "key": "sk-ecdsa-sha2-nistp256@openssh.com AAAAInNrLWVjZHNhLXNoYTItbmlzdHAyNTZAb3BlbnNzaC5jb20AAAAIbmlzdHAyNTYAAABBBB76xlvwexoemgRqmosX4BT/68+Y6RHaYl8TgdyhRQz77HIS64YdpG4arlrwwyuwO7T9Z8RcjrxPjzeDss8SwlwAAAARYXBwLmJvb21kcml2ZS5kZXY=",
+      "signedIn": "2026-12-12T10:05:00Z",
+      "at": "2026-12-12T10:06:30Z"
+    }
+  ]
+}

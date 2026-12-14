@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A first role registered",
+  "description": "A member's first role in the account's ledger, which the ledger's object writes at the member's own sign-in, from the role of their membership, and no client pushes: the member, the role, when the sign-in that vouches for it was made, and when it was written. It opens the member's chain of role events, and the ledger writes it only where it holds no role event of the member.",
+  "x-permission": "boomdrive.read",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "member",
+    "role",
+    "signedIn",
+    "at"
+  ],
+  "properties": {
+    "member": {
+      "description": "The member whose first role it is, who asked for it.",
+      "$ref": "shared.schema.json#/$defs/member"
+    },
+    "role": {
+      "description": "The role of the member's membership at the sign-in, by its slug.",
+      "$ref": "shared.schema.json#/$defs/role"
+    },
+    "signedIn": {
+      "description": "When the member's sign-in that vouches for the role was made: the role's proof.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "at": {
+      "description": "When the first role was written.",
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "examples": [
+    {
+      "member": "mbr-3f2b8c1e-5d4a-4e6b-9c7d-8a1f2e3d4c5b",
+      "role": "owner",
+      "signedIn": "2026-12-12T09:28:00Z",
+      "at": "2026-12-12T09:30:00Z"
+    },
+    {
+      "member": "mbr-6f1d2c3b-4a5e-4f60-8172-93a4b5c6d7e8",
+      "role": "viewer",
+      "signedIn": "2026-12-12T10:40:00Z",
+      "at": "2026-12-12T10:40:30Z"
+    }
+  ]
+}

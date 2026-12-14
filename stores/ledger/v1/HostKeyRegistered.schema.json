@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A host's key registered",
+  "description": "A host's key in the account's ledger, which the ledger's object writes for its Account at the host's attach and no client pushes: the host, its key in OpenSSH's form, the attach code that vouches for it, the digest of the host's previous key event, but for its first, and when it was written. No machine's name is in it.",
+  "x-permission": "timber.key",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["host", "key", "code", "at"],
+  "properties": {
+    "host": {
+      "description": "The host whose key it is, the id its key gives it.",
+      "$ref": "shared.schema.json#/$defs/host"
+    },
+    "key": {
+      "description": "The host's Ed25519 key in OpenSSH's form.",
+      "$ref": "shared.schema.json#/$defs/host_key"
+    },
+    "code": {
+      "description": "The attach code the host took, by its id: the key's proof.",
+      "$ref": "shared.schema.json#/$defs/code"
+    },
+    "previous": {
+      "description": "The digest of the host's previous key event, the leaf of its entry; absent from the host's first registration.",
+      "$ref": "shared.schema.json#/$defs/digest"
+    },
+    "at": {
+      "description": "When the registration was written.",
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "examples": [
+    {
+      "host": "hst-21fe31dfa154a261626bf854046fd227",
+      "key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINdamAGCsQq31Uv+08lkBzoO4XLz2qYjJa8CGmj3B1Ea",
+      "code": "0b7c4e8a-2f1d-4c6b-9a3e-5d8f7c6b4a21",
+      "at": "2026-12-12T09:20:00Z"
+    },
+    {
+      "host": "hst-21fe31dfa154a261626bf854046fd227",
+      "key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINdamAGCsQq31Uv+08lkBzoO4XLz2qYjJa8CGmj3B1Ea",
+      "code": "6e2d9f1a-8b4c-4e7d-a1f3-0c5b9e8d7a64",
+      "previous": "sha256:4f1c9e2a7b3d8e6f0a5c1b9d7e3f2a8c6b4d0e9f1a7c3b5d8e2f6a0c4b9d7e1f",
+      "at": "2026-12-12T11:05:00Z"
+    }
+  ]
+}

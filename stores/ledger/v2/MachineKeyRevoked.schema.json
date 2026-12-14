@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A machine's key revoked",
+  "description": "A machine's signing key revoked in a ledger, signed by an owner: in an account's ledger, which the ledger's object writes after it checks the entry that a host of its Account carries, and no client pushes, or in a local domain's. It holds the machine by its name, the key, the digest of the machine's previous key event, the head the signer read, the signer, their signature, and when it was written. The signature is in `timber-key`, over a message of the event's fields, so every copy checks it again.",
+  "x-permission": "boomdrive.machines.keys",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "machine",
+    "key",
+    "previous",
+    "size",
+    "head",
+    "by",
+    "signature",
+    "at"
+  ],
+  "properties": {
+    "machine": {
+      "description": "The machine whose key it revokes, by its name in its domain.",
+      "$ref": "shared.schema.json#/$defs/machine"
+    },
+    "key": {
+      "description": "The revoked key in OpenSSH's form, as its registration names it.",
+      "$ref": "shared.schema.json#/$defs/machine_key"
+    },
+    "previous": {
+      "description": "The digest of the machine's previous key event, the leaf of its entry: the place in the machine's chain the entry was signed for.",
+      "$ref": "shared.schema.json#/$defs/digest"
+    },
+    "size": {
+      "description": "The number of the last entry of the ledger that the signer read: the head the entry was signed at.",
+      "$ref": "shared.schema.json#/$defs/size"
+    },
+    "head": {
+      "description": "The digest of that entry, the leaf of the entry `size` numbers, so that an entry signed over a cut or another log shows.",
+      "$ref": "shared.schema.json#/$defs/digest"
+    },
+    "by": {
+      "description": "The owner who signed it, its maker.",
+      "$ref": "shared.schema.json#/$defs/signer"
+    },
+    "signature": {
+      "description": "The entry, signed by a key that stands for the signer: an `sshsig` in `timber-key` over the lines `timber-key/1`, `machine-revoked`, the domain's digest, the machine, the key, `previous`, `size`, `head` and `by`.",
+      "$ref": "shared.schema.json#/$defs/sshsig"
+    },
+    "at": {
+      "description": "When the revocation was written.",
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "examples": [
+    {
+      "machine": "deploy",
+      "key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJOaYse+GRobiK8Gxe8sltbtDNxteP9+c9+Qm1R24qps",
+      "previous": "sha256:d46b820fcfe2c8e59156409ad636d3e21a10eb239a2aee2f6c12362e8b5bd9c2",
+      "size": 15,
+      "head": "sha256:e19f46d0a92076d2de64fce9a9217a2f90f186f0730d491eab14c6efdad53e49",
+      "by": "mbr-3f2b8c1e-5d4a-4e6b-9c7d-8a1f2e3d4c5b",
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAH8AAAAic2stZWNkc2Etc2hhMi1uaXN0cDI1NkBvcGVuc3NoLmNvbQ\nAAAAhuaXN0cDI1NgAAAEEEbV9XxObRuuuaDXHKWnO0ekP1jWn7LrZZQWugyKxMnjybtnZ+\nUMgH8qsQLVwi3XOcizBdxqmdAXcP0u0fOOkJ2gAAAARzc2g6AAAACnRpbWJlci1rZXkAAA\nAAAAAABnNoYTUxMgAAAHgAAAAic2stZWNkc2Etc2hhMi1uaXN0cDI1NkBvcGVuc3NoLmNv\nbQAAAEkAAAAgVI8Ss1qVO9OF1yxvKZ0VenA68XrTZO3tJ4Srdl7aouYAAAAhAOoojXwfa4\n4Buvnh8BLktpi65j8dbbZMVhOgMIvDrUoVAQAAAAE=\n-----END SSH SIGNATURE-----\n",
+      "at": "2026-12-13T11:00:00Z"
+    }
+  ]
+}

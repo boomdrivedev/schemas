@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "An adapter's cursor moved",
+  "description": "A complete run of an adapter offered a cursor, and the adapter's cursor for the drive moved to the last cursor the run offered. millpond writes it after the events of the captures the run took, and writes none for a run that failed or offered no cursor. An adapter's cursor for the drive is the `cursor` of its newest `v3.CursorMoved` in the store's order, or none where the store holds none.",
+  "x-permission": "millpond.take",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["adapter", "cursor", "host", "at"],
+  "properties": {
+    "adapter": {
+      "$ref": "shared.schema.json#/$defs/adapter"
+    },
+    "cursor": {
+      "description": "The last cursor the run offered, kept as the adapter wrote it and never read for meaning.",
+      "type": "string"
+    },
+    "host": {
+      "$ref": "shared.schema.json#/$defs/host"
+    },
+    "at": {
+      "$ref": "shared.schema.json#/$defs/at"
+    }
+  },
+  "examples": [
+    {
+      "adapter": "releases",
+      "cursor": "2026-11-19T10:00:00Z",
+      "host": "vega",
+      "at": "2026-11-19T10:05:00Z"
+    },
+    {
+      "adapter": "releases",
+      "cursor": "page=3&since=2026-11-20",
+      "host": "deneb",
+      "at": "2026-11-20T10:05:00Z"
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A local owner's key revoked",
+  "description": "A key of a local trust domain's owner revoked in the domain's own ledger, which no account's ledger takes: the key, the digest of the owner's previous key event, the head the signer read, a signature by a key that stands for the owner, and when it was written. Any owner key may be revoked, the last among them and the key that signs. The signature is in `timber-key`, over a message of the event's fields, so every copy checks it again.",
+  "x-permission": "timber.key",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "key",
+    "previous",
+    "size",
+    "head",
+    "signature",
+    "at"
+  ],
+  "properties": {
+    "key": {
+      "description": "The revoked key in OpenSSH's form, as its registration names it.",
+      "$ref": "shared.schema.json#/$defs/person_key"
+    },
+    "previous": {
+      "description": "The digest of the owner's previous key event, the leaf of its entry: the place in the owner's chain the entry was signed for.",
+      "$ref": "shared.schema.json#/$defs/digest"
+    },
+    "size": {
+      "description": "The number of the last entry of the ledger that the signer read: the head the entry was signed at.",
+      "$ref": "shared.schema.json#/$defs/size"
+    },
+    "head": {
+      "description": "The digest of that entry, the leaf of the entry `size` numbers, so that an entry signed over a cut or another log shows.",
+      "$ref": "shared.schema.json#/$defs/digest"
+    },
+    "signature": {
+      "description": "The entry, signed by a key that stands for the owner: an `sshsig` in `timber-key` over the lines `timber-key/1`, `owner-revoked`, the domain's digest, the key, `previous`, `size` and `head`.",
+      "$ref": "shared.schema.json#/$defs/sshsig"
+    },
+    "at": {
+      "description": "When the revocation was written.",
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "examples": [
+    {
+      "key": "sk-ecdsa-sha2-nistp256@openssh.com AAAAInNrLWVjZHNhLXNoYTItbmlzdHAyNTZAb3BlbnNzaC5jb20AAAAIbmlzdHAyNTYAAABBBMrAuk393OF69o5E2xXTafCF/MH4NpMvR+g/eueJk/KwAAIRQss0u5v6y+pBFYQ8JG4A8mM/Ycu7yrCPBhH2RvwAAAAEc3NoOg==",
+      "previous": "sha256:32b40367cf25d00a228b06896dd13ba3451b7d48f37ee1a8fe786c82137be7a9",
+      "size": 5,
+      "head": "sha256:2184c3a9cbca3ce18a89e7d77c53b718195cdb3adfd5cf0940569bd41ccbf473",
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAEoAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgo0iRXV\n7tOxWxTOkIoNoriElDoqBc2GZGPZvLxInjTKoAAAAEc3NoOgAAAAp0aW1iZXIta2V5AAAA\nAAAAAAZzaGE1MTIAAABnAAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAQMDEsA\np51Bc9PNNg81rzBj+r2qhT/niUalecXHdgkZ3MAUNe1olEPVj3F7nw/P/5cYwT+aGH0uE5\n1Tdzzzw36QUBAAAAAQ==\n-----END SSH SIGNATURE-----\n",
+      "at": "2026-12-13T11:30:00Z"
+    },
+    {
+      "key": "sk-ssh-ed25519@openssh.com AAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAIKNIkV1e7TsVsUzpCKDaK4hJQ6KgXNhmRj2by8SJ40yqAAAABHNzaDo=",
+      "previous": "sha256:48a4908ba81dcbf1d1a49ece80da9fc62e7f2e0d61bc8602eb313e60775c4483",
+      "size": 6,
+      "head": "sha256:48a4908ba81dcbf1d1a49ece80da9fc62e7f2e0d61bc8602eb313e60775c4483",
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAEoAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgo0iRXV\n7tOxWxTOkIoNoriElDoqBc2GZGPZvLxInjTKoAAAAEc3NoOgAAAAp0aW1iZXIta2V5AAAA\nAAAAAAZzaGE1MTIAAABnAAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAQCS670\nJ4/eAoiQQcZZtrDN+X+i9ueDNQsMYWe/epSb+bTODo6/VGjyNBCmNOWEn2Ao2nNQDbPKmj\nOR6nrjJt0wABAAAAAQ==\n-----END SSH SIGNATURE-----\n",
+      "at": "2026-12-13T11:45:00Z"
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "An hourly head written",
+  "description": "A store's signed head, as the store's object in the cloud wrote it into its account's ledger in an hour that the head moved, which no client pushes: the store and its drive, the store's tree's size and root, and the head as the store's object signed it.",
+  "x-permission": "timber.head",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["store", "drive", "size", "root", "checkpoint", "at"],
+  "properties": {
+    "store": {
+      "description": "The store whose head it is.",
+      "$ref": "shared.schema.json#/$defs/store"
+    },
+    "drive": {
+      "description": "The store's drive, by its id: a drive the cloud keeps, never `local`.",
+      "$ref": "shared.schema.json#/$defs/drive"
+    },
+    "size": {
+      "description": "The size of the store's tree at the head: the number of its log's events.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "root": {
+      "description": "The store's tree's root at that size.",
+      "$ref": "shared.schema.json#/$defs/root"
+    },
+    "checkpoint": {
+      "description": "The head as the store's object signed it, a signed note whose origin is `boomdrive.dev/<class>/<store id>`, as text. The ledger keeps it as written and verifies none of it.",
+      "type": "string",
+      "minLength": 1
+    },
+    "at": {
+      "description": "When the head was written.",
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "examples": [
+    {
+      "store": "flume",
+      "drive": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "size": 3,
+      "root": "2Fo2W5CqQK8vfHMCyjcr/BvSSG8ZUUhLS+jyTiHNNd0=",
+      "checkpoint": "boomdrive.dev/FlumeStore/flume_7c9e6679-7425-40de-944b-e07fc1f90ae7\n3\n2Fo2W5CqQK8vfHMCyjcr/BvSSG8ZUUhLS+jyTiHNNd0=\n\n— boomdrive.dev/FlumeStore/flume_7c9e6679-7425-40de-944b-e07fc1f90ae7 eVlfrs55WN7LNn/TOrwNe1FMSyjMAoLKWZosn1YabLiA9ywXVj24RJ4ADFbxNHb25Y2PgeF4JCm9e4qivS/L3HQuxAI=\n",
+      "at": "2026-12-12T10:00:00Z"
+    },
+    {
+      "store": "boom",
+      "drive": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "size": 12,
+      "root": "3T/siCPoeocWVIUzAS+gvLdeXtFGE3SYJdk8j1SlwTM=",
+      "checkpoint": "boomdrive.dev/BoomStore/boom_7c9e6679-7425-40de-944b-e07fc1f90ae7\n12\n3T/siCPoeocWVIUzAS+gvLdeXtFGE3SYJdk8j1SlwTM=\n\n— boomdrive.dev/BoomStore/boom_7c9e6679-7425-40de-944b-e07fc1f90ae7 IJDBOEQDR+Sm5pT0wr1GMQHrNVUt8NS/duCvoljt0yjvxKHQ5SNdQKusYfZSongIGos/TR40owbql9YDmdDPTMFr4AQ=\n",
+      "at": "2026-12-12T10:05:00Z"
+    }
+  ]
+}

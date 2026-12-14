@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A role removed",
+  "description": "A member's role ended in the account's ledger, which the ledger's object writes at the asking of a member whose role in the ledger grants roles, after it checks the entry, and no client pushes: the member, the role it ends, the member who signed it, the digest of the member's previous role event, the signer's signature, and when it was written. The signature is in `timber-grant`, over a message of the event's fields, so every copy checks it again.",
+  "x-permission": "boomdrive.roles.grant",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "member",
+    "role",
+    "by",
+    "previous",
+    "signature",
+    "at"
+  ],
+  "properties": {
+    "member": {
+      "description": "The member whose role it ends.",
+      "$ref": "shared.schema.json#/$defs/member"
+    },
+    "role": {
+      "description": "The role it ends, the one the member holds, by its slug.",
+      "$ref": "shared.schema.json#/$defs/role"
+    },
+    "by": {
+      "description": "The member who removed it, who signed it: a member whose role in the ledger grants roles, the member themselves among them.",
+      "$ref": "shared.schema.json#/$defs/member"
+    },
+    "previous": {
+      "description": "The digest of the member's previous role event, the leaf of its entry: the place in the member's chain of role events the entry was signed for.",
+      "$ref": "shared.schema.json#/$defs/digest"
+    },
+    "signature": {
+      "description": "The entry, signed by a key that stands for its signer: an `sshsig` in `timber-grant` over the lines `timber-grant/1`, `role-removed`, the domain's digest, the member, the role, `previous` and `by`.",
+      "$ref": "shared.schema.json#/$defs/sshsig"
+    },
+    "at": {
+      "description": "When the removal was written.",
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "examples": [
+    {
+      "member": "mbr-6f1d2c3b-4a5e-4f60-8172-93a4b5c6d7e8",
+      "role": "operator",
+      "by": "mbr-3f2b8c1e-5d4a-4e6b-9c7d-8a1f2e3d4c5b",
+      "previous": "sha256:9a7153b0ad6925fbef7766aaa957206ffee0123b2c431576ae10c5a8001fcf3c",
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAIwAAAAic2stZWNkc2Etc2hhMi1uaXN0cDI1NkBvcGVuc3NoLmNvbQ\nAAAAhuaXN0cDI1NgAAAEEEy71QQ5uFXHFnWrSdDNw9uGAKK0lahPOOb6u0fTxPvfpq17X/\nrl9n+dMYJ+SeaAGmU93/oMzLN2Ru1dAM3T7WbAAAABFhcHAuYm9vbWRyaXZlLmRldgAAAA\nx0aW1iZXItZ3JhbnQAAAAAAAAABnNoYTUxMgAAAZAAAAArd2ViYXV0aG4tc2stZWNkc2Et\nc2hhMi1uaXN0cDI1NkBvcGVuc3NoLmNvbQAAAEkAAAAhAKrixS7AFDoi+NzRoAW1TeJf6v\nAN7llHl4RsoIUKfFLuAAAAIBrJ22cFsReOtm/qLGKTg0q/fdiqs9Y59kKTJaPqfMHDBQAA\nAAcAAAAZaHR0cHM6Ly9hcHAuYm9vbWRyaXZlLmRldgAAAOp7InR5cGUiOiJ3ZWJhdXRobi\n5nZXQiLCJjaGFsbGVuZ2UiOiJVMU5JVTBsSEFBQUFESFJwYldKbGNpMW5jbUZ1ZEFBQUFB\nQUFBQUFHYzJoaE5URXlBQUFBUUNFMjJVTjg2QkRiMkJsSkQwaFAyYVpvbkdIOHNCeVhaNn\ndhbW5XTl9qWVdibW1IX3NWblUtV3B2dWphcVJ1UU1uOGstcVNHTzJRVDN0WmVsdFhtRk9j\nIiwib3JpZ2luIjoiaHR0cHM6Ly9hcHAuYm9vbWRyaXZlLmRldiIsImNyb3NzT3JpZ2luIj\npmYWxzZX0AAAAA\n-----END SSH SIGNATURE-----\n",
+      "at": "2026-12-13T15:00:00Z"
+    },
+    {
+      "member": "mbr-9a7e6d5c-4b3a-4f2e-8d1c-0b9a8f7e6d5c",
+      "role": "owner",
+      "by": "mbr-9a7e6d5c-4b3a-4f2e-8d1c-0b9a8f7e6d5c",
+      "previous": "sha256:ef0dd08b20b08a0b64755f4b65a0e93894523169349241b12e2957c1eb79693f",
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAEoAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgLNaARS\nKe70UNuso/rtPyEJuLpUL6NlGXhInTCXqqkG8AAAAEc3NoOgAAAAx0aW1iZXItZ3JhbnQA\nAAAAAAAABnNoYTUxMgAAAGcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAABA6U\n5TsT8vGaiIE4cscaqGcG1tGFruEi1sU23Bpc60WVn2kGr3xsAVyVLtTMtx/ltBtgIT8gwn\nI2tgNi1Do5fTCgEAAAAH\n-----END SSH SIGNATURE-----\n",
+      "at": "2026-12-13T16:00:00Z"
+    }
+  ]
+}

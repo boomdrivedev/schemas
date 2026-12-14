@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "What version 1's events share: a store's name, a drive or `local`, a host and a tree's root, of a head, and a store's name, a drive and a tree's root, of an hourly head; a member, a passkey's credential and its key in OpenSSH's form, of a first key; a host's key in OpenSSH's form, an attach code's id, who removed a host and a key event's digest, of a host's key events; an armored `sshsig`, of a member's removal of a host; a person's key in OpenSSH's form and an armored `sshsig`, of a member's key events; a role's slug, of a member's role events; and a member and an armored `sshsig`, of a drive's start. The examples of a member's key events, of a member's removal of a host, of a member's role events and of a drive's start are of one domain, whose digest is `sha256:b79633cacba3e9fba12465963784d2b9013a8d95c14ab79dc3334b3b556ba6ef`: each key event's signature, a host's removal's among them, is over its message in the namespace `timber-key`, and each grant's, removal's and start's over its message in the namespace `timber-grant`, built from the event's fields and that digest, by keys made in software and signed as a passkey or a security key signs, whose private halves were not kept.",
+  "$defs": {
+    "store": {
+      "description": "A store, by its name as a store's id writes it: 1 to 32 lowercase letters and digits, starting with a letter.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]{0,31}$"
+    },
+    "drive": {
+      "description": "The store's drive, by its id as a store's id writes it, or `local` for a store of the host's own drive.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "host": {
+      "description": "A host, by its id as the cloud names it: hst- and 32 hexadecimal digits in lower case.",
+      "type": "string",
+      "pattern": "^hst-[0-9a-f]{32}$"
+    },
+    "root": {
+      "description": "A tree's root, the 32 bytes of its SHA-256 hash in base64 with its padding, as a checkpoint writes it.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$"
+    },
+    "member": {
+      "description": "A member, by the id the cloud minted for them: mbr- and a UUID in lower case.",
+      "type": "string",
+      "pattern": "^mbr-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "remover": {
+      "description": "Who removed a host: a member, by the id the cloud minted for them, mbr- and a UUID in lower case; or a reset of a stage's test drives, by its principal, test-drives: and the Account's id, a UUID in lower case.",
+      "type": "string",
+      "pattern": "^(mbr-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|test-drives:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$"
+    },
+    "credential": {
+      "description": "A passkey's credential id in base64url with no padding: 1 to 1364 characters, the most that WebAuthn's 1,023 bytes give.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1364,
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "key": {
+      "description": "A passkey's public key as OpenSSH writes a security key's: `sk-ecdsa-sha2-nistp256@openssh.com`, a space, and the base64 of the key type, the curve, the point and the application, the relying party that made it.",
+      "type": "string",
+      "pattern": "^sk-ecdsa-sha2-nistp256@openssh\\.com [A-Za-z0-9+/]+={0,2}$"
+    },
+    "host_key": {
+      "description": "A host's Ed25519 key as OpenSSH writes it: `ssh-ed25519`, a space, and the base64 of the key type and the key's 32 bytes.",
+      "type": "string",
+      "pattern": "^ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI[A-Za-z0-9+/]{43}$"
+    },
+    "code": {
+      "description": "An attach code, by its id: a UUID in lower case.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "digest": {
+      "description": "An event's digest: `sha256:` and the lowercase hex of its entry's leaf in the ledger's tree, which every copy of the ledger computes alike: a key event's, or a role event's.",
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "person_key": {
+      "description": "A person's key as OpenSSH writes a security key's or a passkey's: `sk-ecdsa-sha2-nistp256@openssh.com` or `sk-ssh-ed25519@openssh.com`, a space, and the base64 of its blob, with no comment.",
+      "type": "string",
+      "pattern": "^(sk-ecdsa-sha2-nistp256|sk-ssh-ed25519)@openssh\\.com [A-Za-z0-9+/]+={0,2}$"
+    },
+    "sshsig": {
+      "description": "A person's signature: an armored `sshsig`, as `ssh-keygen -Y sign` writes it, each line of base64 at most 76 characters, at most 4,096 characters in all.",
+      "type": "string",
+      "maxLength": 4096,
+      "pattern": "^-----BEGIN SSH SIGNATURE-----\n(?:[A-Za-z0-9+/=]{1,76}\n)+-----END SSH SIGNATURE-----\n?$"
+    },
+    "role": {
+      "description": "A role, by its slug as the roles' definition names it: a lowercase letter and then up to 47 lowercase letters, digits or hyphens. The ledger's object takes only a role that the definition holds.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,47}$"
+    }
+  }
+}

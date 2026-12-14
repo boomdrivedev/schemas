@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A member's key revoked",
+  "description": "A member's key revoked in the account's ledger, which the ledger's object writes at the asking of the member or of a member who may revoke any member's key, after it checks the entry, and no client pushes: the member and the key, the member who revoked it, the digest of the member's previous key event, the revoker's signature, and when it was written. The signature is in `timber-key`, over a message of the event's fields, so every copy checks it again.",
+  "x-permission": "boomdrive.read",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "member",
+    "key",
+    "by",
+    "previous",
+    "signature",
+    "at"
+  ],
+  "properties": {
+    "member": {
+      "description": "The member whose key it revokes.",
+      "$ref": "shared.schema.json#/$defs/member"
+    },
+    "key": {
+      "description": "The revoked key in OpenSSH's form, as its registration names it.",
+      "$ref": "shared.schema.json#/$defs/person_key"
+    },
+    "by": {
+      "description": "The member who revoked it, who asked for it: the member themselves, or a member who may revoke any member's key.",
+      "$ref": "shared.schema.json#/$defs/member"
+    },
+    "previous": {
+      "description": "The digest of the member's previous key event, the leaf of its entry: the place in the member's chain the entry was signed for.",
+      "$ref": "shared.schema.json#/$defs/digest"
+    },
+    "signature": {
+      "description": "The entry, signed by a key that stands for the revoker: an `sshsig` in `timber-key` over the lines `timber-key/1`, `revoked`, the domain's digest, the member, the key, `previous` and `by`.",
+      "$ref": "shared.schema.json#/$defs/sshsig"
+    },
+    "at": {
+      "description": "When the revocation was written.",
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "examples": [
+    {
+      "member": "mbr-6f1d2c3b-4a5e-4f60-8172-93a4b5c6d7e8",
+      "key": "sk-ecdsa-sha2-nistp256@openssh.com AAAAInNrLWVjZHNhLXNoYTItbmlzdHAyNTZAb3BlbnNzaC5jb20AAAAIbmlzdHAyNTYAAABBBFfwuf3kAe3Gg9xQyqlhaL2hNKTCpCM2C/K9ffb9bzx153WKFWZOU9p8ltmygN1LZ4kw0hkEG/KqagEjmsTZLC8AAAARYXBwLmJvb21kcml2ZS5kZXY=",
+      "by": "mbr-6f1d2c3b-4a5e-4f60-8172-93a4b5c6d7e8",
+      "previous": "sha256:1d5f0fcd82cdb8b9bcaee06eeb5f5f5c533a1015659d512c42c4743acca14512",
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAEoAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgsKNf7s\nbxz5g2wktE+gNpNZgO0UMPOiljGd63ce9i8EkAAAAEc3NoOgAAAAp0aW1iZXIta2V5AAAA\nAAAAAAZzaGE1MTIAAABnAAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAQIJ1gO\nUJszZr8pcRXFixX2mC6/MI4AK9mK7HKQECJ8kxzrByBKwfsok8WqHpL/D3/wmcG2TzV89f\n/o/Hhm0osg4BAAAACA==\n-----END SSH SIGNATURE-----\n",
+      "at": "2026-12-12T11:05:00Z"
+    },
+    {
+      "member": "mbr-6f1d2c3b-4a5e-4f60-8172-93a4b5c6d7e8",
+      "key": "sk-ssh-ed25519@openssh.com AAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAILCjX+7G8c+YNsJLRPoDaTWYDtFDDzopYxnet3HvYvBJAAAABHNzaDo=",
+      "by": "mbr-3f2b8c1e-5d4a-4e6b-9c7d-8a1f2e3d4c5b",
+      "previous": "sha256:37d0c6ba42a8bdeb098a5ef03e416924c3ff3a4ae2e3c420ee5ad5f142ea169d",
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAIwAAAAic2stZWNkc2Etc2hhMi1uaXN0cDI1NkBvcGVuc3NoLmNvbQ\nAAAAhuaXN0cDI1NgAAAEEEulLzKsUaSflVftDE/H/3nmMAg6hyakKqKcw4mMtyyEPLWIzA\nwXeaKrVNeUVIAOptfmGwgQ96I5m2i0nKFr543QAAABFhcHAuYm9vbWRyaXZlLmRldgAAAA\np0aW1iZXIta2V5AAAAAAAAAAZzaGE1MTIAAAGMAAAAK3dlYmF1dGhuLXNrLWVjZHNhLXNo\nYTItbmlzdHAyNTZAb3BlbnNzaC5jb20AAABIAAAAIBSZgUoGMjCeQnshQ7wCSMDwKGk+26\nA1c64aSbl94gShAAAAIA6OPp8KnUp7IV1jMlaBzxzvUBTLckxFmhPp073++CX3BQAAAAAA\nAAAZaHR0cHM6Ly9hcHAuYm9vbWRyaXZlLmRldgAAAOd7InR5cGUiOiJ3ZWJhdXRobi5nZX\nQiLCJjaGFsbGVuZ2UiOiJVMU5JVTBsSEFBQUFDblJwYldKbGNpMXJaWGtBQUFBQUFBQUFC\nbk5vWVRVeE1nQUFBRUIyX3FkWmx0dzkzRXpwNzdtSnN2SXdOeWJHU0tQZTJxbWxxanRfSm\nhaT1NIS1ZRUlNKSEk2bTdOVmtUS1NOMkR6ajltaHphWTd1bUtoRnU4anBfWGtNIiwib3Jp\nZ2luIjoiaHR0cHM6Ly9hcHAuYm9vbWRyaXZlLmRldiIsImNyb3NzT3JpZ2luIjpmYWxzZX\n0AAAAA\n-----END SSH SIGNATURE-----\n",
+      "at": "2026-12-12T11:30:00Z"
+    }
+  ]
+}

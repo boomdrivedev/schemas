@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "A call refused, naming its check.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["refused", "words"],
+  "properties": {
+    "refused": {
+      "description": "The check that refused the call.",
+      "type": "string",
+      "enum": [
+        "body",
+        "code",
+        "signature",
+        "key",
+        "lapsed",
+        "taken",
+        "another-account",
+        "statement",
+        "store",
+        "unregistered",
+        "not-installed",
+        "forge-failed",
+        "token",
+        "removed",
+        "follow",
+        "repository",
+        "unreachable",
+        "behind",
+        "entry"
+      ]
+    },
+    "words": { "description": "One sentence a person reads.", "type": "string" }
+  },
+  "examples": [
+    { "refused": "statement", "words": "The statement was not taken." },
+    {
+      "refused": "unregistered",
+      "words": "No drive of the host's account registers the repository."
+    },
+    { "refused": "token", "words": "The sync token was not taken." },
+    { "refused": "removed", "words": "The host was removed." },
+    { "refused": "follow", "words": "No follow of the drive stands by that id." },
+    {
+      "refused": "repository",
+      "words": "The drive may not follow that repository, or no drive registers it."
+    },
+    { "refused": "unreachable", "words": "GitHub did not answer; ask again." },
+    { "refused": "behind", "words": "The followed drive's releases are not ready; ask again." },
+    { "refused": "entry", "words": "only an owner changes a machine's key" }
+  ]
+}

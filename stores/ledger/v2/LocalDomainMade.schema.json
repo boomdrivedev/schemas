@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A local domain made",
+  "description": "A local trust domain's first entry, which `timber init` writes in the domain's own ledger and no account's ledger takes: the owner's security key, that key's own signature, and when it was written. Its leaf is the domain's digest, which a policy pins, and its owner's id, since a local domain holds one person. The signature is in `timber-key`, over a message of the event's fields, so every copy checks it again.",
+  "x-permission": "timber.key",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "key",
+    "signature",
+    "at"
+  ],
+  "properties": {
+    "key": {
+      "description": "The owner's security key in OpenSSH's form.",
+      "$ref": "shared.schema.json#/$defs/person_key"
+    },
+    "signature": {
+      "description": "The entry, signed by the key it names: an `sshsig` in `timber-key` over the lines `timber-key/1`, `domain-made`, the key and `at` as the entry writes it.",
+      "$ref": "shared.schema.json#/$defs/sshsig"
+    },
+    "at": {
+      "description": "When the first entry was written.",
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "examples": [
+    {
+      "key": "sk-ssh-ed25519@openssh.com AAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAIKNIkV1e7TsVsUzpCKDaK4hJQ6KgXNhmRj2by8SJ40yqAAAABHNzaDo=",
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAEoAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgo0iRXV\n7tOxWxTOkIoNoriElDoqBc2GZGPZvLxInjTKoAAAAEc3NoOgAAAAp0aW1iZXIta2V5AAAA\nAAAAAAZzaGE1MTIAAABnAAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAQI5oCH\nK5Wu3JhS3KNhWXiOISDkJht5qnHTkAhdYbUiA7peM63WCw5gT/fezMUlziFv+mGQzu+xbI\ncOSu0Nx/lg8BAAAAAQ==\n-----END SSH SIGNATURE-----\n",
+      "at": "2026-12-13T09:00:00Z"
+    }
+  ]
+}

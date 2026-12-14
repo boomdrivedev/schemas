@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A capture read",
+  "description": "A reader read one capture that waited unread, and weir wrote the reading in one write: the capture's signals, numbered from 1 in the order the reader gave them, or, for a reading of none, weir's one line that marks the capture read.",
+  "x-permission": "millpond.reading",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["key", "host", "at", "records"],
+  "properties": {
+    "key": {
+      "description": "The key of the capture read.",
+      "$ref": "shared.schema.json#/$defs/key"
+    },
+    "host": {
+      "$ref": "shared.schema.json#/$defs/host"
+    },
+    "at": {
+      "$ref": "shared.schema.json#/$defs/at"
+    },
+    "records": {
+      "description": "The records weir formed for the reading: the capture's `signals.rec`, whole, holding its signals in `weir-signal/1` records, or the one line `# weir-signal/1: read, no signals` for a reading of none.",
+      "$ref": "shared.schema.json#/$defs/records"
+    }
+  },
+  "examples": [
+    {
+      "key": "meeting/wispr/8f2c41d9",
+      "host": "deneb",
+      "at": "2026-12-11T17:20:00Z",
+      "records": [
+        {
+          "place": "inbox/captures/meeting/wispr/8f2c41d9/signals.rec",
+          "text": "format: weir-signal/1\nsignal: meeting/wispr/8f2c41d9#1\nkind: commitment\nasserted_by: Dana Okafor\nassertion: Dana sends the revised rollout plan to the team by Friday.\nsubjects: rollout\nexcerpt: I'll send the revised rollout plan to everyone by Friday.\nposition: 8f2c41d9/turns.txt:14\n\nformat: weir-signal/1\nsignal: meeting/wispr/8f2c41d9#2\nkind: question\nasserted_by: Lee Marsh\nassertion: Lee asks whether staging takes the new schema before production does.\nsubjects: staging\nsubjects: schema\nexcerpt: Does staging get the new schema before production does?\nposition: 8f2c41d9/turns.txt:22\n"
+        }
+      ]
+    },
+    {
+      "key": "meeting/wispr/b71e0a35",
+      "host": "vega",
+      "at": "2026-12-11T18:05:00Z",
+      "records": [
+        {
+          "place": "inbox/captures/meeting/wispr/b71e0a35/signals.rec",
+          "text": "# weir-signal/1: read, no signals\n"
+        }
+      ]
+    }
+  ]
+}

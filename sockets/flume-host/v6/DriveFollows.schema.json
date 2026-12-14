@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "One drive's follows that stand, whole, each a follow of another drive's releases on one channel that a member's yes made stand, which the cloud sends on the account's socket after each drive's repositories when it opens and at each change of them. An empty list names none. flume host takes the list as a set.",
+  "x-permission": "boomdrive.account.write",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["drive", "follows"],
+  "properties": {
+    "drive": {
+      "$ref": "shared.schema.json#/$defs/drive_id"
+    },
+    "follows": {
+      "description": "Each follow of the drive that stands, in the order they came to stand.",
+      "type": "array",
+      "maxItems": 256,
+      "items": {
+        "description": "One follow: its id, the drive it follows and the channel.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "followed", "channel"],
+        "properties": {
+          "id": {
+            "$ref": "shared.schema.json#/$defs/follow_id"
+          },
+          "followed": {
+            "$ref": "shared.schema.json#/$defs/drive_id"
+          },
+          "channel": {
+            "$ref": "shared.schema.json#/$defs/channel"
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "drive": "drv-a",
+      "follows": [
+        {
+          "id": "4f1c2a9e-8b3d-4c5e-9a7f-1b2c3d4e5f60",
+          "followed": "drv-b",
+          "channel": "stable"
+        }
+      ]
+    },
+    {
+      "drive": "drv-b",
+      "follows": []
+    }
+  ]
+}
