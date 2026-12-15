@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A team renamed",
+  "description": "A team's name and description changed in the account's ledger, which the ledger's object writes at the asking of a member whose role in the ledger changes teams, after it checks the entry, and no client pushes: the team, its new name and its new description, the member who signed it, the digest of the team's previous event, the signer's signature, and when it was written. The signature is in `timber-grant`, over a message of the event's fields, so every copy checks it again.",
+  "x-permission": "boomdrive.teams.change",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "team",
+    "name",
+    "description",
+    "previous",
+    "by",
+    "signature",
+    "at"
+  ],
+  "properties": {
+    "team": {
+      "description": "The team, by the id its make names.",
+      "$ref": "shared.schema.json#/$defs/team"
+    },
+    "name": {
+      "description": "The team's new name, which a file writes after `@`.",
+      "$ref": "shared.schema.json#/$defs/team_name"
+    },
+    "description": {
+      "description": "The team's new description, or empty.",
+      "$ref": "shared.schema.json#/$defs/team_description"
+    },
+    "previous": {
+      "description": "The digest of the team's previous event, the leaf of its entry: the place in the team's chain of events the entry was signed for.",
+      "$ref": "shared.schema.json#/$defs/digest"
+    },
+    "by": {
+      "description": "The member who signed it: a member whose role in the ledger changes teams.",
+      "$ref": "shared.schema.json#/$defs/member"
+    },
+    "signature": {
+      "description": "The entry, signed by a key that stands for its signer: an `sshsig` in `timber-grant` over the lines `timber-grant/1`, `team-renamed`, the domain's digest, the team, the name, the description, `previous` and `by`.",
+      "$ref": "shared.schema.json#/$defs/sshsig"
+    },
+    "at": {
+      "description": "When the rename was written.",
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "examples": [
+    {
+      "team": "team-4c2a9e71-0b3d-4f58-9a6e-2d17c8b5f304",
+      "name": "shipping",
+      "description": "Ships each release and its notes",
+      "previous": "sha256:18e9afbd6f4b0ffcda43a083e0ae16aa03332fea41d025fe3b129087f4e1a5eb",
+      "by": "mbr-3f2b8c1e-5d4a-4e6b-9c7d-8a1f2e3d4c5b",
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAEoAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgemlooD\nkS8DlzhCrFmjEMMeFq2dgiSuoqZz9wQcy/XnYAAAAEc3NoOgAAAAx0aW1iZXItZ3JhbnQA\nAAAAAAAABnNoYTUxMgAAAGcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAABAlX\nPLVMV7eDgXbD6DdiWHHC9TRMUvgmC4e4YT1FWrOPow4Mg2MapNHo8jwC3U/ygwKxJN2qWI\n/1vOrhFETudcBwEAAAAB\n-----END SSH SIGNATURE-----\n",
+      "at": "2026-12-14T10:00:00Z"
+    }
+  ]
+}

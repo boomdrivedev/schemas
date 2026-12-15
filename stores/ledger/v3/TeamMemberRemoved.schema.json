@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A team's member removed",
+  "description": "A member taken off a team in the account's ledger, which the ledger's object writes at the asking of a member whose role in the ledger changes teams, after it checks the entry, and no client pushes: the team, the member it takes off, the member who signed it, the digest of the team's previous event, the signer's signature, and when it was written. The signature is in `timber-grant`, over a message of the event's fields, so every copy checks it again.",
+  "x-permission": "boomdrive.teams.change",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "team",
+    "member",
+    "previous",
+    "by",
+    "signature",
+    "at"
+  ],
+  "properties": {
+    "team": {
+      "description": "The team, by the id its make names.",
+      "$ref": "shared.schema.json#/$defs/team"
+    },
+    "member": {
+      "description": "The member it takes off the team.",
+      "$ref": "shared.schema.json#/$defs/member"
+    },
+    "previous": {
+      "description": "The digest of the team's previous event, the leaf of its entry: the place in the team's chain of events the entry was signed for.",
+      "$ref": "shared.schema.json#/$defs/digest"
+    },
+    "by": {
+      "description": "The member who signed it: a member whose role in the ledger changes teams.",
+      "$ref": "shared.schema.json#/$defs/member"
+    },
+    "signature": {
+      "description": "The entry, signed by a key that stands for its signer: an `sshsig` in `timber-grant` over the lines `timber-grant/1`, `team-member-removed`, the domain's digest, the team, the member, `previous` and `by`.",
+      "$ref": "shared.schema.json#/$defs/sshsig"
+    },
+    "at": {
+      "description": "When the removal was written.",
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "examples": [
+    {
+      "team": "team-4c2a9e71-0b3d-4f58-9a6e-2d17c8b5f304",
+      "member": "mbr-6f1d2c3b-4a5e-4f60-8172-93a4b5c6d7e8",
+      "previous": "sha256:6d3dda2a10b853b2c0df938e15781936e7a9d858b7935f79a1dd258386929360",
+      "by": "mbr-3f2b8c1e-5d4a-4e6b-9c7d-8a1f2e3d4c5b",
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAEoAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgemlooD\nkS8DlzhCrFmjEMMeFq2dgiSuoqZz9wQcy/XnYAAAAEc3NoOgAAAAx0aW1iZXItZ3JhbnQA\nAAAAAAAABnNoYTUxMgAAAGcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAABAcC\nHb4R3FfTltp46ZNAM7O1vjsC6JJyiylolGaABnNARIFd/4efBVDuEtuVZHr0c7tnqhcMGZ\nuyO8Gq3mptMCDQEAAAAB\n-----END SSH SIGNATURE-----\n",
+      "at": "2026-12-14T12:00:00Z"
+    }
+  ]
+}

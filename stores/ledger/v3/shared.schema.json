@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "What version 3's events share: a team event's digest, an armored `sshsig` and a member, as version 1 defines the two, and a team, a team's name and a team's description, `team`, `team_name` and `team_description`, of a team's events. The examples are of the account's domain, `sha256:b79633cacba3e9fba12465963784d2b9013a8d95c14ab79dc3334b3b556ba6ef`, version 1's examples' domain, whose member `mbr-3f2b8c1e-5d4a-4e6b-9c7d-8a1f2e3d4c5b` signs each of a team's events: a make, a rename, an addition of a member, a removal of that member and a removal of the team, in that order of one team's chain. Each signature is over its message in the namespace `timber-grant`, built from the event's fields and the domain's digest, by a key made in software and signed as a security key signs, whose private half was not kept.",
+  "$defs": {
+    "digest": {
+      "description": "An event's digest: `sha256:` and the lowercase hex of its entry's leaf in the ledger's tree, which every copy of the ledger computes alike: a team event's.",
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "sshsig": {
+      "description": "A person's signature: an armored `sshsig`, as `ssh-keygen -Y sign` writes it, each line of base64 at most 76 characters, at most 4,096 characters in all.",
+      "type": "string",
+      "maxLength": 4096,
+      "pattern": "^-----BEGIN SSH SIGNATURE-----\n(?:[A-Za-z0-9+/=]{1,76}\n)+-----END SSH SIGNATURE-----\n?$"
+    },
+    "member": {
+      "description": "A member, by the id the cloud minted for them: mbr- and a UUID in lower case.",
+      "type": "string",
+      "pattern": "^mbr-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "team": {
+      "description": "A team, by the id its make's signer minted for it: team- and a UUID in lower case.",
+      "type": "string",
+      "pattern": "^team-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "team_name": {
+      "description": "A team's name, one word unique among the Account's standing teams, which a file writes after `@`: a lowercase letter and then up to 47 lowercase letters, digits or hyphens.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,47}$"
+    },
+    "team_description": {
+      "description": "What a team does, in one line: up to 200 characters with no character below U+0020 and no U+007F, or empty.",
+      "type": "string",
+      "maxLength": 200,
+      "pattern": "^[^\\x00-\\x1f\\x7f]*$"
+    }
+  }
+}
