@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "A host carries the entry that joins its local trust domain to its Account, once it carried the domain's ledger whole: the fields of a `v3.LocalDomainJoined` but `at`, which the ledger writes.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "domain",
+    "size",
+    "head",
+    "member",
+    "signature",
+    "countersignature"
+  ],
+  "properties": {
+    "domain": {
+      "description": "The local domain, by its digest: the leaf of its ledger's first entry, a `v2.LocalDomainMade`, which is its owner's id.",
+      "$ref": "shared.schema.json#/$defs/digest"
+    },
+    "size": {
+      "description": "The number of the last entry of the domain's ledger: the head the join was signed at.",
+      "$ref": "shared.schema.json#/$defs/ledger_size"
+    },
+    "head": {
+      "description": "The digest of that entry, the leaf of the entry `size` numbers, at which the domain's ledger is frozen.",
+      "$ref": "shared.schema.json#/$defs/digest"
+    },
+    "member": {
+      "description": "The member the domain's owner maps to: a member whose role in the ledger attaches hosts, and who countersigned the join.",
+      "$ref": "shared.schema.json#/$defs/member"
+    },
+    "signature": {
+      "description": "The join, signed by a key that stands for the domain's owner at its head: an `sshsig` in `timber-key` over the lines `timber-key/1`, `domain-joined`, the account's domain's digest, the local domain, `size`, `head` and `member`.",
+      "$ref": "shared.schema.json#/$defs/sshsig"
+    },
+    "countersignature": {
+      "description": "The join, countersigned by a key that stands for the member in the account's ledger: an `sshsig` in `timber-key` over the lines `timber-key/1`, `member-joined`, the account's domain's digest, the local domain, `size`, `head` and `member`.",
+      "$ref": "shared.schema.json#/$defs/sshsig"
+    }
+  },
+  "examples": [
+    {
+      "domain": "sha256:10814bfd875ee988a849931b6e4195e32f6731533141d1a309b899546e720959",
+      "size": 1,
+      "head": "sha256:10814bfd875ee988a849931b6e4195e32f6731533141d1a309b899546e720959",
+      "member": "mbr-3f2b8c1e-5d4a-4e6b-9c7d-8a1f2e3d4c5b",
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAEoAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgwK5P5D\nlTcvqnaH3stugh1L8PqqIXuWM4nbNbFAbz0H8AAAAEc3NoOgAAAAp0aW1iZXIta2V5AAAA\nAAAAAAZzaGE1MTIAAABnAAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAQPltYL\nefZypZyydFDEXCT+tzUQJ8tMCwz+XpatfM3VocVcYOi4s9Yn9uY2Q8gZRTjZ6Sf6w2nsM4\nlNuEFKY0SwoBAAAAAQ==\n-----END SSH SIGNATURE-----\n",
+      "countersignature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAH8AAAAic2stZWNkc2Etc2hhMi1uaXN0cDI1NkBvcGVuc3NoLmNvbQ\nAAAAhuaXN0cDI1NgAAAEEE6Pl2MPIyA8XLPG/Mzn7CXlCrsDUHx2yxezyF3iaVIqB32Y1Z\na7vCNRYJ57nGZRmZLt5NB9wjjvwogWOOLCU8TAAAAARzc2g6AAAACnRpbWJlci1rZXkAAA\nAAAAAABnNoYTUxMgAAAHkAAAAic2stZWNkc2Etc2hhMi1uaXN0cDI1NkBvcGVuc3NoLmNv\nbQAAAEoAAAAhAL3FgSguClwb/SK21Ay5VuZWFM/yfW1A2cg/BIgUXI/iAAAAIQCgcEZNf5\njFhGNNADwJ5o8l2d005xRx3W5HP0cq4na1bgEAAAAB\n-----END SSH SIGNATURE-----\n"
+    }
+  ]
+}

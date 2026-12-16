@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "A store's newest snapshot, kept at a cut of its archive, or none: what a copy starts from in place of the store's first event.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["store", "snapshot"],
+  "properties": {
+    "store": {
+      "description": "The store's id, as the ask named it.",
+      "$ref": "shared.schema.json#/$defs/store"
+    },
+    "snapshot": {
+      "description": "The newest snapshot the store's object keeps, or null where it keeps none.",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["event", "checkpoint", "sha256", "size", "tables"],
+      "properties": {
+        "event": {
+          "description": "The snapshot's event: the last event of the segment cut, which the snapshot holds the store at, and which its bytes are asked for by.",
+          "$ref": "shared.schema.json#/$defs/event"
+        },
+        "checkpoint": {
+          "description": "The store's head as its object signed it at the snapshot's event, a C2SP signed note whose origin is `boomdrive.dev/<class>/<store id>` and whose size is the event, as text.",
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "description": "The SHA-256 of the snapshot's bytes.",
+          "$ref": "shared.schema.json#/$defs/sha256"
+        },
+        "size": {
+          "description": "The snapshot's size in bytes.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "tables": {
+          "description": "LiveStore's name of the file of the store's state database, `state<hash>@<format>.db`, which carries its schema's hash, so that a copy of another shape does not take it; null for an account's ledger, whose snapshot holds no table.",
+          "type": ["string", "null"],
+          "minLength": 1
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "store": "flume_7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "snapshot": {
+        "event": 8192,
+        "checkpoint": "boomdrive.dev/FlumeStore/flume_7c9e6679-7425-40de-944b-e07fc1f90ae7\n8192\nF38FQQ7av3y8ruRk1n/ATf72aypGKpjx9pcf4uh5nmk=\n\n— boomdrive.dev/FlumeStore/flume_7c9e6679-7425-40de-944b-e07fc1f90ae7 ifbHvktYcQTiYwKPH7OOCaFM29XPkaQyTHj8a3c/01hmU0nl/Qoe2J2IzFMFSzc7BswZIYLbi7y64abI8j7yKrP7tAg=\n",
+        "sha256": "e59112e7e7f0085c60ee4c71e1769975424f828d9a29b0c1d7ee0a535f8580cf",
+        "size": 1712128,
+        "tables": "state1a2b3c4d@6.db"
+      }
+    },
+    {
+      "store": "ledger_0d7b3a52-6c4f-4f0e-9d1c-2b8a5e4f7c31",
+      "snapshot": {
+        "event": 8192,
+        "checkpoint": "boomdrive.dev/Ledger/ledger_0d7b3a52-6c4f-4f0e-9d1c-2b8a5e4f7c31\n8192\n2oBwnhLxL46HuEXwWoI1LlBRaioiAWkRCNz9edDjmfc=\n\n— boomdrive.dev/Ledger/ledger_0d7b3a52-6c4f-4f0e-9d1c-2b8a5e4f7c31 RbC5sYybYb4XVLrGsqB2SBpJwKOjVOZvFBub/yfT81v1iWbIEgGPY++fh7UsH3sYRivIlQdjsSY/8YBssP+FbvTThAI=\n",
+        "sha256": "eb848d8667c9d34cf19fd2096a205b3fbec0ad3829ca74ea01ce097bf8b5aad4",
+        "size": 4194304,
+        "tables": null
+      }
+    },
+    {
+      "store": "sluice_7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "snapshot": null
+    }
+  ]
+}

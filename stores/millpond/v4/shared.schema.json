@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "What version 4's events share: the host that made the act, when it was made, an inbox's records by their place, an item's name, a rule's name, a rule's kind, a priority's level, and a place's repository, brief and parameters.",
+  "$defs": {
+    "host": {
+      "description": "The host that made the act, by its name as the host's configuration gives it, else its short hostname.",
+      "type": "string",
+      "minLength": 1
+    },
+    "at": {
+      "description": "When the act was made.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "records": {
+      "description": "The records weir formed for the act, in weir's text, each by its place under `inbox/`: the records added after the place's text where weir appends there, and the place's whole text elsewhere.",
+      "type": "array",
+      "items": {
+        "description": "One place's records.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["place", "text"],
+        "properties": {
+          "place": {
+            "description": "The place's path, under `inbox/`, as weir's layout gives it.",
+            "type": "string",
+            "pattern": "^inbox/.+"
+          },
+          "text": {
+            "description": "The place's records, in weir's text.",
+            "type": "string"
+          }
+        }
+      }
+    },
+    "item": {
+      "description": "An item, by its name: 1 to 160 of ASCII letters, digits, `.`, `_` and `-`, so that `<item>--<n>` is a place's name and a branch's.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]{1,160}$"
+    },
+    "rule": {
+      "description": "A rule of the keeper's policy, by its name.",
+      "type": "string",
+      "minLength": 1
+    },
+    "kind": {
+      "description": "The rule's kind by its identity, `<source>/<name>@<version>`: its source and name each one to 64 of ASCII letters, digits, `.`, `_` and `-`, and its version a positive whole number; or null for a person's turn.",
+      "type": ["string", "null"],
+      "pattern": "^[A-Za-z0-9._-]{1,64}/[A-Za-z0-9._-]{1,64}@[1-9][0-9]{0,14}$"
+    },
+    "level": {
+      "description": "A priority's level, as the keeper's policy names it.",
+      "type": "string",
+      "enum": ["low", "normal", "elevated", "high", "urgent"]
+    },
+    "repository": {
+      "description": "A repository by its `owner/name`, as the forge names it.",
+      "type": "string",
+      "maxLength": 200,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*/[A-Za-z0-9_.-]+$"
+    },
+    "brief": {
+      "description": "A place's brief, of its signals' excerpts, held inline: empty for an item with no signal.",
+      "type": "string",
+      "maxLength": 8000
+    },
+    "parameters": {
+      "description": "A place's parameters as text, the facts of each of its signals, which the planner hands on byte for byte and never reads.",
+      "type": "string",
+      "maxLength": 16384
+    }
+  }
+}

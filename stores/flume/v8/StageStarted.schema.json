@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "A run of a place's stage started, with what it runs: the run's id, its stage by name, its number within the stage, when flume took the start, and whether the run runs an agent or its kind's command. The start commits it before flume opens the run's agent or runs its command.",
+  "x-permission": "boomdrive.host.report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["run_id", "place", "lease", "stage", "run", "started_at", "runs"],
+  "properties": {
+    "run_id": {
+      "$ref": "shared.schema.json#/$defs/run_id"
+    },
+    "place": {
+      "$ref": "shared.schema.json#/$defs/place_id"
+    },
+    "lease": {
+      "$ref": "shared.schema.json#/$defs/lease"
+    },
+    "stage": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "The stage's name, unique within its place."
+    },
+    "run": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991,
+      "description": "The run's number within its stage, from 1."
+    },
+    "started_at": {
+      "$ref": "shared.schema.json#/$defs/time",
+      "description": "When flume took the start."
+    },
+    "runs": {
+      "type": "string",
+      "enum": ["agent", "command"],
+      "description": "What the run runs: `agent`, the run's agent, or `command`, a command stage's run, which runs its kind's command in place of an agent."
+    }
+  },
+  "examples": [
+    {
+      "run_id": "019a7a3c-5e10-7a2b-8c4d-1e2f3a4b5c6d",
+      "place": "5d1f0b7e2c9a4e6b8f3a1c7d9e2b4f60",
+      "lease": {
+        "launch": "lch-c9f26e0fe1ecd1ac14e3eb77f6a53149",
+        "number": 1
+      },
+      "stage": "move",
+      "run": 1,
+      "started_at": "2026-11-12T14:31:00Z",
+      "runs": "command"
+    },
+    {
+      "run_id": "019a7a45-0f20-7b3c-9d5e-2f3a4b5c6d7e",
+      "place": "5d1f0b7e2c9a4e6b8f3a1c7d9e2b4f60",
+      "lease": {
+        "launch": "lch-c9f26e0fe1ecd1ac14e3eb77f6a53149",
+        "number": 1
+      },
+      "stage": "fix",
+      "run": 1,
+      "started_at": "2026-11-12T14:40:00Z",
+      "runs": "agent"
+    }
+  ]
+}

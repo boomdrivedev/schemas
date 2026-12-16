@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "A host carries a page of its local trust domain's ledger to its Account's ledger, which keeps it whole beside its own log, from the domain's first entry, in the order of the host's ledger: the domain and from 1 to 256 of its entries.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "domain",
+    "entries"
+  ],
+  "properties": {
+    "domain": {
+      "description": "The local domain, by its digest: the leaf of its ledger's first entry, a `v2.LocalDomainMade`, which is its owner's id.",
+      "$ref": "shared.schema.json#/$defs/digest"
+    },
+    "entries": {
+      "description": "The page's entries, in the order of their numbers: each one after the last the Account's ledger keeps of the domain, or one it keeps already.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 256,
+      "items": {
+        "$ref": "shared.schema.json#/$defs/local_entry"
+      }
+    }
+  },
+  "examples": [
+    {
+      "domain": "sha256:10814bfd875ee988a849931b6e4195e32f6731533141d1a309b899546e720959",
+      "entries": [
+        {
+          "number": 1,
+          "parent": 0,
+          "name": "v2.LocalDomainMade",
+          "args": {
+            "key": "sk-ssh-ed25519@openssh.com AAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAIMCuT+Q5U3L6p2h97LboIdS/D6qiF7ljOJ2zWxQG89B/AAAABHNzaDo=",
+            "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAEoAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgwK5P5D\nlTcvqnaH3stugh1L8PqqIXuWM4nbNbFAbz0H8AAAAEc3NoOgAAAAp0aW1iZXIta2V5AAAA\nAAAAAAZzaGE1MTIAAABnAAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAQE2Y9r\ngQDertNLOJzJLZghl9NP2+MuyOITAHKnPYepy5iH69ZnX5jtwyrV5bpARtLVHRtye6Pz9E\nfuPd45QzrgQBAAAAAQ==\n-----END SSH SIGNATURE-----\n",
+            "at": "2026-12-14T15:00:00Z"
+          },
+          "client": "timber-init",
+          "session": "local"
+        }
+      ]
+    }
+  ]
+}

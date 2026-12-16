@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "The definitions that version 1's bodies share: an event's number in a store's log, a SHA-256 and a hash of a store's tree, each 64 lowercase hexadecimal characters, and a store's id.",
+  "$defs": {
+    "event": {
+      "description": "An event's number in the store's log, from 1.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "sha256": {
+      "description": "A SHA-256, 64 lowercase hexadecimal characters.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "hash": {
+      "description": "A hash of the store's tree, RFC 9162's, 64 lowercase hexadecimal characters.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "store": {
+      "description": "A store's id: its name, an underscore, and its drive's id or, for an account's ledger, the account's.",
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

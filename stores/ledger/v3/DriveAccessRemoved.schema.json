@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A drive's access removed",
+  "description": "A member's or a team's standing grant on one drive ended in the account's ledger, which the ledger's object writes at the asking of a member whose role in the ledger grants a drive's access, after it checks the entry, and no client pushes: the drive, the member or the team whose grant it ends, the member who signed it, the digest of the drive's last access event, the signer's signature, and when it was written. The signature is in `timber-grant`, over a message of the event's fields, so every copy checks it again.",
+  "x-permission": "boomdrive.access.grant",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "drive",
+    "to",
+    "previous",
+    "by",
+    "signature",
+    "at"
+  ],
+  "properties": {
+    "drive": {
+      "description": "The drive, by its id as its start names it, which the ledger holds the start of.",
+      "$ref": "shared.schema.json#/$defs/drive"
+    },
+    "to": {
+      "description": "The member or the team whose standing grant on the drive it ends.",
+      "$ref": "shared.schema.json#/$defs/grantee"
+    },
+    "previous": {
+      "description": "The digest of the drive's last access event, the leaf of its entry: the place in the drive's chain of access events the entry was signed for.",
+      "$ref": "shared.schema.json#/$defs/digest"
+    },
+    "by": {
+      "description": "The member who signed it: a member whose role in the ledger grants a drive's access.",
+      "$ref": "shared.schema.json#/$defs/member"
+    },
+    "signature": {
+      "description": "The entry, signed by a key that stands for its signer: an `sshsig` in `timber-grant` over the lines `timber-grant/1`, `drive-access-removed`, the domain's digest, the drive, `to`, `previous` and `by`.",
+      "$ref": "shared.schema.json#/$defs/sshsig"
+    },
+    "at": {
+      "description": "When the removal was written.",
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "examples": [
+    {
+      "drive": "0bc8f58a-dcdf-80a9-974d-71196d4a35ed",
+      "to": "team-4c2a9e71-0b3d-4f58-9a6e-2d17c8b5f304",
+      "previous": "sha256:a5609fe3d965b6a26242e345e0f6cc5142c15251878d92dd07df40b4901eaba7",
+      "by": "mbr-3f2b8c1e-5d4a-4e6b-9c7d-8a1f2e3d4c5b",
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAEoAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgXSI5/9\nrFykLoSJxKAANyafpI9kfjvmwQXol3jL7yZ+sAAAAEc3NoOgAAAAx0aW1iZXItZ3JhbnQA\nAAAAAAAABnNoYTUxMgAAAGcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAABA9z\n3cCPiGzyCAd/GACyfStYbt2J3rGePgUvnDletHkwPsGgPjVe+IREK2OtRMACFiXEG+qHEl\nabUJP/zKlNmPDAEAAAAB\n-----END SSH SIGNATURE-----\n",
+      "at": "2026-12-14T15:30:00Z"
+    }
+  ]
+}

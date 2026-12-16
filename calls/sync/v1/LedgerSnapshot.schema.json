@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "An account's ledger's snapshot: each event up to its size, in the log's order, but a store's signed head that a later head of the same store and drive, and for a host's head the same host, follows, each with its inclusion path at that size. A copy checks each path against the head signed at that size, and takes each key change whole from it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["size", "events"],
+  "properties": {
+    "size": {
+      "description": "The snapshot's size: its event, the number of the last event of the segment cut, and the size of the tree its paths prove against.",
+      "$ref": "shared.schema.json#/$defs/event"
+    },
+    "events": {
+      "description": "Each event kept, in the log's order.",
+      "type": "array",
+      "items": {
+        "description": "An event kept, as its segment's line holds it, with its inclusion path.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "seqNum",
+          "parentSeqNum",
+          "name",
+          "args",
+          "clientId",
+          "sessionId",
+          "createdAt",
+          "path"
+        ],
+        "properties": {
+          "seqNum": {
+            "description": "The event's number in the ledger's log.",
+            "$ref": "shared.schema.json#/$defs/event"
+          },
+          "parentSeqNum": {
+            "description": "The number of the event before it, 0 for the first.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "name": {
+            "description": "The event's name, its version and its kind, as the ledger's schema names it.",
+            "type": "string",
+            "minLength": 1
+          },
+          "args": {
+            "description": "The event's arguments as the log holds them, JSON as text, or null.",
+            "type": ["string", "null"]
+          },
+          "clientId": {
+            "description": "The id of the client that pushed the event.",
+            "type": "string"
+          },
+          "sessionId": {
+            "description": "The id of the session that pushed the event.",
+            "type": "string"
+          },
+          "createdAt": {
+            "description": "When the ledger's object stored the event, as the log holds it.",
+            "type": "string"
+          },
+          "path": {
+            "description": "RFC 9162's inclusion path of the event's leaf in the tree of the snapshot's size, from the leaf's sibling up.",
+            "type": "array",
+            "items": { "$ref": "shared.schema.json#/$defs/hash" }
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "size": 2,
+      "events": [
+        {
+          "seqNum": 1,
+          "parentSeqNum": 0,
+          "name": "v1.HostKeyRegistered",
+          "args": "{\"host\":\"hst-21fe31dfa154a261626bf854046fd227\",\"key\":\"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINdamAGCsQq31Uv+08lkBzoO4XLz2qYjJa8CGmj3B1Ea\",\"code\":\"0b7c4e8a-2f1d-4c6b-9a3e-5d8f7c6b4a21\",\"at\":\"2026-12-12T09:20:00Z\"}",
+          "clientId": "ledger",
+          "sessionId": "ledger",
+          "createdAt": "2026-12-12T09:20:00.000Z",
+          "path": ["f01880377b5c2c6c3371da33db680278a561d072cf5c663900ab82870f68c421"]
+        },
+        {
+          "seqNum": 2,
+          "parentSeqNum": 1,
+          "name": "v1.HourlyHeadWritten",
+          "args": "{\"store\":\"flume\",\"drive\":\"7c9e6679-7425-40de-944b-e07fc1f90ae7\",\"size\":3,\"root\":\"2Fo2W5CqQK8vfHMCyjcr/BvSSG8ZUUhLS+jyTiHNNd0=\",\"checkpoint\":\"boomdrive.dev/FlumeStore/flume_7c9e6679-7425-40de-944b-e07fc1f90ae7\\n3\\n2Fo2W5CqQK8vfHMCyjcr/BvSSG8ZUUhLS+jyTiHNNd0=\\n\\n— boomdrive.dev/FlumeStore/flume_7c9e6679-7425-40de-944b-e07fc1f90ae7 eVlfrs55WN7LNn/TOrwNe1FMSyjMAoLKWZosn1YabLiA9ywXVj24RJ4ADFbxNHb25Y2PgeF4JCm9e4qivS/L3HQuxAI=\\n\",\"at\":\"2026-12-12T10:00:00Z\"}",
+          "clientId": "ledger",
+          "sessionId": "ledger",
+          "createdAt": "2026-12-12T10:00:00.000Z",
+          "path": ["0a996b033dd250ec007b6c60ecf8f67ce6f927ff7e02cee963a1d7687dd7f347"]
+        }
+      ]
+    }
+  ]
+}

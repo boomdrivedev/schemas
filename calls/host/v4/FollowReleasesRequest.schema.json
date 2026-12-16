@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "A host reads a followed repository's releases under its drive's follow.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["drive", "follow", "repository"],
+  "properties": {
+    "drive": {
+      "description": "The following drive's id.",
+      "$ref": "shared.schema.json#/$defs/drive"
+    },
+    "follow": {
+      "description": "The follow's id, as the following drive holds it.",
+      "$ref": "shared.schema.json#/$defs/follow"
+    },
+    "repository": {
+      "description": "The followed repository, owner/name, as timber's events name it, in any case.",
+      "$ref": "shared.schema.json#/$defs/repository"
+    }
+  },
+  "examples": [
+    {
+      "drive": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "follow": "3f2b8c1d-5e6a-4b7c-9d8e-0f1a2b3c4d5e",
+      "repository": "madswan/atlas"
+    }
+  ]
+}

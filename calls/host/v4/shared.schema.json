@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "The definitions that version 4's bodies share: version 3's, and a member, an armored `sshsig`, the size of a ledger and an entry of a host's ledger, of a host's ledger's page and its join.",
+  "$defs": {
+    "repository": {
+      "description": "A repository's address, owner/name.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$"
+    },
+    "expires_at": {
+      "description": "When a token ends, in RFC 3339.",
+      "type": "string"
+    },
+    "fingerprint": {
+      "description": "The SHA-256 of the file's bytes, 64 lowercase hexadecimal characters.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "size": {
+      "description": "The file's size in bytes.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "store": {
+      "description": "A store's name, a lowercase letter and then at most 31 lowercase letters and digits.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]{0,31}$"
+    },
+    "drive": {
+      "description": "A drive's id.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+    },
+    "follow": {
+      "description": "A follow's id, as its drive made it: a version 4 UUID in lowercase.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "channel": {
+      "description": "A channel, by its name under its component: 1 to 64 letters, digits, `.`, `_` or `-`.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]{1,64}$"
+    },
+    "digest": {
+      "description": "A digest, `sha256:` and 64 lowercase hexadecimal digits.",
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "envelope": {
+      "description": "A signed claim's envelope whole, as its host pushed it: the base64 of its canonical JSON, the bytes whose SHA-256 is its digest.",
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9+/]*={0,2}$"
+    },
+    "revision": {
+      "description": "A commit, as git names it.",
+      "type": "string",
+      "minLength": 1
+    },
+    "member": {
+      "description": "A member, by the id the cloud minted for them: mbr- and a UUID in lower case.",
+      "type": "string",
+      "pattern": "^mbr-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "sshsig": {
+      "description": "A person's signature: an armored `sshsig`, as `ssh-keygen -Y sign` writes it, each line of base64 at most 76 characters, at most 4,096 characters in all.",
+      "type": "string",
+      "maxLength": 4096,
+      "pattern": "^-----BEGIN SSH SIGNATURE-----\n(?:[A-Za-z0-9+/=]{1,76}\n)+-----END SSH SIGNATURE-----\n?$"
+    },
+    "ledger_size": {
+      "description": "The size of a ledger: the number of its last entry, at least 1.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "local_entry": {
+      "description": "An entry of a host's ledger, as timber wrote it in the local domain's own ledger: its number and its parent's, its event's name and arguments, and the client and the session that wrote it, the fields its leaf is the hash of.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "number",
+        "parent",
+        "name",
+        "args",
+        "client",
+        "session"
+      ],
+      "properties": {
+        "number": {
+          "description": "The entry's number in the domain's ledger, from 1.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "parent": {
+          "description": "The number of the entry before it, 0 for the first.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "name": {
+          "description": "The entry's event, by its versioned name, as `v2.LocalDomainMade`.",
+          "type": "string",
+          "pattern": "^v[0-9]+\\.[A-Z][A-Za-z0-9]{0,63}$"
+        },
+        "args": {
+          "description": "The event's arguments, as its schema of the ledger gives them.",
+          "type": "object",
+          "additionalProperties": {}
+        },
+        "client": {
+          "description": "The id of the client that wrote the entry.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "session": {
+          "description": "The id of the session that wrote the entry.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      }
+    }
+  }
+}

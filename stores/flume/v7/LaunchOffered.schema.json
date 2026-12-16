@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "A launch as planning gives it, with its parameters: its id, the lease's number and its expiry, the repository, the kind's identity, the place's name, the brief, the base, the stream, the priority, the intent, whether its submission is held, and the parameters for the kind's command stages.",
+  "x-permission": "boomdrive.launch.offer",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "launch",
+    "lease",
+    "expires_at",
+    "repository",
+    "kind",
+    "name",
+    "brief",
+    "base",
+    "stream",
+    "priority",
+    "intent",
+    "hold_submission",
+    "parameters"
+  ],
+  "properties": {
+    "launch": {
+      "$ref": "shared.schema.json#/$defs/launch_id"
+    },
+    "lease": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "expires_at": {
+      "$ref": "shared.schema.json#/$defs/time"
+    },
+    "repository": {
+      "type": "string",
+      "maxLength": 200,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*/[A-Za-z0-9_.-]+$"
+    },
+    "kind": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "brief": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 8000
+    },
+    "base": {
+      "type": ["string", "null"],
+      "maxLength": 300
+    },
+    "stream": {
+      "type": ["string", "null"],
+      "maxLength": 200
+    },
+    "priority": {
+      "type": "integer",
+      "maximum": 9007199254740991
+    },
+    "intent": {
+      "type": ["string", "null"],
+      "maxLength": 200
+    },
+    "hold_submission": {
+      "type": "boolean"
+    },
+    "parameters": {
+      "description": "The launch's parameters as text, which flume keeps byte for byte and hands to each of the kind's command stages that asks for them, and never reads or puts in a prompt; or null for a launch that gives none.",
+      "type": ["string", "null"],
+      "maxLength": 16384
+    }
+  },
+  "examples": [
+    {
+      "launch": "lch-c9f26e0fe1ecd1ac14e3eb77f6a53149",
+      "lease": 1,
+      "expires_at": "2026-11-12T15:00:00Z",
+      "repository": "madswan/atlas",
+      "kind": "headwater/bump@1",
+      "name": "point-releases--20261112-1430--1",
+      "brief": "## zod v3.23.9\n\n- Fix a type error in z.object\n",
+      "base": null,
+      "stream": null,
+      "priority": 10,
+      "intent": null,
+      "hold_submission": false,
+      "parameters": "{\"rule\":\"point-releases\",\"updates\":[{\"dependency\":\"pkg:npm/zod\",\"from\":\"3.23.8\",\"to\":\"3.23.9\",\"level\":\"patch\",\"move\":\"npm install zod@3.23.9\"}]}"
+    },
+    {
+      "launch": "lch-3f2a9c41d07e5b86a1c4e9f02d7b6a35",
+      "lease": 1,
+      "expires_at": "2026-12-03T10:30:00Z",
+      "repository": "madswan/atlas",
+      "kind": "flume/fix@1",
+      "name": "read-a-tab-as-the-width-3f2a9c",
+      "brief": "Read a tab as the width the user names.",
+      "base": null,
+      "stream": null,
+      "priority": 0,
+      "intent": null,
+      "hold_submission": false,
+      "parameters": null
+    }
+  ]
+}

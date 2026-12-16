@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A host's key registered, signed by the host",
+  "description": "A host's key in the account's ledger, which the ledger's object writes for its Account at the host's attach, or at the host's next connection or sync where the ledger holds no signed registration of it, and no client pushes: the host, its key in OpenSSH's form, the attach code that vouches for it, the member who took that code where the Account recorded one, the digest of the host's previous key event, but for its first, the host's own signature of one call by that key, and when it was written. No machine's name is in it. Every copy checks the signature again from the entry alone, over its call's context rebuilt from `signed` and the key.",
+  "x-permission": "timber.key",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "host",
+    "key",
+    "code",
+    "signed",
+    "at"
+  ],
+  "properties": {
+    "host": {
+      "description": "The host whose key it is, the id its key gives it.",
+      "$ref": "shared.schema.json#/$defs/host"
+    },
+    "key": {
+      "description": "The host's Ed25519 key in OpenSSH's form, which `signed` verifies under.",
+      "$ref": "shared.schema.json#/$defs/host_key"
+    },
+    "code": {
+      "description": "The attach code the host took, by its id, as the host's row names it.",
+      "$ref": "shared.schema.json#/$defs/code"
+    },
+    "by": {
+      "description": "The member who took the attach code, as the Account recorded it; absent where the Account recorded no member of the code.",
+      "$ref": "shared.schema.json#/$defs/member"
+    },
+    "previous": {
+      "description": "The digest of the host's previous key event, the leaf of its entry, whichever version wrote it; absent from the host's first registration.",
+      "$ref": "shared.schema.json#/$defs/digest"
+    },
+    "signed": {
+      "description": "The host's signature, by this key, of one call: its attach, or the connection or sync that carried it into the ledger, with the fields that call's context binds.",
+      "$ref": "shared.schema.json#/$defs/signed"
+    },
+    "at": {
+      "description": "When the registration was written.",
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "examples": [
+    {
+      "host": "hst-21fe31dfa154a261626bf854046fd227",
+      "key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINdamAGCsQq31Uv+08lkBzoO4XLz2qYjJa8CGmj3B1Ea",
+      "code": "2a9d4f6c-3e1b-4a7d-8c5e-9f0b1d2e3c4a",
+      "by": "mbr-3f2b8c1e-5d4a-4e6b-9c7d-8a1f2e3d4c5b",
+      "signed": {
+        "call": "attach",
+        "origin": "https://app.boomdrive.dev",
+        "digest": "sha256:85bd7254a391e33fcc25fb2d7a9a3db401ad257d0f107b2f77a73afb41abd7f9",
+        "signature": "ocZQ3vZ3XROOvxlnrXSSxhNTjpnJp_HBOaPs2954WlfTjuclNzmDnkfGVKPnRvhj3hRvMrcnJX_gTwmkh6__Cg"
+      },
+      "at": "2026-12-15T08:00:00Z"
+    },
+    {
+      "host": "hst-21fe31dfa154a261626bf854046fd227",
+      "key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINdamAGCsQq31Uv+08lkBzoO4XLz2qYjJa8CGmj3B1Ea",
+      "code": "0b7c4e8a-2f1d-4c6b-9a3e-5d8f7c6b4a21",
+      "previous": "sha256:9d2e7a4c1b8f3e6d0a5c9b2f7e4d1a8c3b6f0e9d2a7c4b1f8e3d6a0c5b9f2e7a",
+      "signed": {
+        "call": "connect",
+        "origin": "https://app.boomdrive.dev",
+        "time": "1797323400",
+        "nonce": "Y-ppE_d5ioAbmHbG3WLVyQ",
+        "signature": "wWlLjOrTTNSslL0TLEOv6tLc6O5fXNgmq3LAdTRiKx0uaD3Mh10z2p1Lc_jnw4MxEhIt7GO7cgMck8ogBy_QAA"
+      },
+      "at": "2026-12-15T08:30:00Z"
+    },
+    {
+      "host": "hst-21fe31dfa154a261626bf854046fd227",
+      "key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINdamAGCsQq31Uv+08lkBzoO4XLz2qYjJa8CGmj3B1Ea",
+      "code": "6e2d9f1a-8b4c-4e7d-a1f3-0c5b9e8d7a64",
+      "by": "mbr-3f2b8c1e-5d4a-4e6b-9c7d-8a1f2e3d4c5b",
+      "signed": {
+        "call": "sync",
+        "origin": "https://app.boomdrive.dev",
+        "time": "1797325920",
+        "nonce": "H9zpEtm6OcFYu2dCRm3KEQ",
+        "store": "ledger_0f8fad5b-d9cb-469f-a165-70867728950e",
+        "signature": "FXFII0iIqupHBLozUfrJUb3wYMhnzgzDfKcQJxIAlGebAihIigTkrEPoA6MgLrxEF5YPnufjGDPG_SuWdt9tDQ"
+      },
+      "at": "2026-12-15T09:12:00Z"
+    }
+  ]
+}

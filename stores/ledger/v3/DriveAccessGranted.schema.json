@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A drive's access granted",
+  "description": "A role on one drive given to a member or a team in the account's ledger, or the role of their standing grant on it changed, which the ledger's object writes at the asking of a member whose role in the ledger grants a drive's access, after it checks the entry, and no client pushes: the drive, the member or the team it grants, the role, the member who signed it, the digest of the drive's last access event, absent from the drive's first, the signer's signature, and when it was written. The signature is in `timber-grant`, over a message of the event's fields, so every copy checks it again.",
+  "x-permission": "boomdrive.access.grant",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "drive",
+    "to",
+    "role",
+    "by",
+    "signature",
+    "at"
+  ],
+  "properties": {
+    "drive": {
+      "description": "The drive, by its id as its start names it, which the ledger holds the start of.",
+      "$ref": "shared.schema.json#/$defs/drive"
+    },
+    "to": {
+      "description": "The member or the team it grants: a member who holds a role in the ledger, or a standing team.",
+      "$ref": "shared.schema.json#/$defs/grantee"
+    },
+    "role": {
+      "description": "The role it gives on the drive, by its slug: a role the definition holds, and not the one the standing grant to the same member or team holds.",
+      "$ref": "shared.schema.json#/$defs/role"
+    },
+    "previous": {
+      "description": "The digest of the drive's last access event, the leaf of its entry: the place in the drive's chain of access events the entry was signed for. The drive's first access event names none.",
+      "$ref": "shared.schema.json#/$defs/digest"
+    },
+    "by": {
+      "description": "The member who signed it: a member whose role in the ledger grants a drive's access.",
+      "$ref": "shared.schema.json#/$defs/member"
+    },
+    "signature": {
+      "description": "The entry, signed by a key that stands for its signer: an `sshsig` in `timber-grant` over the lines `timber-grant/1`, `drive-access-granted`, the domain's digest, the drive, `to`, the role, `previous` or an empty line for the drive's first, and `by`.",
+      "$ref": "shared.schema.json#/$defs/sshsig"
+    },
+    "at": {
+      "description": "When the grant was written.",
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "examples": [
+    {
+      "drive": "0bc8f58a-dcdf-80a9-974d-71196d4a35ed",
+      "to": "team-4c2a9e71-0b3d-4f58-9a6e-2d17c8b5f304",
+      "role": "member",
+      "by": "mbr-3f2b8c1e-5d4a-4e6b-9c7d-8a1f2e3d4c5b",
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAEoAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgXSI5/9\nrFykLoSJxKAANyafpI9kfjvmwQXol3jL7yZ+sAAAAEc3NoOgAAAAx0aW1iZXItZ3JhbnQA\nAAAAAAAABnNoYTUxMgAAAGcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAABAan\naNJ9XRQL6eTi/cvHu9rYuAjYpNnRwPOnIcVoQFaUZ/8hDEs65azGytM42NVuLd+jdjZNBK\neULrLG+fi/tCBwEAAAAB\n-----END SSH SIGNATURE-----\n",
+      "at": "2026-12-14T15:00:00Z"
+    },
+    {
+      "drive": "0bc8f58a-dcdf-80a9-974d-71196d4a35ed",
+      "to": "mbr-6f1d2c3b-4a5e-4f60-8172-93a4b5c6d7e8",
+      "role": "operator",
+      "previous": "sha256:17dfebbb0589191e2592d37b80004679cd0aed4f710d35fadc3a697537abc21f",
+      "by": "mbr-3f2b8c1e-5d4a-4e6b-9c7d-8a1f2e3d4c5b",
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAEoAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgXSI5/9\nrFykLoSJxKAANyafpI9kfjvmwQXol3jL7yZ+sAAAAEc3NoOgAAAAx0aW1iZXItZ3JhbnQA\nAAAAAAAABnNoYTUxMgAAAGcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAABAWA\nBDWQw3mae6P3ytF+aXvhdmgTIxF84eYNJpGP5FaC+Nfo8DgMoNc0d1qAOrMOLXNv+QqsDP\naZV5OH4vKNbfBAEAAAAB\n-----END SSH SIGNATURE-----\n",
+      "at": "2026-12-14T15:10:00Z"
+    },
+    {
+      "drive": "0bc8f58a-dcdf-80a9-974d-71196d4a35ed",
+      "to": "mbr-6f1d2c3b-4a5e-4f60-8172-93a4b5c6d7e8",
+      "role": "reviewer",
+      "previous": "sha256:9e75d6f970c8536cd76ac3a57b45eb1ad08614183dcb7ffd18a0b1aa374c4b0f",
+      "by": "mbr-3f2b8c1e-5d4a-4e6b-9c7d-8a1f2e3d4c5b",
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAEoAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgXSI5/9\nrFykLoSJxKAANyafpI9kfjvmwQXol3jL7yZ+sAAAAEc3NoOgAAAAx0aW1iZXItZ3JhbnQA\nAAAAAAAABnNoYTUxMgAAAGcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAABAd0\n3ZHLuOWdYPblRuSJ0n40vAsD6OfoJ6S/yo3RM8b8OHqua38mOQELoUqrFMvx9ISG3HNpm3\n1UU798ML07iFDQEAAAAB\n-----END SSH SIGNATURE-----\n",
+      "at": "2026-12-14T15:20:00Z"
+    }
+  ]
+}

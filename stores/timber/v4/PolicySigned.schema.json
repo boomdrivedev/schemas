@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A signed policy",
+  "description": "timber held a member's signed policy offered at a landed revision: the claim whole, in the envelope timber wrote for it, about the policy file's digest, naming each root file with its digest; the offer it holds; and each channel whose counted policy it moves.",
+  "x-permission": "timber.promote",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "repository",
+    "branch",
+    "revision",
+    "policy",
+    "digest",
+    "envelope",
+    "offer",
+    "channels"
+  ],
+  "properties": {
+    "repository": { "$ref": "shared.schema.json#/$defs/repository" },
+    "branch": {
+      "description": "The branch whose landed revision the policy was read at.",
+      "type": "string",
+      "minLength": 1
+    },
+    "revision": {
+      "description": "The landed revision the signed policy is of.",
+      "$ref": "shared.schema.json#/$defs/revision"
+    },
+    "policy": {
+      "description": "The digest of the policy file at the revision, the claim's subject.",
+      "$ref": "shared.schema.json#/$defs/digest"
+    },
+    "digest": {
+      "description": "The digest of the signed policy's envelope.",
+      "$ref": "shared.schema.json#/$defs/digest"
+    },
+    "envelope": { "$ref": "shared.schema.json#/$defs/envelope" },
+    "offer": {
+      "description": "The signed policy offered that timber holds.",
+      "$ref": "shared.schema.json#/$defs/offer"
+    },
+    "channels": {
+      "description": "Each channel whose counted policy the signed policy moves, those whose counted approvers include its signer, in the order the policy answers them.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["component", "channel"],
+        "properties": {
+          "component": { "$ref": "shared.schema.json#/$defs/component" },
+          "channel": { "$ref": "shared.schema.json#/$defs/channel" }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "repository": "acme/app",
+      "branch": "main",
+      "revision": "5e7a9c1b3d5f7a9c1e3b5d7f9a1c3e5b7d9f1a3c",
+      "policy": "sha256:2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae",
+      "digest": "sha256:9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f1e0d9e8d7c6b5a4f3e2d1c0b9a8f",
+      "envelope": "eyJwYXlsb2FkX3R5cGUiOiJhcHBsaWNhdGlvbi92bmQuaW4tdG90bytqc29uIn0=",
+      "offer": "019b2a4c-6e80-7a12-8b34-5c6d7e8f9a0b",
+      "channels": [{"component": "repository", "channel": "stable"}]
+    }
+  ]
+}

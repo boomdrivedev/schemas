@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A capture offered",
+  "description": "A member offered words to the drive's inbox, from the palette or from their agent through the cloud's MCP server. The cloud writes it for the member by millpond's store's own method, under the member's own permission, keyed by its delivery, and no client's push of it is taken. A host's intake takes the offer as a capture keyed `<surface>/<delivery>`, with one signal of kind ask asserted by the member. The offer starts no work.",
+  "x-permission": "boomdrive.capture.write",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["delivery", "member", "surface", "client", "words", "new_intent", "at"],
+  "properties": {
+    "delivery": {
+      "description": "The delivery that carried the offer, by which a second delivery of it writes nothing more.",
+      "$ref": "shared.schema.json#/$defs/delivery"
+    },
+    "member": {
+      "description": "The member who offered the words, and the event's maker.",
+      "$ref": "shared.schema.json#/$defs/member"
+    },
+    "surface": {
+      "description": "Where the member offered the words: the drive's palette, or their agent through the cloud's MCP server.",
+      "type": "string",
+      "enum": ["palette", "mcp"]
+    },
+    "client": {
+      "description": "The client's name as the member's token names it, for `mcp`, and null for `palette`.",
+      "type": ["string", "null"],
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "words": {
+      "description": "The words offered, whole.",
+      "$ref": "shared.schema.json#/$defs/words"
+    },
+    "new_intent": {
+      "description": "Whether the member marked the words as a new intent. Curation proposes a marked capture as a new intent. The mark is a fact of the offer, never read from the words.",
+      "type": "boolean"
+    },
+    "at": {
+      "$ref": "shared.schema.json#/$defs/at"
+    }
+  },
+  "examples": [
+    {
+      "delivery": "dlv-3f9c2a7e5b1d4c8a9e0f6b2d7a4c1e85",
+      "member": "member-7f3a",
+      "surface": "palette",
+      "client": null,
+      "words": "Globex asked whether exports can run nightly",
+      "new_intent": false,
+      "at": "2026-12-15T09:00:00Z"
+    },
+    {
+      "delivery": "dlv-8b2e4d6f0a1c3e5b7d9f2a4c6e8b0d13",
+      "member": "member-7f3a",
+      "surface": "mcp",
+      "client": "Claude Code",
+      "words": "Globex wants orders exported as CSV",
+      "new_intent": true,
+      "at": "2026-12-15T09:05:00Z"
+    }
+  ]
+}

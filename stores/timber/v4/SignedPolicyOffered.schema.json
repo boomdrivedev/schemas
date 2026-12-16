@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A signed policy offered",
+  "description": "A member offered their signature of a change of approvers that waits, for timber to hold or refuse: timber's `policy_change` statement over a landed revision, as the policy gave it, and the `sshsig` that the member's key made over its DSSE encoding. It names no member: timber reads who signed from the key, through the account's ledger.",
+  "x-permission": "boomdrive.read",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "repository", "branch", "revision", "statement", "signature", "at"],
+  "properties": {
+    "id": {
+      "description": "The offer's id, which timber's hold or refusal of it names.",
+      "$ref": "shared.schema.json#/$defs/offer"
+    },
+    "repository": { "$ref": "shared.schema.json#/$defs/repository" },
+    "branch": {
+      "description": "The branch that landed the revision.",
+      "type": "string",
+      "minLength": 1
+    },
+    "revision": {
+      "description": "The landed revision whose policy the statement is about.",
+      "$ref": "shared.schema.json#/$defs/revision"
+    },
+    "statement": {
+      "description": "The bytes of the statement signed, byte for byte as the policy gave them, as base64.",
+      "$ref": "shared.schema.json#/$defs/base64"
+    },
+    "signature": {
+      "description": "The member's signature, made with their key itself: an `sshsig` in `timber-claim` over the DSSE encoding of the payload type `application/vnd.in-toto+json` and the statement.",
+      "$ref": "shared.schema.json#/$defs/sshsig"
+    },
+    "at": {
+      "description": "When the signature was offered.",
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "examples": [
+    {
+      "id": "019b2a4c-6e80-7a12-8b34-5c6d7e8f9a0b",
+      "repository": "acme/app",
+      "branch": "main",
+      "revision": "5e7a9c1b3d5f7a9c1e3b5d7f9a1c3e5b7d9f1a3c",
+      "statement": "eyJfdHlwZSI6Imh0dHBzOi8vaW4tdG90by5pby9TdGF0ZW1lbnQvdjEiLCJzdWJqZWN0IjpbeyJkaWdlc3QiOnsic2hhMjU2IjoiNjBjMDA4MzdmMzExYjQxNDc4YTNiYWM5MjUzYTRiN2QzYzFjMTAyZjA1MjkwNmIxZDBkZDA1MzJiMjIxYjU1NCJ9fV0sInByZWRpY2F0ZVR5cGUiOiJodHRwczovL2FnZW50cGxvdC5naXRodWIuaW8vdGltYmVyL2NsYWltL3BvbGljeV9jaGFuZ2UvdjEiLCJwcmVkaWNhdGUiOnsicmV2aXNpb24iOiI1ZTdhOWMxYjNkNWY3YTljMWUzYjVkN2Y5YTFjM2U1YjdkOWYxYTNjIiwiYm9keSI6eyJyb290cyI6W3siZGlnZXN0Ijoic2hhMjU2OmEyNTljYTk1NzZlNDY1OTA2OWU5MzUzOTZlY2FjOTAyMWQwZjM4MjhiMDc5MTI2Nzk1YmEzNjJhYWJjY2NiMzciLCJuYW1lIjoiYWNtZSIsInBhdGgiOiIuY29uZmlnL3RpbWJlci9yb290cy9hY21lLmpzb24ifV19fX0=",
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgwgMPAw3AVGcl7HGzonGG2g1bnH\nnV+nKWeOYo4RsjXm0AAAAMdGltYmVyLWNsYWltAAAAAAAAAAZzaGE1MTIAAABTAAAAC3Nz\naC1lZDI1NTE5AAAAQISu7OSfqhhCpN/U8FeZyqhiKYn5fiX/M5gt0IQyGzfmrxclmAycjI\nilwgr/5nrxWlXnni8MyjgSu9Xd5PZ00AA=\n-----END SSH SIGNATURE-----\n",
+      "at": "2026-12-15T11:05:00Z"
+    }
+  ]
+}

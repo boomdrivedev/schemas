@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A capture taken",
+  "description": "A capture was taken into the inbox by a run of an adapter or by the intake, in one write with its own signal and its rule's move or wait. millpond writes it in place of `v1.CaptureTaken`, and keeps a rule's wait until a capture answers it. A capture that answers a wait has no own signal, and its rule's join or wait is of the signal that waits.",
+  "x-permission": "millpond.take",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["key", "host", "at", "adapter", "join", "wait", "answers", "records"],
+  "properties": {
+    "key": {
+      "description": "The capture's key.",
+      "$ref": "shared.schema.json#/$defs/key"
+    },
+    "host": {
+      "$ref": "shared.schema.json#/$defs/host"
+    },
+    "at": {
+      "$ref": "shared.schema.json#/$defs/at"
+    },
+    "adapter": {
+      "description": "The adapter whose run offered the capture, or null where the intake took it.",
+      "type": ["string", "null"],
+      "minLength": 1
+    },
+    "join": {
+      "description": "The move by which the capture's rule joined a signal to the rule's item, or null where no rule joined one.",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["signal", "item", "rule"],
+      "properties": {
+        "signal": {
+          "description": "The signal joined: the capture's own, `<key>#1`, or, for a capture that answers a wait, the signal that waits.",
+          "type": "string",
+          "minLength": 1
+        },
+        "item": {
+          "description": "The item it joined.",
+          "$ref": "shared.schema.json#/$defs/item"
+        },
+        "rule": {
+          "description": "The rule that joined it.",
+          "$ref": "shared.schema.json#/$defs/rule"
+        }
+      }
+    },
+    "wait": {
+      "description": "The rule's wait that the take handed in place of its move, which millpond keeps until a capture answers it, or null where no rule waits.",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["signal", "rule", "until"],
+      "properties": {
+        "signal": {
+          "description": "The signal that waits: the capture's own, `<key>#1`, or, for a capture that answers a wait, the signal that waited on it.",
+          "type": "string",
+          "minLength": 1
+        },
+        "rule": {
+          "description": "The rule that waits.",
+          "$ref": "shared.schema.json#/$defs/rule"
+        },
+        "until": {
+          "description": "The instant the rule's match holds at, in RFC 3339 in UTC.",
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$"
+        }
+      }
+    },
+    "answers": {
+      "description": "The wait that the capture answers, as its record's `wait_rule` and `wait_signal` name it, or null where it answers none.",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["rule", "signal"],
+      "properties": {
+        "rule": {
+          "description": "The rule that waits, the record's `wait_rule`.",
+          "$ref": "shared.schema.json#/$defs/rule"
+        },
+        "signal": {
+          "description": "The signal that waits, the record's `wait_signal`.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "records": {
+      "description": "The records weir formed for the take, in weir's text, each by its place under `inbox/`. The capture's record, its `capture.rec`, is `weir-capture/2`: with a `soak` field for each soak its offer stated, and, for a capture that answers a wait, its `wait_rule` and `wait_signal`.",
+      "$ref": "shared.schema.json#/$defs/records"
+    }
+  },
+  "examples": [
+    {
+      "key": "release/npm/zod/3.23.10",
+      "host": "deneb",
+      "at": "2026-12-14T09:05:00Z",
+      "adapter": null,
+      "join": null,
+      "wait": {
+        "signal": "release/npm/zod/3.23.10#1",
+        "rule": "point-releases",
+        "until": "2026-12-15T09:00:00Z"
+      },
+      "answers": null,
+      "records": [
+        {
+          "place": "inbox/captures/release/npm/zod/3.23.10/capture.rec",
+          "text": "format: weir-capture/2\nkey: release/npm/zod/3.23.10\nsource: release\nevent_at: 2026-12-14T08:30:00Z\ntitle: zod 3.23.10\nurl: https://www.npmjs.com/package/zod/v/3.23.10\ncame_in: intake\nmachine: deneb\ntaken_at: 2026-12-14T09:05:00Z\nunread: no\nsoak: 2026-12-14T09:00:00Z \"production\"\nfact: identity \"pkg:npm/zod\"\nfact: level \"patch\"\nfact: version \"3.23.10\"\n"
+        },
+        {
+          "place": "inbox/captures/release/npm/zod/3.23.10/signals.rec",
+          "text": "format: weir-signal/1\nsignal: release/npm/zod/3.23.10#1\nkind: ask\nasserted_by: colinhacks/zod\nassertion: zod 3.23.10 is released.\nsubjects: release\nsubjects: zod\nargues_with: package.json\nexcerpt: ## zod v3.23.10\n+\n+ - Fix a regression in z.union\n+\nposition: release notes\n"
+        }
+      ]
+    },
+    {
+      "key": "release/npm/zod/3.23.10/point-releases/20261214T090000Z",
+      "host": "deneb",
+      "at": "2026-12-15T09:01:00Z",
+      "adapter": "releases",
+      "join": {
+        "signal": "release/npm/zod/3.23.10#1",
+        "item": "point-releases-20261215T090100Z",
+        "rule": "point-releases"
+      },
+      "wait": null,
+      "answers": {
+        "rule": "point-releases",
+        "signal": "release/npm/zod/3.23.10#1"
+      },
+      "records": [
+        {
+          "place": "inbox/captures/release/npm/zod/3.23.10/point-releases/20261214T090000Z/capture.rec",
+          "text": "format: weir-capture/2\nkey: release/npm/zod/3.23.10/point-releases/20261214T090000Z\nsource: release\nevent_at: 2026-12-14T08:30:00Z\ntitle: zod 3.23.10\nurl: https://www.npmjs.com/package/zod/v/3.23.10\ncame_in: run:releases\nmachine: deneb\ntaken_at: 2026-12-15T09:01:00Z\nunread: no\nwait_rule: point-releases\nwait_signal: release/npm/zod/3.23.10#1\nsoak: 2026-12-14T09:00:00Z \"production\"\nfact: identity \"pkg:npm/zod\"\nfact: level \"patch\"\nfact: version \"3.23.10\"\n"
+        },
+        {
+          "place": "inbox/items/point-releases-20261215T090100Z/item.rec",
+          "text": "format: weir-item/1\nitem: point-releases-20261215T090100Z\nmade_by: join\nnamed_by: rule:point-releases\nnamed_at: 2026-12-15T09:01:00Z\nrule: point-releases\npriority: low\n"
+        },
+        {
+          "place": "inbox/moves/moves.rec",
+          "text": "format: weir-move/1\nsignal: release/npm/zod/3.23.10#1\nmove: join\ntarget: point-releases-20261215T090100Z\nby: rule:point-releases\nat: 2026-12-15T09:01:00Z\n"
+        }
+      ]
+    }
+  ]
+}

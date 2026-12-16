@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A rule's item handed",
+  "description": "A rule's item was closed at its window and handed to the planner, with the rule's kind or a person's turn, the rule's priority, and each place of the item's work. millpond writes it in place of `v1.ItemClosed` for a rule's item that closes in an inbox whose items go to a planner, and the planner's take of it is the item's send.",
+  "x-permission": "millpond.close",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["item", "rule", "kind", "priority", "places", "host", "at", "records"],
+  "properties": {
+    "item": {
+      "description": "The item handed.",
+      "$ref": "shared.schema.json#/$defs/item"
+    },
+    "rule": {
+      "description": "The rule the item is of.",
+      "$ref": "shared.schema.json#/$defs/rule"
+    },
+    "kind": {
+      "description": "The kind the rule launches, or null where the rule leaves the item to a person.",
+      "$ref": "shared.schema.json#/$defs/kind"
+    },
+    "priority": {
+      "description": "The rule's priority: its level, and the whole number the settings give that level.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["level", "number"],
+      "properties": {
+        "level": {
+          "$ref": "shared.schema.json#/$defs/level"
+        },
+        "number": {
+          "description": "The whole number the settings give the level.",
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        }
+      }
+    },
+    "places": {
+      "description": "Each place of the item's work, in order, the first place number 1: one for a rule that names one repository, and one for each repository that pins the item's releases.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "items": {
+        "description": "One place of the item's work.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["repository", "brief", "parameters"],
+        "properties": {
+          "repository": {
+            "description": "The repository the place works in.",
+            "$ref": "shared.schema.json#/$defs/repository"
+          },
+          "brief": {
+            "$ref": "shared.schema.json#/$defs/brief"
+          },
+          "parameters": {
+            "$ref": "shared.schema.json#/$defs/parameters"
+          }
+        }
+      }
+    },
+    "host": {
+      "$ref": "shared.schema.json#/$defs/host"
+    },
+    "at": {
+      "description": "When the item was closed, its record's `closed_at`.",
+      "$ref": "shared.schema.json#/$defs/at"
+    },
+    "records": {
+      "$ref": "shared.schema.json#/$defs/records"
+    }
+  },
+  "examples": [
+    {
+      "item": "point-releases--20261112-1430",
+      "rule": "point-releases",
+      "kind": "headwater/bump@1",
+      "priority": { "level": "low", "number": 10 },
+      "places": [
+        {
+          "repository": "madswan/atlas",
+          "brief": "## zod v3.23.9\n\n- Fix a type error in z.object\n",
+          "parameters": "{\"rule\":\"point-releases\",\"updates\":[{\"dependency\":\"pkg:npm/zod\",\"from\":\"3.23.8\",\"to\":\"3.23.9\",\"level\":\"patch\",\"move\":\"npm install zod@3.23.9\"}]}"
+        }
+      ],
+      "host": "deneb",
+      "at": "2026-11-12T14:30:00Z",
+      "records": [
+        {
+          "place": "inbox/items/point-releases--20261112-1430/item.rec",
+          "text": "format: weir-item/1\nitem: point-releases--20261112-1430\nmade_by: join\nnamed_by: rule:point-releases\nnamed_at: 2026-11-12T14:21:00Z\nrule: point-releases\npriority: low\nclosed_at: 2026-11-12T14:30:00Z\n"
+        },
+        {
+          "place": "inbox/items/point-releases--20261112-1430/brief.md",
+          "text": "<!-- format: weir-brief/1 -->\n## zod v3.23.9\n\n- Fix a type error in z.object\n"
+        }
+      ]
+    },
+    {
+      "item": "majors--20261109-0900",
+      "rule": "majors",
+      "kind": null,
+      "priority": { "level": "normal", "number": 20 },
+      "places": [
+        {
+          "repository": "madswan/atlas",
+          "brief": "## vite v6.0.0\n\n- Drop Node 18\n",
+          "parameters": "{\"rule\":\"majors\",\"updates\":[{\"dependency\":\"pkg:npm/vite\",\"from\":\"5.4.11\",\"to\":\"6.0.0\",\"level\":\"major\",\"move\":\"npm install vite@6.0.0\"}]}"
+        }
+      ],
+      "host": "vega",
+      "at": "2026-11-09T09:00:00Z",
+      "records": [
+        {
+          "place": "inbox/items/majors--20261109-0900/item.rec",
+          "text": "format: weir-item/1\nitem: majors--20261109-0900\nmade_by: join\nnamed_by: rule:majors\nnamed_at: 2026-11-09T08:47:00Z\nrule: majors\npriority: normal\nclosed_at: 2026-11-09T09:00:00Z\n"
+        },
+        {
+          "place": "inbox/items/majors--20261109-0900/brief.md",
+          "text": "<!-- format: weir-brief/1 -->\n## vite v6.0.0\n\n- Drop Node 18\n"
+        }
+      ]
+    }
+  ]
+}
