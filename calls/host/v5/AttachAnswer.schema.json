@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "The host attached, its account and the account's drives, each with its stores.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["host", "account", "drives"],
+  "properties": {
+    "host": {
+      "description": "The host's id: hst- and the first 32 hex digits of the SHA-256 digest of its key's bytes.",
+      "type": "string"
+    },
+    "account": { "description": "The account's id.", "type": "string" },
+    "drives": {
+      "description": "Each drive of the account, in the order the account made them.",
+      "type": "array",
+      "items": {
+        "description": "A drive of the account, by its id and its name, with the stores the cloud keeps for it.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "stores"],
+        "properties": {
+          "id": { "description": "The drive's id.", "type": "string" },
+          "name": {
+            "description": "The drive's name, left out once its text is erased.",
+            "type": "string"
+          },
+          "stores": {
+            "description": "Each store the cloud keeps for the drive and whose schema it publishes, by its name, each once, in the order of the cloud's list of stores.",
+            "type": "array",
+            "items": { "$ref": "shared.schema.json#/$defs/store" }
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "host": "hst-21fe31dfa154a261626bf854046fd227",
+      "account": "acct-1",
+      "drives": [
+        {
+          "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+          "name": "atlas",
+          "stores": ["flume", "sluice", "boom", "millpond", "timber", "rollway"]
+        },
+        {
+          "id": "16fd2706-8baf-433b-82eb-8c7fada847da",
+          "name": "boreas",
+          "stores": ["flume", "sluice", "boom", "millpond", "timber", "rollway"]
+        }
+      ]
+    },
+    {
+      "host": "hst-21fe31dfa154a261626bf854046fd227",
+      "account": "acct-1",
+      "drives": [
+        {
+          "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+          "stores": ["flume", "sluice", "boom", "millpond", "timber", "rollway"]
+        }
+      ]
+    },
+    { "host": "hst-21fe31dfa154a261626bf854046fd227", "account": "acct-1", "drives": [] }
+  ]
+}

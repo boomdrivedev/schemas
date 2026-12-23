@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "A machine that holds no credential yet asks for a sign-in code, by its name alone.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["machine"],
+  "properties": {
+    "machine": {
+      "description": "The name of the machine, which the confirm page shows the person.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255
+    }
+  },
+  "examples": [{ "machine": "studio" }]
+}

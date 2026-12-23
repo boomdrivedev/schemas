@@ -1,0 +1,176 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "What version 6's events share: the host that made the act, when it was made, an inbox's records by their place, a capture's key, a rule's window by its name, a rule's name and a send's number for a rule's window; a rule's kind, a priority's level, and a place's repository, brief and parameters for a window's hand; and, for each act on a batch, the batch's name, a member's id, an intent in Boom by its name, a join or an attach of the batch, the question that a proposal asks, curation's words for a new intent, its choice of a first elaboration and of that elaboration's kind, and the hash of a member's signed answer in Boom.",
+  "$defs": {
+    "host": {
+      "description": "The host that made the act, by its name as the host's configuration gives it, else its short hostname.",
+      "type": "string",
+      "minLength": 1
+    },
+    "at": {
+      "description": "When the act was made.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "key": {
+      "description": "A capture's key, as weir's capture contract gives it.",
+      "type": "string",
+      "minLength": 1
+    },
+    "window": {
+      "description": "A rule's window, by its name.",
+      "type": "string",
+      "minLength": 1
+    },
+    "rule": {
+      "description": "A rule of the keeper's policy, by its name.",
+      "type": "string",
+      "minLength": 1
+    },
+    "send": {
+      "description": "A send of an item, by its number, from 1.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "records": {
+      "description": "The records weir formed for the act, in weir's text, each by its place under `inbox/`: the records added after the place's text where weir appends there, and the place's whole text elsewhere.",
+      "type": "array",
+      "items": {
+        "description": "One place's records.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["place", "text"],
+        "properties": {
+          "place": {
+            "description": "The place's path, under `inbox/`, as weir's layout gives it.",
+            "type": "string",
+            "pattern": "^inbox/.+"
+          },
+          "text": {
+            "description": "The place's records, in weir's text.",
+            "type": "string"
+          }
+        }
+      }
+    },
+    "kind": {
+      "description": "The rule's kind by its identity, `<source>/<name>@<version>`: its source and name each one to 64 of ASCII letters, digits, `.`, `_` and `-`, and its version a positive whole number; or null for a person's turn.",
+      "type": ["string", "null"],
+      "pattern": "^[A-Za-z0-9._-]{1,64}/[A-Za-z0-9._-]{1,64}@[1-9][0-9]{0,14}$"
+    },
+    "level": {
+      "description": "A priority's level, as the keeper's policy names it.",
+      "type": "string",
+      "enum": ["low", "normal", "elevated", "high", "urgent"]
+    },
+    "repository": {
+      "description": "A repository by its `owner/name`, as the forge names it.",
+      "type": "string",
+      "maxLength": 200,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*/[A-Za-z0-9_.-]+$"
+    },
+    "brief": {
+      "description": "A place's brief, of its signals' excerpts, held inline: empty for an item with no signal.",
+      "type": "string",
+      "maxLength": 8000
+    },
+    "parameters": {
+      "description": "A place's parameters as text, the facts of each of its signals, which the planner hands on byte for byte and never reads.",
+      "type": "string",
+      "maxLength": 16384
+    },
+    "batch": {
+      "description": "A batch of moves, by its name as weir names it: one character or more, with no `/`.",
+      "type": "string",
+      "pattern": "^[^/]+$"
+    },
+    "member": {
+      "description": "The member's id.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "intent": {
+      "description": "An intent in Boom, by its name alone, kebab case, as Boom's store names an intent: an intent keeps one name for life, and a signal joins the intent, whatever version of it stands.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "move": {
+      "description": "A join or an attach of a batch: the signal it moves and the intent in Boom it names.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["signal", "intent"],
+      "properties": {
+        "signal": {
+          "description": "The signal, `<key>#<n>`, as a take's join gives it.",
+          "type": "string",
+          "minLength": 1
+        },
+        "intent": {
+          "description": "The intent that a join joins the signal into, or that an attach adds the signal to.",
+          "$ref": "#/$defs/intent"
+        }
+      }
+    },
+    "question": {
+      "description": "The question that a proposed batch asks a member, by its id: a UUID version 7, hyphenated and in lower case, which millpond makes when it first asks the question. A batch that replaces another names the same question, so the question's card keeps its place on the rail.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "new_intent": {
+      "description": "Curation's words for a new intent, which a join of the batch names: a proposal, since Boom alone keeps the intent.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "subject", "brief"],
+      "properties": {
+        "name": {
+          "description": "The new intent's name, one that a join of the batch names.",
+          "$ref": "#/$defs/intent"
+        },
+        "subject": {
+          "description": "The intent in one line, as Boom's `subject` holds it.",
+          "type": "string",
+          "minLength": 1
+        },
+        "brief": {
+          "description": "The intent's brief, in Markdown.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "elaboration": {
+      "description": "Curation's choice of a first elaboration of one or more new intents of the batch.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "intents"],
+      "properties": {
+        "kind": {
+          "description": "The kind that the elaboration runs as.",
+          "$ref": "#/$defs/elaboration_kind"
+        },
+        "intents": {
+          "description": "The new intents that the elaboration covers, one or more, each by its name, one that a join of the batch names.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/intent"
+          }
+        }
+      }
+    },
+    "elaboration_kind": {
+      "description": "An elaboration's kind, by the name the drive gives it and with no version: the launch picks the kind's version.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[^@]+$"
+    },
+    "answer_hash": {
+      "description": "The act hash of the member's signed answer to the intent in Boom, its `v7.IntentAnswered`: the SHA-256 of the answer's signed bytes, as 64 lowercase hex digits.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

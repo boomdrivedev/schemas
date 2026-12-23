@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A batch proposed",
+  "description": "Curation proposed a batch of moves on the inbox's signals, none of which stands until a member accepts the batch or changes it. Each join and each attach of the batch names its signal and the intent in Boom by the intent's name; the batch's other moves stand in its records alone. The event also holds curation's words for each new intent and its choice of each first elaboration, both proposals: Boom alone keeps an intent.",
+  "x-permission": "millpond.curate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "batch",
+    "question",
+    "replaces",
+    "host",
+    "at",
+    "joins",
+    "attaches",
+    "intents",
+    "elaborations",
+    "records"
+  ],
+  "properties": {
+    "batch": {
+      "description": "The batch proposed.",
+      "$ref": "shared.schema.json#/$defs/batch"
+    },
+    "question": {
+      "description": "The question that the batch asks a member. millpond makes its id when it first asks the question, and a batch that replaces another names the same question.",
+      "$ref": "shared.schema.json#/$defs/question"
+    },
+    "replaces": {
+      "description": "The name of curation's waiting batch that this one replaces, or null where it replaces none. The same write gives the replaced batch `stands: no`, in this event's records.",
+      "type": ["string", "null"],
+      "pattern": "^[^/]+$"
+    },
+    "host": {
+      "$ref": "shared.schema.json#/$defs/host"
+    },
+    "at": {
+      "$ref": "shared.schema.json#/$defs/at"
+    },
+    "joins": {
+      "description": "The batch's joins, in the batch's order: each signal that it joins into an intent.",
+      "type": "array",
+      "items": {
+        "$ref": "shared.schema.json#/$defs/move"
+      }
+    },
+    "attaches": {
+      "description": "The batch's attaches, in the batch's order: each signal that it adds to an intent in progress.",
+      "type": "array",
+      "items": {
+        "$ref": "shared.schema.json#/$defs/move"
+      }
+    },
+    "intents": {
+      "description": "Curation's words for each new intent that a join of the batch names. A join into an intent that Boom already holds as proposed has no entry, and the list is empty where the batch names no new intent.",
+      "type": "array",
+      "items": {
+        "$ref": "shared.schema.json#/$defs/new_intent"
+      }
+    },
+    "elaborations": {
+      "description": "Curation's choice of each first elaboration of the batch's new intents, empty where it makes none. A new intent that no entry covers takes the drive's default.",
+      "type": "array",
+      "items": {
+        "$ref": "shared.schema.json#/$defs/elaboration"
+      }
+    },
+    "records": {
+      "description": "The records weir formed for the proposal, in weir's text, each by its place under `inbox/`: the batch's file under `inbox/moves/batches/`, its `weir-batch/1` proposal and its `weir-move/1` moves, none of them standing, and, where the batch replaces another, the replaced batch's `weir-batch/1` decision `stands: no`, added to that batch's file.",
+      "$ref": "shared.schema.json#/$defs/records"
+    }
+  },
+  "examples": [
+    {
+      "batch": "2026-12-18-a",
+      "question": "01a28861-2e80-7c3e-9a41-5d8f2b6e0c17",
+      "replaces": null,
+      "host": "deneb",
+      "at": "2026-12-18T09:00:00Z",
+      "joins": [
+        {
+          "signal": "mcp/dlv-8b2e4d6f0a1c3e5b7d9f2a4c6e8b0d13#1",
+          "intent": "orders-exported-as-csv"
+        }
+      ],
+      "attaches": [
+        {
+          "signal": "palette/dlv-3f9c2a7e5b1d4c8a9e0f6b2d7a4c1e85#1",
+          "intent": "nightly-exports-for-globex"
+        }
+      ],
+      "intents": [
+        {
+          "name": "orders-exported-as-csv",
+          "subject": "A member exports a drive's orders as CSV",
+          "brief": "## What the signals ask\n\n- A CSV of the orders that the page lists\n"
+        }
+      ],
+      "elaborations": [
+        {
+          "kind": "research",
+          "intents": ["orders-exported-as-csv"]
+        }
+      ],
+      "records": [
+        {
+          "place": "inbox/moves/batches/2026-12-18-a.rec",
+          "text": "format: weir-batch/1\nbatch: 2026-12-18-a\nproposed_by: curation\nproposed_at: 2026-12-18T09:00:00Z\n\nformat: weir-move/1\nsignal: mcp/dlv-8b2e4d6f0a1c3e5b7d9f2a4c6e8b0d13#1\nmove: join\ntarget: orders-exported-as-csv\nby: curation\nat: 2026-12-18T09:00:00Z\nbatch: 2026-12-18-a\n\nformat: weir-move/1\nsignal: palette/dlv-3f9c2a7e5b1d4c8a9e0f6b2d7a4c1e85#1\nmove: attach\ntarget: nightly-exports-for-globex\nby: curation\nat: 2026-12-18T09:00:00Z\nbatch: 2026-12-18-a\n"
+        }
+      ]
+    },
+    {
+      "batch": "2026-12-18-b",
+      "question": "01a28861-2e80-7c3e-9a41-5d8f2b6e0c17",
+      "replaces": "2026-12-18-a",
+      "host": "deneb",
+      "at": "2026-12-18T11:00:00Z",
+      "joins": [
+        {
+          "signal": "mcp/dlv-8b2e4d6f0a1c3e5b7d9f2a4c6e8b0d13#1",
+          "intent": "orders-exported-as-csv"
+        },
+        {
+          "signal": "palette/dlv-5c7e9a1b3d5f7092b4d6e8fa1c3e5072#1",
+          "intent": "orders-exported-as-csv"
+        },
+        {
+          "signal": "mcp/dlv-c1d3e5f7092b4a6c8e0f1a3b5c7d9e2f#1",
+          "intent": "exports-arrive-overnight"
+        }
+      ],
+      "attaches": [
+        {
+          "signal": "palette/dlv-3f9c2a7e5b1d4c8a9e0f6b2d7a4c1e85#1",
+          "intent": "nightly-exports-for-globex"
+        }
+      ],
+      "intents": [
+        {
+          "name": "orders-exported-as-csv",
+          "subject": "A member exports a drive's orders as CSV",
+          "brief": "## What the signals ask\n\n- A CSV of the orders that the page lists\n- The same CSV each Monday, with no click\n"
+        },
+        {
+          "name": "exports-arrive-overnight",
+          "subject": "An export asked for in the evening is there by morning",
+          "brief": "## What the signal asks\n\n- A large export runs overnight and waits in the morning\n"
+        }
+      ],
+      "elaborations": [
+        {
+          "kind": "research",
+          "intents": ["orders-exported-as-csv", "exports-arrive-overnight"]
+        }
+      ],
+      "records": [
+        {
+          "place": "inbox/moves/batches/2026-12-18-a.rec",
+          "text": "format: weir-batch/1\nbatch: 2026-12-18-a\nstands: no\ndecided_by: curation\ndecided_at: 2026-12-18T11:00:00Z\n"
+        },
+        {
+          "place": "inbox/moves/batches/2026-12-18-b.rec",
+          "text": "format: weir-batch/1\nbatch: 2026-12-18-b\nproposed_by: curation\nproposed_at: 2026-12-18T11:00:00Z\n\nformat: weir-move/1\nsignal: mcp/dlv-8b2e4d6f0a1c3e5b7d9f2a4c6e8b0d13#1\nmove: join\ntarget: orders-exported-as-csv\nby: curation\nat: 2026-12-18T11:00:00Z\nbatch: 2026-12-18-b\n\nformat: weir-move/1\nsignal: palette/dlv-5c7e9a1b3d5f7092b4d6e8fa1c3e5072#1\nmove: join\ntarget: orders-exported-as-csv\nby: curation\nat: 2026-12-18T11:00:00Z\nbatch: 2026-12-18-b\n\nformat: weir-move/1\nsignal: mcp/dlv-c1d3e5f7092b4a6c8e0f1a3b5c7d9e2f#1\nmove: join\ntarget: exports-arrive-overnight\nby: curation\nat: 2026-12-18T11:00:00Z\nbatch: 2026-12-18-b\n\nformat: weir-move/1\nsignal: palette/dlv-3f9c2a7e5b1d4c8a9e0f6b2d7a4c1e85#1\nmove: attach\ntarget: nightly-exports-for-globex\nby: curation\nat: 2026-12-18T11:00:00Z\nbatch: 2026-12-18-b\n"
+        }
+      ]
+    }
+  ]
+}

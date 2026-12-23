@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "The copy of the host's ledger the Account's ledger keeps after the page: its size and the digest of its last leaf, alike for a page written and one sent again.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "domain",
+    "size",
+    "head"
+  ],
+  "properties": {
+    "domain": {
+      "description": "The local domain, by its digest.",
+      "$ref": "shared.schema.json#/$defs/digest"
+    },
+    "size": {
+      "description": "The number of the last entry the copy holds.",
+      "$ref": "shared.schema.json#/$defs/ledger_size"
+    },
+    "head": {
+      "description": "The digest of that entry, the leaf of the entry `size` numbers.",
+      "$ref": "shared.schema.json#/$defs/digest"
+    }
+  },
+  "examples": [
+    {
+      "domain": "sha256:10814bfd875ee988a849931b6e4195e32f6731533141d1a309b899546e720959",
+      "size": 1,
+      "head": "sha256:10814bfd875ee988a849931b6e4195e32f6731533141d1a309b899546e720959"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # schemas
 
-Each schema that Boomdrive Cloud reads from a tool, as Boomdrive Cloud publishes it. The tools build from these schemas.
+Each schema that Boomdrive Cloud reads from a tool, as Boomdrive Cloud publishes it, and each version of the policy format. The tools build from these schemas.
 
 ## License
 

@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "A host carries an owner's signed entry that registers or revokes a machine's key in its Account's ledger: the entry's kind and the event's fields but `at`, which the ledger writes.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "entry",
+    "machine",
+    "key",
+    "size",
+    "head",
+    "by",
+    "signature"
+  ],
+  "properties": {
+    "entry": {
+      "description": "Whether the entry registers the machine's key or revokes it: `registered`, a `v2.MachineKeyRegistered`, or `revoked`, a `v2.MachineKeyRevoked`.",
+      "type": "string",
+      "enum": [
+        "registered",
+        "revoked"
+      ]
+    },
+    "machine": {
+      "description": "The machine whose key it is, by its name in its domain.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,62}$"
+    },
+    "key": {
+      "description": "The machine's key in OpenSSH's form: an `ssh-ed25519` key, or an `ecdsa-sha2-nistp256` key in AWS KMS; of a revocation, the revoked key, as its registration names it.",
+      "type": "string",
+      "pattern": "^(ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI[A-Za-z0-9+/]{43}|ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBB[A-Za-z0-9+/]{85}[AEIMQUYcgkosw048]=)$"
+    },
+    "kms": {
+      "description": "The ARN of the key in AWS KMS, given for an `ecdsa-sha2-nistp256` key alone.",
+      "type": "string",
+      "pattern": "^arn:aws:kms:[a-z]{2}(-[a-z]+)+-[0-9]+:[0-9]{12}:key/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|mrk-[0-9a-f]{32})$"
+    },
+    "previous": {
+      "description": "The digest of the machine's previous key event, the leaf of its entry; absent from the machine's first registration, and required of a revocation.",
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "size": {
+      "description": "The number of the last entry of the ledger that the signer read: the head the entry was signed at.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "head": {
+      "description": "The digest of that entry, the leaf of the entry `size` numbers, so that an entry signed over a cut or another log shows.",
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "by": {
+      "description": "The owner who signed it, its maker.",
+      "type": "string",
+      "pattern": "^(mbr-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|sha256:[0-9a-f]{64})$"
+    },
+    "signature": {
+      "description": "The entry, signed by a key that stands for the signer: an `sshsig` in `timber-key` over the lines `timber-key/1`, `machine-registered`, the domain's digest, the machine, the key, `kms` or an empty line, `previous` or an empty line, `size`, `head` and `by`; or, of a revocation, `timber-key/1`, `machine-revoked`, the domain's digest, the machine, the key, `previous`, `size`, `head` and `by`.",
+      "type": "string",
+      "maxLength": 4096,
+      "pattern": "^-----BEGIN SSH SIGNATURE-----\n(?:[A-Za-z0-9+/=]{1,76}\n)+-----END SSH SIGNATURE-----\n?$"
+    }
+  },
+  "examples": [
+    {
+      "entry": "registered",
+      "machine": "deploy",
+      "key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJOaYse+GRobiK8Gxe8sltbtDNxteP9+c9+Qm1R24qps",
+      "size": 12,
+      "head": "sha256:ff176bb6f699145f6da33ae09637120764bfdb8098fd7c32cd290aa4ec1cfb35",
+      "by": "mbr-3f2b8c1e-5d4a-4e6b-9c7d-8a1f2e3d4c5b",
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAH8AAAAic2stZWNkc2Etc2hhMi1uaXN0cDI1NkBvcGVuc3NoLmNvbQ\nAAAAhuaXN0cDI1NgAAAEEEbV9XxObRuuuaDXHKWnO0ekP1jWn7LrZZQWugyKxMnjybtnZ+\nUMgH8qsQLVwi3XOcizBdxqmdAXcP0u0fOOkJ2gAAAARzc2g6AAAACnRpbWJlci1rZXkAAA\nAAAAAABnNoYTUxMgAAAHcAAAAic2stZWNkc2Etc2hhMi1uaXN0cDI1NkBvcGVuc3NoLmNv\nbQAAAEgAAAAgeEnw+7xzDo7ym3mt1PE6Xt3+xg701RPTIIRXVlzo/igAAAAgEHCKbti4GD\newXoUIBg9od/6Lyo15qaXeibMxUQq86wYBAAAAAQ==\n-----END SSH SIGNATURE-----\n"
+    },
+    {
+      "entry": "revoked",
+      "machine": "deploy",
+      "key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJOaYse+GRobiK8Gxe8sltbtDNxteP9+c9+Qm1R24qps",
+      "previous": "sha256:d46b820fcfe2c8e59156409ad636d3e21a10eb239a2aee2f6c12362e8b5bd9c2",
+      "size": 15,
+      "head": "sha256:e19f46d0a92076d2de64fce9a9217a2f90f186f0730d491eab14c6efdad53e49",
+      "by": "mbr-3f2b8c1e-5d4a-4e6b-9c7d-8a1f2e3d4c5b",
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAH8AAAAic2stZWNkc2Etc2hhMi1uaXN0cDI1NkBvcGVuc3NoLmNvbQ\nAAAAhuaXN0cDI1NgAAAEEEbV9XxObRuuuaDXHKWnO0ekP1jWn7LrZZQWugyKxMnjybtnZ+\nUMgH8qsQLVwi3XOcizBdxqmdAXcP0u0fOOkJ2gAAAARzc2g6AAAACnRpbWJlci1rZXkAAA\nAAAAAABnNoYTUxMgAAAHgAAAAic2stZWNkc2Etc2hhMi1uaXN0cDI1NkBvcGVuc3NoLmNv\nbQAAAEkAAAAgVI8Ss1qVO9OF1yxvKZ0VenA68XrTZO3tJ4Srdl7aouYAAAAhAOoojXwfa4\n4Buvnh8BLktpi65j8dbbZMVhOgMIvDrUoVAQAAAAE=\n-----END SSH SIGNATURE-----\n"
+    }
+  ]
+}

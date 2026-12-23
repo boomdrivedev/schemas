@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "The account's drives, whole, in the order the account made them, each with the stores the cloud keeps for it, as the attach's answer gives each drive: version 2's Drives with each drive's stores. The cloud sends it on the account's socket after v2.Drives when it opens, and at each change of the drives or of a drive's stores. flume host keeps each drive and its stores from it.",
+  "x-permission": "boomdrive.account.write",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["drives"],
+  "properties": {
+    "drives": {
+      "description": "Each drive of the account.",
+      "type": "array",
+      "maxItems": 256,
+      "items": {
+        "$ref": "shared.schema.json#/$defs/drive"
+      }
+    }
+  },
+  "examples": [
+    {
+      "drives": [
+        {
+          "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+          "name": "atlas",
+          "stores": ["flume", "sluice", "boom", "millpond", "timber", "rollway"]
+        },
+        {
+          "id": "16fd2706-8baf-433b-82eb-8c7fada847da",
+          "name": "boreas",
+          "stores": ["flume", "sluice", "boom", "millpond", "timber", "rollway"]
+        }
+      ]
+    },
+    {
+      "drives": [
+        {
+          "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+          "stores": []
+        }
+      ]
+    },
+    {
+      "drives": []
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A closed channel",
+  "description": "timber closed a channel because the branch whose merges moved it was deleted: the channel, that branch and when. A close is the last act on the channel's chain, and the deleted branch's run carries no publish.",
+  "x-permission": "timber.promote",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["repository", "component", "channel", "branch", "at"],
+  "properties": {
+    "repository": { "$ref": "shared.schema.json#/$defs/repository" },
+    "component": { "$ref": "shared.schema.json#/$defs/component" },
+    "channel": {
+      "description": "The channel timber closed.",
+      "$ref": "shared.schema.json#/$defs/channel"
+    },
+    "branch": {
+      "description": "The branch whose merges moved the channel and whose deletion closed it.",
+      "type": "string",
+      "minLength": 1
+    },
+    "at": {
+      "description": "When timber closed the channel.",
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "examples": [
+    {
+      "repository": "acme/site",
+      "component": "site",
+      "channel": "alpha/flume-reads-its-store",
+      "branch": "bolt/flume-reads-its-store",
+      "at": "2026-12-16T10:00:00Z"
+    }
+  ]
+}

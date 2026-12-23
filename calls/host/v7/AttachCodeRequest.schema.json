@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "A machine asks for the attach code of its sign-in code, by the code's secret alone.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["secret"],
+  "properties": {
+    "secret": { "$ref": "shared.schema.json#/$defs/sign_in_secret" }
+  },
+  "examples": [{ "secret": "EHGqGMuuhKO-l_RujelX7Y8G0-bqh8PfLLQwUzv62ew" }]
+}

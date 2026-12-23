@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "One drive's list of what each phase gets at each connection, whole: each phase's default and each exception, where a phase gets other than its default at one connection. The cloud sends it on the account's socket after each drive's follows when it opens, and at each change of the list. An empty list of exceptions names none. flume host takes the list as the drive's whole list.",
+  "x-permission": "boomdrive.account.write",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["drive", "defaults", "exceptions"],
+  "properties": {
+    "drive": {
+      "$ref": "shared.schema.json#/$defs/drive_id"
+    },
+    "defaults": {
+      "description": "Each phase's default.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["inception", "construction", "operation"],
+      "properties": {
+        "inception": {
+          "$ref": "shared.schema.json#/$defs/default"
+        },
+        "construction": {
+          "$ref": "shared.schema.json#/$defs/default"
+        },
+        "operation": {
+          "$ref": "shared.schema.json#/$defs/default"
+        }
+      }
+    },
+    "exceptions": {
+      "description": "Each exception of the drive's list, by its connection and then its phase.",
+      "type": "array",
+      "maxItems": 1024,
+      "items": {
+        "description": "One exception: a connection, a phase, and what the phase gets there.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["connection", "phase", "gets"],
+        "properties": {
+          "connection": {
+            "$ref": "shared.schema.json#/$defs/connection"
+          },
+          "phase": {
+            "$ref": "shared.schema.json#/$defs/phase"
+          },
+          "gets": {
+            "$ref": "shared.schema.json#/$defs/gets"
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "drive": "drv-a",
+      "defaults": {
+        "inception": "read",
+        "construction": "read",
+        "operation": "act"
+      },
+      "exceptions": []
+    },
+    {
+      "drive": "drv-b",
+      "defaults": {
+        "inception": "read",
+        "construction": "read",
+        "operation": "act"
+      },
+      "exceptions": [
+        {
+          "connection": "workos_production",
+          "phase": "operation",
+          "gets": "read"
+        }
+      ]
+    }
+  ]
+}

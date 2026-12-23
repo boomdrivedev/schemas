@@ -1,0 +1,182 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "A followed repository's releases on the follow's channel: for each component whose channel a promotion moved, the channel's head, each signed move of its chain from the first to the head, and each version those moves name.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["repository", "channel", "components"],
+  "properties": {
+    "repository": {
+      "description": "The repository, as the call named it.",
+      "$ref": "shared.schema.json#/$defs/repository"
+    },
+    "channel": {
+      "description": "The channel the follow names.",
+      "$ref": "shared.schema.json#/$defs/channel"
+    },
+    "components": {
+      "description": "Each component of the repository whose channel a promotion moved, in the order of the components' names.",
+      "type": "array",
+      "items": {
+        "description": "One component's releases on the channel.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["component", "head", "moves", "versions"],
+        "properties": {
+          "component": {
+            "description": "The component, as its repository declares it.",
+            "type": "string",
+            "minLength": 1
+          },
+          "head": {
+            "description": "The channel's head: the index it is at and its promotion's digest.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["index", "digest"],
+            "properties": {
+              "index": {
+                "description": "The digest of the index the channel is at.",
+                "$ref": "shared.schema.json#/$defs/digest"
+              },
+              "digest": {
+                "description": "The digest of the head's promotion.",
+                "$ref": "shared.schema.json#/$defs/digest"
+              }
+            }
+          },
+          "moves": {
+            "description": "Each promotion of the channel's chain, walked back from the head by predecessor, from the first the cloud holds to the head.",
+            "type": "array",
+            "items": {
+              "description": "A promotion, its signed claim whole.",
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["index", "digest", "predecessor", "envelope"],
+              "properties": {
+                "index": {
+                  "description": "The digest of the index the channel moved to.",
+                  "$ref": "shared.schema.json#/$defs/digest"
+                },
+                "digest": {
+                  "description": "The digest of the promotion's envelope.",
+                  "$ref": "shared.schema.json#/$defs/digest"
+                },
+                "predecessor": {
+                  "description": "The digest of the promotion it follows, or null for the chain's first.",
+                  "type": ["string", "null"],
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                },
+                "envelope": { "$ref": "shared.schema.json#/$defs/envelope" }
+              }
+            }
+          },
+          "versions": {
+            "description": "Each version a move names, once, in the order of the moves; none for an index that no publish names.",
+            "type": "array",
+            "items": {
+              "description": "A version, as its first publish gave it.",
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["version", "tag", "revision", "index", "published_at", "notes"],
+              "properties": {
+                "version": {
+                  "description": "The version, as timber derived it from the history.",
+                  "type": "string",
+                  "minLength": 1
+                },
+                "tag": {
+                  "description": "The tag the version was claimed under in the history.",
+                  "type": "string",
+                  "minLength": 1
+                },
+                "revision": {
+                  "description": "The landed revision the version was published from.",
+                  "$ref": "shared.schema.json#/$defs/revision"
+                },
+                "index": {
+                  "description": "The digest of the version's index.",
+                  "$ref": "shared.schema.json#/$defs/digest"
+                },
+                "published_at": {
+                  "description": "When the version was published, in RFC 3339.",
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "notes": {
+                  "description": "What the version's notes were rendered from, or null where its publish gave none.",
+                  "type": ["object", "null"],
+                  "additionalProperties": false,
+                  "required": ["last", "commits"],
+                  "properties": {
+                    "last": {
+                      "description": "The last release tag, as the history spells it, or null where there is none.",
+                      "type": ["string", "null"]
+                    },
+                    "commits": {
+                      "description": "Each commit the notes were rendered from, in the order the history gives them.",
+                      "type": "array",
+                      "items": { "$ref": "shared.schema.json#/$defs/revision" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "repository": "madswan/atlas",
+      "channel": "beta",
+      "components": [
+        {
+          "component": "web",
+          "head": {
+            "index": "sha256:4300430043004300430043004300430043004300430043004300430043004300",
+            "digest": "sha256:be03be03be03be03be03be03be03be03be03be03be03be03be03be03be03be03"
+          },
+          "moves": [
+            {
+              "index": "sha256:4200420042004200420042004200420042004200420042004200420042004200",
+              "digest": "sha256:be02be02be02be02be02be02be02be02be02be02be02be02be02be02be02be02",
+              "predecessor": null,
+              "envelope": "eyJwYXlsb2FkX3R5cGUiOiJhcHBsaWNhdGlvbi92bmQuaW4tdG90bytqc29uIn0="
+            },
+            {
+              "index": "sha256:4300430043004300430043004300430043004300430043004300430043004300",
+              "digest": "sha256:be03be03be03be03be03be03be03be03be03be03be03be03be03be03be03be03",
+              "predecessor": "sha256:be02be02be02be02be02be02be02be02be02be02be02be02be02be02be02be02",
+              "envelope": "eyJwYXlsb2FkX3R5cGUiOiJhcHBsaWNhdGlvbi92bmQuaW4tdG90bytqc29uIn0="
+            }
+          ],
+          "versions": [
+            {
+              "version": "0.42.0",
+              "tag": "web-v0.42.0",
+              "revision": "4200420042004200420042004200420042004200",
+              "index": "sha256:4200420042004200420042004200420042004200420042004200420042004200",
+              "published_at": "2026-12-09T11:31:00Z",
+              "notes": null
+            },
+            {
+              "version": "0.43.0",
+              "tag": "web-v0.43.0",
+              "revision": "4300430043004300430043004300430043004300",
+              "index": "sha256:4300430043004300430043004300430043004300430043004300430043004300",
+              "published_at": "2026-12-09T12:31:00Z",
+              "notes": {
+                "last": "web-v0.42.0",
+                "commits": [
+                  "4301430143014301430143014301430143014301",
+                  "4302430243024302430243024302430243024302"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    { "repository": "madswan/atlas", "channel": "edge", "components": [] }
+  ]
+}

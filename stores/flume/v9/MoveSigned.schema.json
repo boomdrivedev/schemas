@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "A member's claim of their move on a place's question: the move's id, its place, its question and the member, with the envelope they signed, a DSSE envelope of an in-toto statement of the move, its drive and the question's words as the member read them, signed by one touch of their passkey in timber-claim. The store's own method writes it after the v1.MoveMade it names, in the same push, once the Account's ledger took the signature as the member's. flume does nothing of it: it does the move from its v1.MoveMade.",
+  "x-permission": "boomdrive.rail.answer",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "move",
+    "place",
+    "question",
+    "by",
+    "envelope"
+  ],
+  "properties": {
+    "move": {
+      "$ref": "shared.schema.json#/$defs/move_id"
+    },
+    "place": {
+      "$ref": "shared.schema.json#/$defs/place_id"
+    },
+    "question": {
+      "$ref": "shared.schema.json#/$defs/question_id"
+    },
+    "by": {
+      "description": "The member's id.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "envelope": {
+      "description": "The claim as the member signed it: DSSE's JSON envelope of the statement, with one signature.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "payloadType",
+        "payload",
+        "signatures"
+      ],
+      "properties": {
+        "payloadType": {
+          "description": "The payload type of an in-toto statement.",
+          "type": "string",
+          "const": "application/vnd.in-toto+json"
+        },
+        "payload": {
+          "description": "The statement's bytes, RFC 8785's canonical JSON in UTF-8, in standard base64.",
+          "type": "string",
+          "maxLength": 65536,
+          "pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$"
+        },
+        "signatures": {
+          "description": "The one signature of the statement.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "keyid",
+              "sig"
+            ],
+            "properties": {
+              "keyid": {
+                "description": "The signing key's fingerprint, as ssh-keygen -l prints it.",
+                "type": "string",
+                "pattern": "^SHA256:[A-Za-z0-9+/]{43}$"
+              },
+              "sig": {
+                "description": "The SSHSIG blob of the signature, in timber-claim over DSSE's encoding of the statement, in standard base64.",
+                "type": "string",
+                "pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "move": "019ad3b0-1a00-7b11-8c22-3d44e55f6071",
+      "place": "0af7651916cd43dd8448eb211c80319c",
+      "question": "019ad3a4-5b00-7a3c-9e21-4f0d6b7c8a91",
+      "by": "member-7f3a",
+      "envelope": {
+        "payloadType": "application/vnd.in-toto+json",
+        "payload": "eyJfdHlwZSI6Imh0dHBzOi8vaW4tdG90by5pby9TdGF0ZW1lbnQvdjEiLCJwcmVkaWNhdGUiOnsiYm9keSI6eyJieSI6Im1lbWJlci03ZjNhIiwiZHJpdmUiOiI0ZGRhMjk2My03N2ZhLTg2YzktYTA1Ny0wMzMzZjA1ODc3OTEiLCJpZCI6IjAxOWFkM2IwLTFhMDAtN2IxMS04YzIyLTNkNDRlNTVmNjA3MSIsImxlYXNlIjpudWxsLCJtYWRlX2F0IjoiMjAyNi0xMS0zMFQwOTozMDowMFoiLCJtb3ZlIjoiYW5zd2VyIiwicGxhY2UiOiIwYWY3NjUxOTE2Y2Q0M2RkODQ0OGViMjExYzgwMzE5YyIsInF1ZXN0aW9uIjoiMDE5YWQzYTQtNWIwMC03YTNjLTllMjEtNGYwZDZiN2M4YTkxIiwid29yZHMiOiJtYWluLCBhcyB0aGUgYnJpZWYgbmFtZXMgaXQuIn19LCJwcmVkaWNhdGVUeXBlIjoiaHR0cHM6Ly9ib29tZHJpdmUuZGV2L2NsYWltL2Fuc3dlci92MSIsInN1YmplY3QiOlt7ImRpZ2VzdCI6eyJzaGEyNTYiOiI1M2M2NjlhMjZlMTg4YjQxZTBjNGVmOGVmNzY5NGZkMzI2MzFlNzExMWQwNmQyNzQ4NDJkNzBkNWU5NGZkOTExIn0sIm5hbWUiOiIwMTlhZDNhNC01YjAwLTdhM2MtOWUyMS00ZjBkNmI3YzhhOTEifV19",
+        "signatures": [
+          {
+            "keyid": "SHA256:2iO3koGaTXNpslvwugvxfEQjp1S0OAngwT0Q0+HqjGo",
+            "sig": "U1NIU0lHAAAAAQAAAIwAAAAic2stZWNkc2Etc2hhMi1uaXN0cDI1NkBvcGVuc3NoLmNvbQAAAAhuaXN0cDI1NgAAAEEEbe3tZBucyPRP1fqvA7ieMN5vOIaqKONadTx60RqYJud9ElXepngTmRbdUJkN4fHtAjdG3ZxtNV3sdvGKDMsgWAAAABFhcHAuYm9vbWRyaXZlLmRldgAAAAx0aW1iZXItY2xhaW0AAAAAAAAABnNoYTUxMgAAAZAAAAArd2ViYXV0aG4tc2stZWNkc2Etc2hhMi1uaXN0cDI1NkBvcGVuc3NoLmNvbQAAAEkAAAAgBbXRiY6wL9aJ88pSwnkxZ2NJWNgv9SC3OGA5Z+CSgzkAAAAhALKcFSdtJeXoSUXrv5LzTDFd7a4cD3XTQZNuaBxMBnvMBQAAAAEAAAAZaHR0cHM6Ly9hcHAuYm9vbWRyaXZlLmRldgAAAOp7InR5cGUiOiJ3ZWJhdXRobi5nZXQiLCJjaGFsbGVuZ2UiOiJVMU5JVTBsSEFBQUFESFJwYldKbGNpMWpiR0ZwYlFBQUFBQUFBQUFHYzJoaE5URXlBQUFBUUQ3cVFReUZBOXRkY0hXb2RqTGVUYklJdUx3bjljcXVsYjV4ejhkVmFmLVNjM3JzSUpLbXpLb2tRMTlGVkJLcTZvWGpWU1lXS2k3aFhXTkpJQ2JVQzNRIiwib3JpZ2luIjoiaHR0cHM6Ly9hcHAuYm9vbWRyaXZlLmRldiIsImNyb3NzT3JpZ2luIjpmYWxzZX0AAAAA"
+          }
+        ]
+      }
+    },
+    {
+      "move": "019ad3b2-d920-7e44-bf55-6077182930a4",
+      "place": "4bf92f3577b34da6a3ce929d0e0e4736",
+      "question": "019ad3a6-ec80-7f02-8b5d-2c4e6a8b0d13",
+      "by": "member-2b9c",
+      "envelope": {
+        "payloadType": "application/vnd.in-toto+json",
+        "payload": "eyJfdHlwZSI6Imh0dHBzOi8vaW4tdG90by5pby9TdGF0ZW1lbnQvdjEiLCJwcmVkaWNhdGUiOnsiYm9keSI6eyJieSI6Im1lbWJlci0yYjljIiwiZHJpdmUiOiI0ZGRhMjk2My03N2ZhLTg2YzktYTA1Ny0wMzMzZjA1ODc3OTEiLCJpZCI6IjAxOWFkM2IyLWQ5MjAtN2U0NC1iZjU1LTYwNzcxODI5MzBhNCIsImxlYXNlIjp7ImxhdW5jaCI6ImMwZmZlZTAwLTEyMzQtNGFiYy05ZGVmLTAxMjM0NTY3ODlhYiIsIm51bWJlciI6MX0sIm1hZGVfYXQiOiIyMDI2LTExLTMwVDA5OjMzOjAwWiIsIm1vdmUiOiJkcm9wIiwicGxhY2UiOiI0YmY5MmYzNTc3YjM0ZGE2YTNjZTkyOWQwZTBlNDczNiIsInF1ZXN0aW9uIjoiMDE5YWQzYTYtZWM4MC03ZjAyLThiNWQtMmM0ZTZhOGIwZDEzIiwid29yZHMiOm51bGx9fSwicHJlZGljYXRlVHlwZSI6Imh0dHBzOi8vYm9vbWRyaXZlLmRldi9jbGFpbS9hbnN3ZXIvdjEiLCJzdWJqZWN0IjpbeyJkaWdlc3QiOnsic2hhMjU2IjoiY2IzODAyNTQwOTM1Njc4MjVkMjI2YWZhMGRjMTRhYTY2NzkyOTUwNmE5MDVmMjU5MmVkNzdiZjI5YzZkMDZiNCJ9LCJuYW1lIjoiMDE5YWQzYTYtZWM4MC03ZjAyLThiNWQtMmM0ZTZhOGIwZDEzIn1dfQ==",
+        "signatures": [
+          {
+            "keyid": "SHA256:7YmcrVoBBmLKksrmPzlAHqN/4PRU0exQsOY5ICNNBDM",
+            "sig": "U1NIU0lHAAAAAQAAAIwAAAAic2stZWNkc2Etc2hhMi1uaXN0cDI1NkBvcGVuc3NoLmNvbQAAAAhuaXN0cDI1NgAAAEEEdoh9vae0utqxj3FJKa+ftDWQruVCOiqquospewrQJdn1icZPNSp6HbZylfCA/+4Rhqn7bDYuKAHyFrl8DgsyugAAABFhcHAuYm9vbWRyaXZlLmRldgAAAAx0aW1iZXItY2xhaW0AAAAAAAAABnNoYTUxMgAAAZAAAAArd2ViYXV0aG4tc2stZWNkc2Etc2hhMi1uaXN0cDI1NkBvcGVuc3NoLmNvbQAAAEkAAAAhANiYV9/7JoYPoAhCXbeLSKyo3NR2oWlQZv/peNyliEmXAAAAID0C6OBigbg6kR/rl6IRnUgU0tkJgl/1WTFGm8M01UO3BQAAAAEAAAAZaHR0cHM6Ly9hcHAuYm9vbWRyaXZlLmRldgAAAOp7InR5cGUiOiJ3ZWJhdXRobi5nZXQiLCJjaGFsbGVuZ2UiOiJVMU5JVTBsSEFBQUFESFJwYldKbGNpMWpiR0ZwYlFBQUFBQUFBQUFHYzJoaE5URXlBQUFBUUFncWNFOEdjQnQ1cnFNOEdocmxaT0dUSG41UW5acGNkVzlaY1d4NE4zUF9IcHJqYVFwQm1WbFNFR0xwYVZZN00wWk53ME1QT1k3VWdCSllvUk1ZdV84Iiwib3JpZ2luIjoiaHR0cHM6Ly9hcHAuYm9vbWRyaXZlLmRldiIsImNyb3NzT3JpZ2luIjpmYWxzZX0AAAAA"
+          }
+        ]
+      }
+    }
+  ]
+}

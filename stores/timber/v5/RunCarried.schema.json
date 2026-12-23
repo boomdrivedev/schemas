@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A carried run",
+  "description": "timber on a host carried one signed run of sluice into this store, unchanged, so that timber's CI jobs read it here and check its signature with no store of sluice's: the repository, the commit that the run ran on, and the run's envelope whole, as its signer wrote it, with the envelope's digest. The checks that ran, their outcomes, the system and the signer stand inside the envelope alone, since nobody signed a copy beside it. timber carries a run that passed and one that failed, and the event says neither.",
+  "x-permission": "timber.carry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "repository",
+    "revision",
+    "digest",
+    "envelope"
+  ],
+  "properties": {
+    "repository": {
+      "$ref": "shared.schema.json#/$defs/repository"
+    },
+    "revision": {
+      "description": "The commit that the run ran on, the `combination` that its statement names: for a landing's verdict the commit that the landing tested, and for a check that ran later the landed revision.",
+      "$ref": "shared.schema.json#/$defs/commit"
+    },
+    "digest": {
+      "description": "The SHA-256 of the bytes that `envelope` holds, by which a host finds a run that another host carried, and a move names a run that it counted.",
+      "$ref": "shared.schema.json#/$defs/digest"
+    },
+    "envelope": {
+      "$ref": "shared.schema.json#/$defs/signed_run"
+    }
+  },
+  "examples": [
+    {
+      "repository": "acme/cli",
+      "revision": "4f1c9ae2b7d3a5f6c8e9d0a1b2c3d4e5f6a7b8c9",
+      "digest": "sha256:e89ad95b2f8e9b086f114d994cc344dc5f3763541ca899baeae406a3bd9d5245",
+      "envelope": "eyJwYXlsb2FkIjoiZXlKZmRIbHdaU0k2SW1oMGRIQnpPaTh2YVc0dGRHOTBieTVwYnk5VGRHRjBaVzFsYm5RdmRqRWlMQ0p6ZFdKcVpXTjBJanBiZXlKdVlXMWxJam9pWTJ4cE9uUmxjM1F0WlRKbFFHRmhjbU5vTmpRdFpHRnlkMmx1SWl3aVpHbG5aWE4wSWpwN0luTm9ZVEkxTmlJNkltVTVZalkyTVdGbFpEUmlPREk1TldZNFpUZGtZbU00TXpNM1pqYzJOV1UyTlRoallXRTJaakl3WWpSbVpqSTRZV1kwWW1aaVltUTVaV0kzT1RZeE1XWWlmWDFkTENKd2NtVmthV05oZEdWVWVYQmxJam9pYUhSMGNITTZMeTloWjJWdWRIQnNiM1F1WjJsMGFIVmlMbWx2TDNOc2RXbGpaUzl5ZFc0dmRqRWlMQ0p3Y21Wa2FXTmhkR1VpT25zaWNtVnpkV3gwY3lJNlczc2lZMmhsWTJzaU9pSmpiR2s2ZEdWemRDMWxNbVVpTENKclpYa2lPaUpsT1dJMk5qRmhaV1EwWWpneU9UVm1PR1UzWkdKak9ETXpOMlkzTmpWbE5qVTRZMkZoTm1ZeU1HSTBabVl5T0dGbU5HSm1ZbUprT1dWaU56azJNVEZtSWl3aWIzVjBZMjl0WlNJNkluQmhjM01pTENKMGIyOXJYMjF6SWpvME1USXdNREFzSW1GMGRHVnRjSFJ6SWpveGZWMHNJbU5zWVdsdGN5STZleUpsZUdWamRYUnZjaUk2SW5CeWIyTmxjM01pTENKamIyNW1hVzVsWkNJNlptRnNjMlVzSW5ONWMzUmxiU0k2SW1GaGNtTm9OalF0WkdGeWQybHVJbjBzSW1KeVlXNWphQ0k2SW0xaGFXNGlMQ0pqYjIxaWFXNWhkR2x2YmlJNklqUm1NV001WVdVeVlqZGtNMkUxWmpaak9HVTVaREJoTVdJeVl6TmtOR1UxWmpaaE4ySTRZemtpTENKamJHRnBiU0k2SW1admNtZGxJaXdpWVhRaU9pSXlNREkyTFRFeUxUSXlWREE1T2pReE9qQTNXaUo5ZlE9PSIsInBheWxvYWRUeXBlIjoiYXBwbGljYXRpb24vdm5kLmluLXRvdG8ranNvbiIsInNpZ25hdHVyZXMiOlt7ImtleWlkIjoiU0hBMjU2OjlveFIyNWkzQnBoWEhNMzZzU2lpci90RVA3bWszK3lpdE85MmxuUXF1WDQiLCJzaWciOiJMUzB0TFMxQ1JVZEpUaUJUVTBnZ1UwbEhUa0ZVVlZKRkxTMHRMUzBLVlRGT1NWVXdiRWhCUVVGQlFWRkJRVUZFVFVGQlFVRk1Zek5PYjB4WFZtdE5hbFV4VFZSclFVRkJRV2RsYTJaRlowNHZMM1p2U1hJMVpXSk9ORE5SWW1ReE4xRXlNUXByU1dSTWN6ZEdORGxFVTA0NU5UWTNNRUZCUVVGTFl6SjRNV0ZYVG14TVdFb3hZbWRCUVVGQlFVRkJRVUZIWXpKb2FFNVVSWGxCUVVGQlZYZEJRVUZCZEhwak1tZDBDbHBYVVhsT1ZGVjRUMUZCUVVGRlFsZ3ZObmt5ZFU1dFVqQlJZelZ5UjNwNlNHVlhObU5DVEd3emRGUkVOR1pMY3pBM2IxaFpWVTB6YlhoT2RVTndXV3BLUkc1YWRta0tiMWxHTUdvM1kyTTNkalI0ZHpKbEt5OUNSMUpoUmxZMFQzWkRiVVJrQ2kwdExTMHRSVTVFSUZOVFNDQlRTVWRPUVZSVlVrVXRMUzB0TFFvPSJ9XX0="
+    },
+    {
+      "repository": "acme/cli",
+      "revision": "b8e2d4f6a1c3957e0d2b4c6a8f1e3d5b7c9a0e2f",
+      "digest": "sha256:c0174033c659d8bfc03009f62585798440a060896fd14f370610a68915148774",
+      "envelope": "eyJtZWRpYVR5cGUiOiJhcHBsaWNhdGlvbi92bmQuZGV2LnNpZ3N0b3JlLmJ1bmRsZS52MC4zK2pzb24iLCJ2ZXJpZmljYXRpb25NYXRlcmlhbCI6eyJ0aW1lc3RhbXBWZXJpZmljYXRpb25EYXRhIjp7InJmYzMxNjFUaW1lc3RhbXBzIjpbeyJzaWduZWRUaW1lc3RhbXAiOiJRS2NNQjV5UVo4NHN5UzBWcmZzTWtXcFpYdVJ6RDdDT0JnYnRYRDdoQmhrU0QzRGdnQ2R5RVA1bDdtSzlaVUVURWl6RWFLQWE4YTEybnlsNDZXUDlGeDJOTU9XT0pZWHltdEw0ZzljZnZ3Qi95cGFpZ3hzeHQ0bVFVWjl6UE51VSJ9XX0sImNlcnRpZmljYXRlIjp7InJhd0J5dGVzIjoiejc5VnRVYmhuNVQvalV6WjNKdGdQQ1NVTVNyWGlsUFdvN0FlYlk2L3EwOW4xak1pd3ZYdWM5QkJ6VmE0MlR0bXdDa3pmMWJxNURrbzF4dVpZQ00zRnZsMEt5eHpEZm5qQjd2UUM2eFJTTDNoRDJEcyt5eFFQaHBFUE5vc25pQjkifX0sImRzc2VFbnZlbG9wZSI6eyJwYXlsb2FkIjoiZXlKZmRIbHdaU0k2SW1oMGRIQnpPaTh2YVc0dGRHOTBieTVwYnk5VGRHRjBaVzFsYm5RdmRqRWlMQ0p6ZFdKcVpXTjBJanBiZXlKdVlXMWxJam9pWTJ4cE9tSjFhV3hrUUhnNE5sODJOQzFzYVc1MWVDSXNJbVJwWjJWemRDSTZleUp6YUdFeU5UWWlPaUpqWTJGbE9XSXlOakJsWW1Ga04yVmlOelZoTURrMk9UQmpOMlE1WmpBMlpEUTVPV1EyWW1JMVl6WXpZemcxWXpobFlqWTBNelJpTldJME16QmxNREZpSW4xOUxIc2libUZ0WlNJNkltTnNhVHAwWlhOMFFIZzRObDgyTkMxc2FXNTFlQ0lzSW1ScFoyVnpkQ0k2ZXlKemFHRXlOVFlpT2lJMk9URTRZak0zWTJRd1pqZ3lPRFUzWW1JNFptUXlNemRqTldJd056bG1NRGhtTWpFME1HUTNZak5sWW1GallXWmpabVpsTVRSbVlURTVaalptTTJKaEluMTlYU3dpY0hKbFpHbGpZWFJsVkhsd1pTSTZJbWgwZEhCek9pOHZZV2RsYm5Sd2JHOTBMbWRwZEdoMVlpNXBieTl6YkhWcFkyVXZjblZ1TDNZeElpd2ljSEpsWkdsallYUmxJanA3SW5KbGMzVnNkSE1pT2x0N0ltTm9aV05ySWpvaVkyeHBPbUoxYVd4a0lpd2lhMlY1SWpvaVkyTmhaVGxpTWpZd1pXSmhaRGRsWWpjMVlUQTVOamt3WXpka09XWXdObVEwT1Rsa05tSmlOV00yTTJNNE5XTTRaV0kyTkRNMFlqVmlORE13WlRBeFlpSXNJbTkxZEdOdmJXVWlPaUp3WVhOeklpd2lkRzl2YTE5dGN5STZPRGd3TURBc0ltRjBkR1Z0Y0hSeklqb3hmU3g3SW1Ob1pXTnJJam9pWTJ4cE9uUmxjM1FpTENKclpYa2lPaUkyT1RFNFlqTTNZMlF3WmpneU9EVTNZbUk0Wm1ReU16ZGpOV0l3TnpsbU1EaG1NakUwTUdRM1lqTmxZbUZqWVdaalptWmxNVFJtWVRFNVpqWm1NMkpoSWl3aWIzVjBZMjl0WlNJNkluQmhjM01pTENKMGIyOXJYMjF6SWpvMk1UQXdNQ3dpWVhSMFpXMXdkSE1pT2pGOVhTd2lZMnhoYVcxeklqcDdJbVY0WldOMWRHOXlJam9pY0hKdlkyVnpjeUlzSW1OdmJtWnBibVZrSWpwbVlXeHpaU3dpYzNsemRHVnRJam9pZURnMlh6WTBMV3hwYm5WNEluMHNJbUp5WVc1amFDSTZJbTFoYVc0aUxDSmpiMjFpYVc1aGRHbHZiaUk2SW1JNFpUSmtOR1kyWVRGak16azFOMlV3WkRKaU5HTTJZVGhtTVdVelpEVmlOMk01WVRCbE1tWWlMQ0pqYkdGcGJTSTZJbkJ2YjJ3dGRXSjFiblIxSWl3aVlYUWlPaUl5TURJMkxURXlMVEl5VkRBNE9qVXlPak16V2lKOWZRPT0iLCJwYXlsb2FkVHlwZSI6ImFwcGxpY2F0aW9uL3ZuZC5pbi10b3RvK2pzb24iLCJzaWduYXR1cmVzIjpbeyJzaWciOiJsY0l5NjVMQUVZaGVyRnp5MFNNQm95WjBtcEZaS1lZY2NDUzQwSWFOaXg1QnpWQjIwTCt4dUp5TWd4cHY3N0ZMd01hMWFXTHNqTFo5S0h3bTVxNnFrWUkrMDVrNjZnPT0ifV19fQ=="
+    }
+  ]
+}

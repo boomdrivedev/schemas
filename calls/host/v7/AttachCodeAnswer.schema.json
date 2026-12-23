@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "A sign-in code's attach code: none while the code waits, with the sign-in code's lapse; once a member confirmed it, the attach code of that member and the account they chose, with the attach code's lapse.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["code", "lapses_at"],
+  "properties": {
+    "code": {
+      "description": "The attach code, `bda1.<account>.<id>.<secret>`, a secret, the secret the machine's own; or null while the code waits.",
+      "type": ["string", "null"],
+      "pattern": "^bda1\\.[^.\\s]+\\.[^.\\s]+\\.[A-Za-z0-9_-]{43}$"
+    },
+    "lapses_at": { "$ref": "shared.schema.json#/$defs/lapses_at" }
+  },
+  "examples": [
+    { "code": null, "lapses_at": "2026-12-18T10:10:00Z" },
+    {
+      "code": "bda1.acct-1.0b8f6c1e-9a4d-4c2b-8f3e-1d2c3b4a5f60.EHGqGMuuhKO-l_RujelX7Y8G0-bqh8PfLLQwUzv62ew",
+      "lapses_at": "2026-12-18T10:14:30Z"
+    }
+  ]
+}

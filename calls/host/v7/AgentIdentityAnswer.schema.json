@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "An agent's identity, a JWT the cloud signed with RS256, and when it ends.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["token", "expires_at"],
+  "properties": {
+    "token": {
+      "description": "The identity, a JWT whose subject names the drive and the phase, a secret.",
+      "type": "string"
+    },
+    "expires_at": { "$ref": "shared.schema.json#/$defs/expires_at" }
+  },
+  "examples": [
+    {
+      "token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImFiYyJ9.eyJzdWIiOiJkcml2ZTo3YzllNjY3OS03NDI1LTQwZGUtOTQ0Yi1lMDdmYzFmOTBhZTc6cGhhc2U6b3BlcmF0aW9uIn0.c2lnbmF0dXJl",
+      "expires_at": "2026-12-15T10:10:00Z"
+    }
+  ]
+}

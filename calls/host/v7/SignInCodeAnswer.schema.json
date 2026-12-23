@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "A new sign-in code: the code the person confirms, the secret the machine trades for its attach code, the confirm page and its link with the code, when the code lapses, and how often to ask.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["code", "secret", "address", "link", "lapses_at", "interval"],
+  "properties": {
+    "code": { "$ref": "shared.schema.json#/$defs/sign_in_code" },
+    "secret": { "$ref": "shared.schema.json#/$defs/sign_in_secret" },
+    "address": {
+      "description": "The confirm page at the address the call reached, an absolute URL.",
+      "type": "string",
+      "pattern": "^https?://[^\\s/?#]+/confirm$"
+    },
+    "link": {
+      "description": "The confirm page with the code, an absolute URL, which the machine may open in the person's browser.",
+      "type": "string",
+      "pattern": "^https?://[^\\s/?#]+/confirm\\?code=[BCDFGHJKLMNPQRSTVWXZ]{4}-[BCDFGHJKLMNPQRSTVWXZ]{4}$"
+    },
+    "lapses_at": { "$ref": "shared.schema.json#/$defs/lapses_at" },
+    "interval": {
+      "description": "How many seconds the machine waits between its asks for the attach code.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 60
+    }
+  },
+  "examples": [
+    {
+      "code": "WDJB-MJHT",
+      "secret": "EHGqGMuuhKO-l_RujelX7Y8G0-bqh8PfLLQwUzv62ew",
+      "address": "https://app.boomdrive.dev/confirm",
+      "link": "https://app.boomdrive.dev/confirm?code=WDJB-MJHT",
+      "lapses_at": "2026-12-18T10:10:00Z",
+      "interval": 5
+    },
+    {
+      "code": "KRTN-BXQZ",
+      "secret": "Bo4-JIRlOsFynyz6r5KRfKob8uw-uaG4gaxXzmeYu-8",
+      "address": "https://app.timber.dev/confirm",
+      "link": "https://app.timber.dev/confirm?code=KRTN-BXQZ",
+      "lapses_at": "2026-12-18T10:10:00Z",
+      "interval": 5
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "A host asks for the identity of one agent, by its drive, its phase, its place and its task, for one audience.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["drive", "phase", "place", "task", "audience"],
+  "properties": {
+    "drive": {
+      "description": "The id of the drive the agent works on, a drive of the host's account.",
+      "$ref": "shared.schema.json#/$defs/drive"
+    },
+    "phase": {
+      "description": "The phase the agent runs in, whose user the host gives the identity to alone.",
+      "type": "string",
+      "enum": ["inception", "construction", "operation"]
+    },
+    "place": {
+      "description": "The agent's place, by its name: a letter or a digit and then at most 127 letters, digits, `.`, `_` or `-`.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+    },
+    "task": {
+      "description": "The agent's task, in words.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "audience": {
+      "description": "The relying party the identity is for, as it names itself, such as `sts.amazonaws.com`.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255
+    }
+  },
+  "examples": [
+    {
+      "drive": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "phase": "operation",
+      "place": "change--the-console-lists-each-drives-captures",
+      "task": "make and remove a scratch organization in WorkOS staging",
+      "audience": "sts.amazonaws.com"
+    },
+    {
+      "drive": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "phase": "construction",
+      "place": "change--the-cloud-issues-each-agents-identity",
+      "task": "build the identity's ask and its tests",
+      "audience": "api://AzureADTokenExchange"
+    }
+  ]
+}

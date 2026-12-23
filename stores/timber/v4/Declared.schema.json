@@ -49,6 +49,11 @@
                 "description": "The binding's one name, as the policy writes it.",
                 "type": "string",
                 "minLength": 1
+              },
+              "machine": {
+                "description": "The machine the installation's CI job runs on, as the policy's `runs` names it, such as `macos-15`; only a `ci` binding names one, and it is left out where the policy names none.",
+                "type": "string",
+                "pattern": "^\\S+$"
               }
             }
           },
@@ -329,6 +334,27 @@
         }
       }
     },
+    "withdrawn": {
+      "description": "Each version the policy withdraws, in the order the policy writes them, with its reason: a version that stays published and that no channel moves to; left out where the policy withdraws none.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["component", "version", "reason"],
+        "properties": {
+          "component": { "$ref": "shared.schema.json#/$defs/component" },
+          "version": { "$ref": "shared.schema.json#/$defs/version" },
+          "reason": {
+            "description": "Why the version is withdrawn, as the policy writes it: 1 to 1,000 characters, one of them not white space.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "pattern": "\\S"
+          }
+        }
+      }
+    },
     "statement": {
       "description": "The bytes of timber's `policy_change` statement over the revision, the in-toto statement that an approver signs, as timber writes it, as base64: one for the policy, since one revision gives one statement; written with `waits` and left out where no change waits.",
       "$ref": "shared.schema.json#/$defs/base64"
@@ -543,6 +569,36 @@
       ],
       "statement": "eyJfdHlwZSI6Imh0dHBzOi8vaW4tdG90by5pby9TdGF0ZW1lbnQvdjEiLCJzdWJqZWN0IjpbeyJkaWdlc3QiOnsic2hhMjU2IjoiN2ZiZWM5ODJkNTAwOWJkYzk5MDZkNTc3MDUwMzEwMDU3MWRiNTQ3YjYyNjhkNzA1MWM1OTY5YjVjZTg4ZTg2OSJ9fV0sInByZWRpY2F0ZVR5cGUiOiJodHRwczovL2FnZW50cGxvdC5naXRodWIuaW8vdGltYmVyL2NsYWltL3BvbGljeV9jaGFuZ2UvdjEiLCJwcmVkaWNhdGUiOnsicmV2aXNpb24iOiI4ZDBmMmE0YzZlOGIwZDJmNGE2YzhlMGIyZDRmNmE4YzBlMmI0ZDZmIiwiYm9keSI6eyJyb290cyI6W3siZGlnZXN0Ijoic2hhMjU2OmEyNTljYTk1NzZlNDY1OTA2OWU5MzUzOTZlY2FjOTAyMWQwZjM4MjhiMDc5MTI2Nzk1YmEzNjJhYWJjY2NiMzciLCJuYW1lIjoiYWNtZSIsInBhdGgiOiIuY29uZmlnL3RpbWJlci9yb290cy9hY21lLmpzb24ifV19fX0=",
       "at": "2026-12-15T11:20:45Z"
+    },
+    {
+      "repository": "boomdrivedev/sluice",
+      "branch": "main",
+      "revision": "3a5c7e9b1d3f5a7c9e1b3d5f7a9c1e3b5d7f9a1c",
+      "installations": [
+        {
+          "component": "sluice",
+          "installation": "release",
+          "channel": "stable",
+          "applied_by": { "by": "ci", "name": "github-actions", "machine": "macos-15" },
+          "agents": { "policy": "manual", "approvers": [] }
+        }
+      ],
+      "channels": [
+        { "component": "sluice", "channel": "beta", "bound_to": null, "after": [] },
+        {
+          "component": "sluice",
+          "channel": "stable",
+          "bound_to": "beta",
+          "after": [],
+          "policy": "manual",
+          "approvers": []
+        }
+      ],
+      "withdrawn": [
+        { "component": "sluice", "version": "1.0.0", "reason": "Published as 1.0.0 by mistake." },
+        { "component": "sluice", "version": "1.0.1", "reason": "Published as 1.0.1 by mistake." }
+      ],
+      "at": "2026-12-16T08:40:12Z"
     }
   ]
 }

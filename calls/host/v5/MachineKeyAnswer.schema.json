@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "The machine's key event the ledger holds for the entry: its number in the ledger's log and when it was written, alike for a first write and a second delivery.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "number",
+    "at"
+  ],
+  "properties": {
+    "number": {
+      "description": "The event's number in the ledger's log.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "at": {
+      "description": "When the event was written, in RFC 3339.",
+      "type": "string"
+    }
+  },
+  "examples": [
+    {
+      "number": 3,
+      "at": "2026-12-13T10:00:00.000Z"
+    }
+  ]
+}

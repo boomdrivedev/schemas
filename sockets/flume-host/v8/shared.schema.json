@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "The definitions that version 8's messages share: a drive's id as version 3 gives it, a connection of the drive's gateway by its name, a phase, a phase's default and what a phase gets at a connection; and a drive with its stores and a store, each as the attach's answer of the host's calls defines them, which test/node/one-drive.test.ts holds alike, since a file refers only to its own version's definitions.",
+  "$defs": {
+    "drive_id": {
+      "description": "A drive's id, as the account holds it.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "connection": {
+      "description": "A connection of the drive's gateway, by its name: 1 to 40 lowercase letters, digits or `_`, starting with a letter.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,39}$"
+    },
+    "phase": {
+      "description": "A phase of the drive's work.",
+      "enum": ["inception", "construction", "operation"]
+    },
+    "default": {
+      "description": "What a phase gets at each connection that the drive's list names no exception of: it reads, or it acts too.",
+      "enum": ["read", "act"]
+    },
+    "gets": {
+      "description": "What a phase gets at a connection: none of it, a read, or its acts too.",
+      "enum": ["none", "read", "act"]
+    },
+    "drive": {
+      "description": "A drive of the account, by its id and its name, with the stores the cloud keeps for it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "stores"],
+      "properties": {
+        "id": { "description": "The drive's id.", "type": "string" },
+        "name": {
+          "description": "The drive's name, left out once its text is erased.",
+          "type": "string"
+        },
+        "stores": {
+          "description": "Each store the cloud keeps for the drive and whose schema it publishes, by its name, each once, in the order of the cloud's list of stores.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/store" }
+        }
+      }
+    },
+    "store": {
+      "description": "A store's name, a lowercase letter and then at most 31 lowercase letters and digits.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]{0,31}$"
+    }
+  }
+}

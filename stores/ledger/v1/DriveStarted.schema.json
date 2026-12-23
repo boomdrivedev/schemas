@@ -13,7 +13,7 @@
   ],
   "properties": {
     "drive": {
-      "description": "The drive started, by its id: a UUID in lower case, derived from the Account, the member and the start.",
+      "description": "The drive started, by the id it was made with: a UUID in lower case, which the cloud derives from the Account, the member and the start for a drive it makes, or which a host gave a drive it made and the cloud took at the drive's join.",
       "type": "string",
       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
     },

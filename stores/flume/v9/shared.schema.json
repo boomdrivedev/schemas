@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "The definitions that version 9's events share: the ids of a place, a question and a move, each of the form version 1 gives it, and a delivery's key, a reader, the way a delivery was handed over and a time, each as weir-delivery reads it (weir-delivery-alone-spells-a-deliverys-records).",
+  "$defs": {
+    "place_id": {
+      "description": "A place's id in flume's store: the 32 hexadecimal digits of its launch's trace.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "question_id": {
+      "description": "A question's id: a UUID version 7, hyphenated and in lower case, of the time flume first read the question, which flume makes when it first asks the question and keeps for it.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "move_id": {
+      "description": "A member's move's id: a UUID version 7, hyphenated and in lower case, which the member's page makes when it makes the move.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "key": {
+      "description": "The key a delivery is recorded under, which names it alone in its store: an end's `<kind>--<name>/<token>/<end key>`, or a message's `message/<stream>/<role>/<token>`. One line, never empty, with no space or tab at either end.",
+      "type": "string",
+      "pattern": "^[^ \\t\\r\\n]([^\\r\\n]*[^ \\t\\r\\n])?$"
+    },
+    "reader": {
+      "description": "A reader of a delivery, a recipient as flume names it. One line, never empty, with no space or tab at either end.",
+      "type": "string",
+      "pattern": "^[^ \\t\\r\\n]([^\\r\\n]*[^ \\t\\r\\n])?$"
+    },
+    "way": {
+      "description": "The way a delivery was handed over, such as `notice`, `inbox`, `wait` or `message`. One line, never empty, with no space or tab at either end.",
+      "type": "string",
+      "pattern": "^[^ \\t\\r\\n]([^\\r\\n]*[^ \\t\\r\\n])?$"
+    },
+    "time": {
+      "description": "A moment, in RFC 3339 with its offset, kept as written.",
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

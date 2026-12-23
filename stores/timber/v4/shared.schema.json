@@ -1,11 +1,16 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$comment": "What version 4's events refer to: the repository each names, a component, a commit, a channel and an installation, each as version 3's are, a required claim's signers, as version 3's policy gives them, a soak's time, a team that approves, and the longest access that an approver's yes may grant; and, for a signed policy offered, timber's hold of it and a refusal, a digest, a signed envelope and the source that answered, each as version 3's are, a signed policy offered by its id, the bytes of a statement as base64, and a member's armored `sshsig`.",
+  "$comment": "What version 4's events refer to: the repository each names, a version as version 1's is, a component, a commit, a channel and an installation, each as version 3's are, a required claim's signers, as version 3's policy gives them, a soak's time, a team that approves, and the longest access that an approver's yes may grant; and, for a signed policy offered, timber's hold of it and a refusal, a digest, a signed envelope and the source that answered, each as version 3's are, a signed policy offered by its id, the bytes of a statement as base64, and a member's armored `sshsig`.",
   "$defs": {
     "repository": {
       "description": "The repository, as timber names it: the owner and the name of its landing's remote, lowercased, `<owner>/<name>`.",
       "type": "string",
       "pattern": "^[^/A-Z]+/[^/A-Z]+$"
+    },
+    "version": {
+      "description": "A version of a component, as timber derived it from the history.",
+      "type": "string",
+      "minLength": 1
     },
     "component": {
       "description": "The component a version belongs to: the one its repository declares, or `repository` for a repository's one undeclared component.",

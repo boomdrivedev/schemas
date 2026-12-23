@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A batch applied",
+  "description": "A host wrote the moves of a member's reject or split of an intent in Boom, whole, as one batch that stands once written. A reject's batch holds drops alone, so no join and no attach; a split's joins each signal into one of the split's two intents. Each move replaces its signal's standing move, by its number in weir's text. The member's signed answer in Boom, which `answer_hash` names, says who acted and whether it is a reject or a split.",
+  "x-permission": "millpond.apply",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["batch", "host", "at", "answer_hash", "joins", "attaches", "records"],
+  "properties": {
+    "batch": {
+      "description": "The batch applied.",
+      "$ref": "shared.schema.json#/$defs/batch"
+    },
+    "host": {
+      "$ref": "shared.schema.json#/$defs/host"
+    },
+    "at": {
+      "$ref": "shared.schema.json#/$defs/at"
+    },
+    "answer_hash": {
+      "$ref": "shared.schema.json#/$defs/answer_hash"
+    },
+    "joins": {
+      "description": "The batch's joins, all standing, in the batch's order: each signal that it joins into an intent, and none for a reject.",
+      "type": "array",
+      "items": {
+        "$ref": "shared.schema.json#/$defs/move"
+      }
+    },
+    "attaches": {
+      "description": "The batch's attaches, all standing, in the batch's order: each signal that it adds to an intent in progress, and none for a reject.",
+      "type": "array",
+      "items": {
+        "$ref": "shared.schema.json#/$defs/move"
+      }
+    },
+    "records": {
+      "description": "The records weir formed for the batch, in weir's text, each by its place under `inbox/`: the batch's whole file under `inbox/moves/batches/`, its `weir-batch/1` proposal, its `weir-move/1` moves and its decision `stands: yes`, and its moves added to `inbox/moves/moves.rec`.",
+      "$ref": "shared.schema.json#/$defs/records"
+    }
+  },
+  "examples": [
+    {
+      "batch": "2026-12-18-d",
+      "host": "deneb",
+      "at": "2026-12-18T13:00:00Z",
+      "answer_hash": "084e990a49ba65e622926853785e0ed05c63fc7fbf798a26e8242b5ee3d7ce9f",
+      "joins": [],
+      "attaches": [],
+      "records": [
+        {
+          "place": "inbox/moves/batches/2026-12-18-d.rec",
+          "text": "format: weir-batch/1\nbatch: 2026-12-18-d\nproposed_by: millpond\nproposed_at: 2026-12-18T13:00:00Z\n\nformat: weir-move/1\nsignal: mcp/dlv-c1d3e5f7092b4a6c8e0f1a3b5c7d9e2f#1\nmove: drop\ntarget: the intent exports-arrive-overnight was rejected\nnote: the intent exports-arrive-overnight was rejected\nby: millpond\nat: 2026-12-18T13:00:00Z\nbatch: 2026-12-18-d\nreplaces: 1\n\nformat: weir-batch/1\nbatch: 2026-12-18-d\nstands: yes\ndecided_by: millpond\ndecided_at: 2026-12-18T13:00:00Z\n"
+        },
+        {
+          "place": "inbox/moves/moves.rec",
+          "text": "format: weir-move/1\nsignal: mcp/dlv-c1d3e5f7092b4a6c8e0f1a3b5c7d9e2f#1\nmove: drop\ntarget: the intent exports-arrive-overnight was rejected\nnote: the intent exports-arrive-overnight was rejected\nby: millpond\nat: 2026-12-18T13:00:00Z\nbatch: 2026-12-18-d\nreplaces: 1\n"
+        }
+      ]
+    },
+    {
+      "batch": "2026-12-18-e",
+      "host": "deneb",
+      "at": "2026-12-18T13:05:00Z",
+      "answer_hash": "ad1a64057f9ab34fecfe3f4ee78660bb0316dbda9370581ffbeb1e8bddf3d598",
+      "joins": [
+        {
+          "signal": "mcp/dlv-8b2e4d6f0a1c3e5b7d9f2a4c6e8b0d13#1",
+          "intent": "orders-exported-from-the-page"
+        },
+        {
+          "signal": "palette/dlv-5c7e9a1b3d5f7092b4d6e8fa1c3e5072#1",
+          "intent": "orders-exported-on-a-schedule"
+        }
+      ],
+      "attaches": [],
+      "records": [
+        {
+          "place": "inbox/moves/batches/2026-12-18-e.rec",
+          "text": "format: weir-batch/1\nbatch: 2026-12-18-e\nproposed_by: millpond\nproposed_at: 2026-12-18T13:05:00Z\n\nformat: weir-move/1\nsignal: mcp/dlv-8b2e4d6f0a1c3e5b7d9f2a4c6e8b0d13#1\nmove: join\ntarget: orders-exported-from-the-page\nby: millpond\nat: 2026-12-18T13:05:00Z\nbatch: 2026-12-18-e\nreplaces: 1\n\nformat: weir-move/1\nsignal: palette/dlv-5c7e9a1b3d5f7092b4d6e8fa1c3e5072#1\nmove: join\ntarget: orders-exported-on-a-schedule\nby: millpond\nat: 2026-12-18T13:05:00Z\nbatch: 2026-12-18-e\nreplaces: 1\n\nformat: weir-batch/1\nbatch: 2026-12-18-e\nstands: yes\ndecided_by: millpond\ndecided_at: 2026-12-18T13:05:00Z\n"
+        },
+        {
+          "place": "inbox/moves/moves.rec",
+          "text": "format: weir-move/1\nsignal: mcp/dlv-8b2e4d6f0a1c3e5b7d9f2a4c6e8b0d13#1\nmove: join\ntarget: orders-exported-from-the-page\nby: millpond\nat: 2026-12-18T13:05:00Z\nbatch: 2026-12-18-e\nreplaces: 1\n\nformat: weir-move/1\nsignal: palette/dlv-5c7e9a1b3d5f7092b4d6e8fa1c3e5072#1\nmove: join\ntarget: orders-exported-on-a-schedule\nby: millpond\nat: 2026-12-18T13:05:00Z\nbatch: 2026-12-18-e\nreplaces: 1\n"
+        }
+      ]
+    }
+  ]
+}

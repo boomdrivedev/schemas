@@ -21,7 +21,7 @@
     "component": { "$ref": "shared.schema.json#/$defs/component" },
     "installation": { "$ref": "shared.schema.json#/$defs/installation" },
     "channel": {
-      "description": "The channel the installation follows.",
+      "description": "The channel whose head the start converges the installation on: the channel the installation follows, or, for a pattern such as `alpha/*`, the channel of the pattern that moved, such as `alpha/<bolt>`, and never the pattern.",
       "$ref": "shared.schema.json#/$defs/channel"
     },
     "index": {
@@ -72,6 +72,17 @@
       "wait_until": "2026-12-07T10:15:00Z",
       "at": "2026-12-07T09:45:00Z",
       "by": "command-line"
+    },
+    {
+      "repository": "acme/site",
+      "component": "site",
+      "installation": "preview",
+      "channel": "alpha/flume-reads-its-store",
+      "index": "sha256:7c9e1b3d5f7a9c1e3b5d7f9a1c3e5b7d9f1a3c5e7b9d1f3a5c7e9b1d3f5a7c9e",
+      "try": 1,
+      "wait_until": "2026-12-16T09:45:00Z",
+      "at": "2026-12-16T09:30:00Z",
+      "by": "cloud"
     }
   ]
 }

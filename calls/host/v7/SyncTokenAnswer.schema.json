@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "A sync token for one store, and when it ends; for timber's store of a drive, the drive's registry too.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["token", "store", "expires_at"],
+  "properties": {
+    "token": { "description": "The sync token, a secret.", "type": "string" },
+    "store": { "description": "The store's id.", "type": "string" },
+    "expires_at": { "$ref": "shared.schema.json#/$defs/expires_at" },
+    "registry": {
+      "description": "The drive's registry, which timber publishes the drive's versions to, given for timber's store alone: null where the drive has none, and its host keeps its versions on its own disk.",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["name", "path", "hosted"],
+      "properties": {
+        "name": {
+          "description": "The registry's name, its host and path, as the OCI distribution's names take it.",
+          "type": "string"
+        },
+        "path": {
+          "description": "The drive's path in the registry, its path name.",
+          "type": "string"
+        },
+        "hosted": {
+          "description": "Whether it is the hosted registry, which a host reaches with its key and a job with its forge token; another registry is reached with the caller's own credential.",
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "token": "bds1.abc",
+      "store": "test_7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "expires_at": "2026-12-01T10:15:00Z"
+    },
+    {
+      "token": "bds1.abc",
+      "store": "timber_7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "expires_at": "2026-12-01T10:15:00Z",
+      "registry": { "name": "registry.timber.dev/acme", "path": "shop", "hosted": true }
+    },
+    {
+      "token": "bdj1.abc",
+      "store": "timber_7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "expires_at": "2026-12-01T10:15:00Z",
+      "registry": { "name": "ghcr.io/acme-inc", "path": "shop", "hosted": false }
+    },
+    {
+      "token": "bds1.abc",
+      "store": "timber_7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "expires_at": "2026-12-01T10:15:00Z",
+      "registry": null
+    },
+    {
+      "token": "bds1.abc",
+      "store": "flume_7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "expires_at": "2026-12-01T10:15:00Z"
+    }
+  ]
+}

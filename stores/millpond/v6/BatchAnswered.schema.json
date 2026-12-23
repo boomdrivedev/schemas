@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A batch answered",
+  "description": "A member accepted or declined a batch that curation proposed. The answer adds the batch's decision to its records: an accept makes the batch's moves stand whole, and a decline makes none stand. The event names the batch that the member read, never its question, so an answer to a replaced batch does not count for the batch that replaced it.",
+  "x-permission": "boomdrive.capture.write",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["batch", "member", "at", "answer", "joins", "attaches", "records"],
+  "properties": {
+    "batch": {
+      "description": "The batch answered, as the member read it.",
+      "$ref": "shared.schema.json#/$defs/batch"
+    },
+    "member": {
+      "description": "The member who answered the batch, and the event's maker.",
+      "$ref": "shared.schema.json#/$defs/member"
+    },
+    "at": {
+      "$ref": "shared.schema.json#/$defs/at"
+    },
+    "answer": {
+      "description": "The member's answer: `accept`, by which the batch's moves stand, or `decline`, by which none does.",
+      "type": "string",
+      "enum": ["accept", "decline"]
+    },
+    "joins": {
+      "description": "The joins that the answer makes stand, in the batch's order: the batch's own for an accept, and none for a decline.",
+      "type": "array",
+      "items": {
+        "$ref": "shared.schema.json#/$defs/move"
+      }
+    },
+    "attaches": {
+      "description": "The attaches that the answer makes stand, in the batch's order: the batch's own for an accept, and none for a decline.",
+      "type": "array",
+      "items": {
+        "$ref": "shared.schema.json#/$defs/move"
+      }
+    },
+    "records": {
+      "description": "The records weir formed for the answer, in weir's text, each by its place under `inbox/`: the batch's `weir-batch/1` decision added to its file under `inbox/moves/batches/`, `stands: yes` for an accept and `stands: no` for a decline, and, for an accept alone, the batch's `weir-move/1` moves added to `inbox/moves/moves.rec`.",
+      "$ref": "shared.schema.json#/$defs/records"
+    }
+  },
+  "examples": [
+    {
+      "batch": "2026-12-18-b",
+      "member": "member-7f3a",
+      "at": "2026-12-18T11:30:00Z",
+      "answer": "accept",
+      "joins": [
+        {
+          "signal": "mcp/dlv-8b2e4d6f0a1c3e5b7d9f2a4c6e8b0d13#1",
+          "intent": "orders-exported-as-csv"
+        },
+        {
+          "signal": "palette/dlv-5c7e9a1b3d5f7092b4d6e8fa1c3e5072#1",
+          "intent": "orders-exported-as-csv"
+        },
+        {
+          "signal": "mcp/dlv-c1d3e5f7092b4a6c8e0f1a3b5c7d9e2f#1",
+          "intent": "exports-arrive-overnight"
+        }
+      ],
+      "attaches": [
+        {
+          "signal": "palette/dlv-3f9c2a7e5b1d4c8a9e0f6b2d7a4c1e85#1",
+          "intent": "nightly-exports-for-globex"
+        }
+      ],
+      "records": [
+        {
+          "place": "inbox/moves/batches/2026-12-18-b.rec",
+          "text": "format: weir-batch/1\nbatch: 2026-12-18-b\nstands: yes\ndecided_by: member-7f3a\ndecided_at: 2026-12-18T11:30:00Z\n"
+        },
+        {
+          "place": "inbox/moves/moves.rec",
+          "text": "format: weir-move/1\nsignal: mcp/dlv-8b2e4d6f0a1c3e5b7d9f2a4c6e8b0d13#1\nmove: join\ntarget: orders-exported-as-csv\nby: curation\nat: 2026-12-18T11:00:00Z\nbatch: 2026-12-18-b\n\nformat: weir-move/1\nsignal: palette/dlv-5c7e9a1b3d5f7092b4d6e8fa1c3e5072#1\nmove: join\ntarget: orders-exported-as-csv\nby: curation\nat: 2026-12-18T11:00:00Z\nbatch: 2026-12-18-b\n\nformat: weir-move/1\nsignal: mcp/dlv-c1d3e5f7092b4a6c8e0f1a3b5c7d9e2f#1\nmove: join\ntarget: exports-arrive-overnight\nby: curation\nat: 2026-12-18T11:00:00Z\nbatch: 2026-12-18-b\n\nformat: weir-move/1\nsignal: palette/dlv-3f9c2a7e5b1d4c8a9e0f6b2d7a4c1e85#1\nmove: attach\ntarget: nightly-exports-for-globex\nby: curation\nat: 2026-12-18T11:00:00Z\nbatch: 2026-12-18-b\n"
+        }
+      ]
+    },
+    {
+      "batch": "2026-12-18-b",
+      "member": "member-7f3a",
+      "at": "2026-12-18T11:30:00Z",
+      "answer": "decline",
+      "joins": [],
+      "attaches": [],
+      "records": [
+        {
+          "place": "inbox/moves/batches/2026-12-18-b.rec",
+          "text": "format: weir-batch/1\nbatch: 2026-12-18-b\nstands: no\ndecided_by: member-7f3a\ndecided_at: 2026-12-18T11:30:00Z\n"
+        }
+      ]
+    }
+  ]
+}

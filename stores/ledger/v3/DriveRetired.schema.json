@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A drive retired",
+  "description": "A drive retired in the account's ledger by a member's signed answer to the question of its retirement, which the ledger's object writes at the asking of a member whose role in the ledger retires a drive, after it checks the entry, and no client pushes: the drive, the question it answers, the digest of the leaf of that question's ask, the member who signed it, the signer's signature, and when it was written. The signature is in `timber-claim`, over the DSSE encoding of an in-toto statement built from the event's fields and the domain's digest, so every copy checks it again. The ledger's object deletes the drive's key in the transaction that writes it.",
+  "x-permission": "boomdrive.drive.retire",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "drive",
+    "question",
+    "asked",
+    "by",
+    "signature",
+    "at"
+  ],
+  "properties": {
+    "drive": {
+      "description": "The drive, by its id as its start names it, which the ledger holds the start of.",
+      "$ref": "shared.schema.json#/$defs/drive"
+    },
+    "question": {
+      "description": "The question it answers, by its id: the drive's question that stands, which its ask named.",
+      "$ref": "shared.schema.json#/$defs/question"
+    },
+    "asked": {
+      "description": "The digest of the question's ask, the leaf of its entry: the ask the answer was signed for.",
+      "$ref": "shared.schema.json#/$defs/digest"
+    },
+    "by": {
+      "description": "The member who signed it: a member whose role in the ledger retires a drive.",
+      "$ref": "shared.schema.json#/$defs/member"
+    },
+    "signature": {
+      "description": "The answer, signed by a key that stands for its signer: an `sshsig` in `timber-claim` over `DSSEv1 28 application/vnd.in-toto+json <length> <statement>`, the statement the canonical JSON of an in-toto statement whose subject is the question, by its id and `asked`, whose predicate type is `https://boomdrive.dev/claim/drive-retired/v1`, and whose predicate names `by`, the domain's digest, the drive and the question.",
+      "$ref": "shared.schema.json#/$defs/sshsig"
+    },
+    "at": {
+      "description": "When the retirement was written.",
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "examples": [
+    {
+      "drive": "0bc8f58a-dcdf-80a9-974d-71196d4a35ed",
+      "question": "01a27548-4400-7e01-a784-5d698e9bd338",
+      "asked": "sha256:ce64b1b0465d8a1cb191601264afa8f5998c135cf898e8927dfc7040eb83ba06",
+      "by": "mbr-3f2b8c1e-5d4a-4e6b-9c7d-8a1f2e3d4c5b",
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAEoAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAg3wo6FP\nyP83iQkWRyUurxU5D6cTL5lj89x4n6Qx/28x4AAAAEc3NoOgAAAAx0aW1iZXItY2xhaW0A\nAAAAAAAABnNoYTUxMgAAAGcAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAABA6P\n2c0ZtUha+DzagKSi193BA85yme1cQE/pyftpXJvDaPmHWbARSPuiOIZx88NKBn6vvr2YZ2\nMv4e+onGxRBfCgEAAAAB\n-----END SSH SIGNATURE-----\n",
+      "at": "2026-12-14T16:10:00Z"
+    }
+  ]
+}

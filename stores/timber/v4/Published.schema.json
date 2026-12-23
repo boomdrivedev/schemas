@@ -1,0 +1,182 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A publish",
+  "description": "A version of a component was published: its name moved to its index in the store the host binds. It carries the publish's signed link to its landing whole, where the publish has one, each output of the version, and the version's notes with their text and their digest.",
+  "x-permission": "timber.publish",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "repository",
+    "component",
+    "version",
+    "tag",
+    "revision",
+    "branch",
+    "index",
+    "store",
+    "notes",
+    "outputs",
+    "at"
+  ],
+  "properties": {
+    "repository": { "$ref": "shared.schema.json#/$defs/repository" },
+    "component": { "$ref": "shared.schema.json#/$defs/component" },
+    "version": { "$ref": "shared.schema.json#/$defs/version" },
+    "tag": {
+      "description": "The tag the version was claimed under in the history.",
+      "type": "string",
+      "minLength": 1
+    },
+    "revision": {
+      "description": "The landed revision the version was published from.",
+      "$ref": "shared.schema.json#/$defs/revision"
+    },
+    "branch": {
+      "description": "The branch the revision landed on.",
+      "type": "string",
+      "minLength": 1
+    },
+    "index": {
+      "description": "The digest of the version's index.",
+      "$ref": "shared.schema.json#/$defs/digest"
+    },
+    "store": {
+      "description": "The store the index was offered to, as the host's bindings name it.",
+      "type": "string",
+      "minLength": 1
+    },
+    "notes": {
+      "description": "The version's notes, where its index names notes, or null: what they were rendered from, their text as timber rendered it at the offer, and the digest of the notes' artifact that the index names.",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["last", "commits", "text", "digest"],
+      "properties": {
+        "last": {
+          "description": "The last release tag, as the history spells it, or null where there is none.",
+          "type": ["string", "null"]
+        },
+        "commits": {
+          "description": "Each commit the notes were rendered from, in the order the history gives them.",
+          "type": "array",
+          "items": { "$ref": "shared.schema.json#/$defs/revision" }
+        },
+        "text": {
+          "description": "The notes, as timber rendered them at the offer, from the same bytes as the notes' artifact.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 65536
+        },
+        "digest": {
+          "description": "The digest of the notes' artifact, as the version's index names it.",
+          "$ref": "shared.schema.json#/$defs/digest"
+        }
+      }
+    },
+    "outputs": {
+      "description": "Each output of the version, in the order its index names them; empty where the version has none.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "digest", "projection"],
+        "properties": {
+          "name": {
+            "description": "The output's name, as the policy names it.",
+            "type": "string",
+            "minLength": 1
+          },
+          "digest": {
+            "description": "The digest of the output's artifact, as the version's index names it.",
+            "$ref": "shared.schema.json#/$defs/digest"
+          },
+          "projection": {
+            "description": "The output's projection, the ecosystem timber names it by, such as `file`, `npm`, `cargo` or `image`.",
+            "type": "string",
+            "minLength": 1
+          },
+          "address": {
+            "description": "Where the output is got, where its projection has an address: a file's `https` URL, or an image's reference on its registry; left out where the output is got through timber on a person's machine, as an npm or Cargo package is.",
+            "type": "string",
+            "pattern": "^\\S+$"
+          }
+        }
+      }
+    },
+    "link": {
+      "description": "The publish's signed link to its landing, whole, where it has one: left out of an event written before links, and of a publish rebuilt from an index that carries none.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["digest", "envelope"],
+      "properties": {
+        "digest": {
+          "description": "The digest of the link's envelope.",
+          "$ref": "shared.schema.json#/$defs/digest"
+        },
+        "envelope": {
+          "description": "The link's envelope whole, as signed and attached beside the index.",
+          "$ref": "shared.schema.json#/$defs/envelope"
+        }
+      }
+    },
+    "at": {
+      "description": "When the version was published.",
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "examples": [
+    {
+      "repository": "acme/app",
+      "component": "lib",
+      "version": "0.2.0",
+      "tag": "lib-v0.2.0",
+      "revision": "4f2a9c1e0b7d3a5f6c8e9d0a1b2c3d4e5f6a7b8c",
+      "branch": "main",
+      "index": "sha256:4d967a30111bf29f0eba01c448b375c1629b2fed01cdfcc3aed91f1b57d5dd5e",
+      "store": "registry, registry.acme.example",
+      "notes": {
+        "last": "lib-v0.1.0",
+        "commits": ["4f2a9c1e0b7d3a5f6c8e9d0a1b2c3d4e5f6a7b8c"],
+        "text": "## 0.2.0\n\n- The client retries a refused read.\n",
+        "digest": "sha256:ab5aa97074c454a0632057e704220d9a6678fbf773a0a5806fc09b8173b07309"
+      },
+      "outputs": [
+        {
+          "name": "lib.tar.gz",
+          "digest": "sha256:0670952083bcbf8c27a02a8caf7f139a0ee7446df129e68c2ac739bbc9b6580f",
+          "projection": "file",
+          "address": "https://registry.acme.example/acme/app/lib/0.2.0/lib.tar.gz"
+        },
+        {
+          "name": "acme-lib",
+          "digest": "sha256:18903cba8e3542b1a9b4924e12789158a887194561a4fce68f4aa18267a0ea1d",
+          "projection": "npm"
+        },
+        {
+          "name": "lib-image",
+          "digest": "sha256:18f768e2fcac5095922c7bd4157ddfc02ef3242c1f5087ad2ff8b6fcdf979330",
+          "projection": "image",
+          "address": "registry.acme.example/acme/app/lib@sha256:18f768e2fcac5095922c7bd4157ddfc02ef3242c1f5087ad2ff8b6fcdf979330"
+        }
+      ],
+      "link": {
+        "digest": "sha256:3b2a1f0e9d8c7b6a5f4e3d2c1b0a9f8e7d6c5b4a3f2e1d0c9b8a7f6e5d4c3b2a",
+        "envelope": "eyJwYXlsb2FkX3R5cGUiOiJhcHBsaWNhdGlvbi92bmQuaW4tdG90bytqc29uIn0="
+      },
+      "at": "2026-12-07T09:25:07Z"
+    },
+    {
+      "repository": "acme/app",
+      "component": "repository",
+      "version": "1.0.0",
+      "tag": "v1.0.0",
+      "revision": "77b0e3d9a1c2b3d4e5f6a7b8c9d0e1f2a3b4c5d6",
+      "branch": "main",
+      "index": "sha256:5c4b3a2f1e0d9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f1e0d9e8d7c6b5a4f",
+      "store": "layout, /srv/timber",
+      "notes": null,
+      "outputs": [],
+      "at": "2026-12-07T09:31:44Z"
+    }
+  ]
+}
