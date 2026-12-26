@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "A base place launched a fix.",
+  "x-permission": "boomdrive.host.report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "place_id",
+    "lease",
+    "fix_number",
+    "place_name",
+    "fix_place",
+    "fix_cause",
+    "base_revision",
+    "cause",
+    "at"
+  ],
+  "properties": {
+    "place_id": {
+      "$ref": "shared.schema.json#/$defs/place_id",
+      "description": "The place, by its id in flume's store."
+    },
+    "lease": {
+      "$ref": "shared.schema.json#/$defs/lease_or_none",
+      "description": "The launch and the number of the lease that the place runs under, or null for a place that no lease gave."
+    },
+    "fix_number": {
+      "$ref": "shared.schema.json#/$defs/int",
+      "description": "The fix's number in its base place, from 1."
+    },
+    "place_name": {
+      "$ref": "shared.schema.json#/$defs/name",
+      "description": "The fix's place's name."
+    },
+    "fix_place": {
+      "$ref": "shared.schema.json#/$defs/place_id",
+      "description": "The fix's place."
+    },
+    "fix_cause": {
+      "$ref": "shared.schema.json#/$defs/fix_cause",
+      "description": "Why the fix is needed."
+    },
+    "base_revision": {
+      "$ref": "shared.schema.json#/$defs/revision_or_none",
+      "description": "The base's commit that the fix is for, or null."
+    },
+    "cause": {
+      "$ref": "shared.schema.json#/$defs/cause_id",
+      "description": "The id of what caused the event: a request, an act, another event, or a turn of flume's own."
+    },
+    "at": {
+      "$ref": "shared.schema.json#/$defs/time",
+      "description": "When it happened."
+    }
+  },
+  "examples": [
+    {
+      "place_id": "0af7651916cd43dd8448eb211c80319c",
+      "lease": null,
+      "fix_number": 1,
+      "place_name": "keeps-a-store-fix-1",
+      "fix_place": "7d1c5a0be2f94c6f8f0f3a5e9b2d4c61",
+      "fix_cause": {
+        "kind": "forecast",
+        "branch_head": "4e1f0a2c9d8b7a6f5e4d3c2b1a0f9e8d7c6b5a4f",
+        "base_revision": "9b1d2c3e4f5061728394a5b6c7d8e9f001122334",
+        "queue_entry": null
+      },
+      "base_revision": "9b1d2c3e4f5061728394a5b6c7d8e9f001122334",
+      "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
+      "at": "2026-12-25T09:30:00Z"
+    }
+  ]
+}

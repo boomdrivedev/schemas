@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "The cancel of a request to merge was requested. flume takes the branch out of the merge queue where it has not merged. A cancel can come before its request: the request's status is then `canceled`, and the request does nothing when it comes.",
+  "x-permission": "rollway.run",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["launch", "request_number", "at"],
+  "properties": {
+    "launch": {
+      "description": "The launch whose request it cancels.",
+      "$ref": "shared.schema.json#/$defs/launch_id"
+    },
+    "request_number": {
+      "description": "The number of the request that it cancels.",
+      "$ref": "shared.schema.json#/$defs/request_number"
+    },
+    "at": {
+      "description": "When the cancel was requested.",
+      "$ref": "shared.schema.json#/$defs/time"
+    }
+  },
+  "examples": [
+    {
+      "launch": "lch-6791e0ed211b1408b6d9da87523872c6",
+      "request_number": 1,
+      "at": "2026-12-24T11:25:00Z"
+    }
+  ]
+}

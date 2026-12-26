@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "A stage or a launch goes on under another account.",
+  "x-permission": "boomdrive.host.report",
+  "x-skippable": true,
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "place_id",
+    "lease",
+    "changed_for",
+    "stage",
+    "pool",
+    "from_account",
+    "to_account",
+    "reason",
+    "conversation_carried",
+    "usage_window",
+    "account_full_until_at",
+    "cause",
+    "at"
+  ],
+  "properties": {
+    "place_id": {
+      "$ref": "shared.schema.json#/$defs/place_id",
+      "description": "The place, by its id in flume's store."
+    },
+    "lease": {
+      "$ref": "shared.schema.json#/$defs/lease_or_none",
+      "description": "The launch and the number of the lease that the place runs under, or null for a place that no lease gave."
+    },
+    "changed_for": {
+      "$ref": "shared.schema.json#/$defs/account_on",
+      "description": "What changed its account."
+    },
+    "stage": {
+      "$ref": "shared.schema.json#/$defs/stage_or_none",
+      "description": "The stage, or null for a launch."
+    },
+    "pool": {
+      "$ref": "shared.schema.json#/$defs/name",
+      "description": "The pool of accounts."
+    },
+    "from_account": {
+      "$ref": "shared.schema.json#/$defs/name",
+      "description": "The account before."
+    },
+    "to_account": {
+      "$ref": "shared.schema.json#/$defs/name",
+      "description": "The account from now on."
+    },
+    "reason": {
+      "$ref": "shared.schema.json#/$defs/account_why",
+      "description": "Why it changed."
+    },
+    "conversation_carried": {
+      "$ref": "shared.schema.json#/$defs/bool_or_none",
+      "description": "Whether the conversation went with it. Null where there was no conversation."
+    },
+    "usage_window": {
+      "$ref": "shared.schema.json#/$defs/name_or_none",
+      "description": "The usage window that passed its threshold, or null."
+    },
+    "account_full_until_at": {
+      "$ref": "shared.schema.json#/$defs/time_or_none",
+      "description": "When the account before has room again, or null where that is not known."
+    },
+    "cause": {
+      "$ref": "shared.schema.json#/$defs/cause_id",
+      "description": "The id of what caused the event: a request, an act, another event, or a turn of flume's own."
+    },
+    "at": {
+      "$ref": "shared.schema.json#/$defs/time",
+      "description": "When it happened."
+    }
+  },
+  "examples": [
+    {
+      "place_id": "0af7651916cd43dd8448eb211c80319c",
+      "lease": null,
+      "changed_for": "stage",
+      "stage": "code",
+      "pool": "work",
+      "from_account": "seat-1",
+      "to_account": "seat-2",
+      "reason": "threshold",
+      "conversation_carried": true,
+      "usage_window": "five_hour",
+      "account_full_until_at": "2026-12-25T14:00:00Z",
+      "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
+      "at": "2026-12-25T09:30:00Z"
+    },
+    {
+      "place_id": "0af7651916cd43dd8448eb211c80319c",
+      "lease": null,
+      "changed_for": "launch",
+      "stage": null,
+      "pool": "work",
+      "from_account": "seat-1",
+      "to_account": "seat-2",
+      "reason": "full",
+      "conversation_carried": null,
+      "usage_window": null,
+      "account_full_until_at": null,
+      "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
+      "at": "2026-12-25T09:30:00Z"
+    }
+  ]
+}

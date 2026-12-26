@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "A first role registered",
-  "description": "A member's first role in the account's ledger, which the ledger's object writes at the member's own sign-in, from the role of their membership, and no client pushes: the member, the role, when the sign-in that vouches for it was made, and when it was written. It opens the member's chain of role events, and the ledger writes it only where it holds no role event of the member.",
+  "description": "A member's first role in the account's ledger, which the ledger's object writes at the member's entry into the Account, whatever the age of its sign-in, from the role of their membership, and no client pushes: the member, the role, when that entry's sign-in was made, and when it was written. It opens the member's chain of role events, and the ledger writes it only where it holds no role event of the member.",
   "x-permission": "boomdrive.read",
   "type": "object",
   "additionalProperties": false,
@@ -17,11 +17,11 @@
       "$ref": "shared.schema.json#/$defs/member"
     },
     "role": {
-      "description": "The role of the member's membership at the sign-in, by its slug.",
+      "description": "The role of the member's membership at the entry, by its slug.",
       "$ref": "shared.schema.json#/$defs/role"
     },
     "signedIn": {
-      "description": "When the member's sign-in that vouches for the role was made: the role's proof.",
+      "description": "When the sign-in of the member's entry was made.",
       "type": "string",
       "format": "date-time"
     },

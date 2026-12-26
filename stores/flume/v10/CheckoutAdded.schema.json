@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "A standing role's place got a checkout of one of its repositories.",
+  "x-permission": "boomdrive.host.report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "place_id",
+    "lease",
+    "checkout_number",
+    "repository",
+    "base_branch",
+    "binding",
+    "revision",
+    "source",
+    "cause",
+    "at"
+  ],
+  "properties": {
+    "place_id": {
+      "$ref": "shared.schema.json#/$defs/place_id",
+      "description": "The place, by its id in flume's store."
+    },
+    "lease": {
+      "$ref": "shared.schema.json#/$defs/lease_or_none",
+      "description": "The launch and the number of the lease that the place runs under, or null for a place that no lease gave."
+    },
+    "checkout_number": {
+      "$ref": "shared.schema.json#/$defs/int",
+      "description": "The checkout's number in its place, counted from 0."
+    },
+    "repository": {
+      "$ref": "shared.schema.json#/$defs/repository_or_none",
+      "description": "The repository, or null where its clone has no forge origin."
+    },
+    "base_branch": {
+      "$ref": "shared.schema.json#/$defs/branch",
+      "description": "The branch that the checkout follows."
+    },
+    "binding": {
+      "$ref": "shared.schema.json#/$defs/binding",
+      "description": "The profiles that the repository binds."
+    },
+    "revision": {
+      "$ref": "shared.schema.json#/$defs/revision",
+      "description": "The commit that it stands at."
+    },
+    "source": {
+      "$ref": "shared.schema.json#/$defs/base_source",
+      "description": "Where that commit was read."
+    },
+    "cause": {
+      "$ref": "shared.schema.json#/$defs/cause_id",
+      "description": "The id of what caused the event: a request, an act, another event, or a turn of flume's own."
+    },
+    "at": {
+      "$ref": "shared.schema.json#/$defs/time",
+      "description": "When it happened."
+    }
+  },
+  "examples": [
+    {
+      "place_id": "0af7651916cd43dd8448eb211c80319c",
+      "lease": null,
+      "checkout_number": 2,
+      "repository": "acme/site",
+      "base_branch": "main",
+      "binding": {
+        "place": "worktree",
+        "change": "openspec",
+        "merge_queue": "sluice",
+        "claims": null
+      },
+      "revision": "9b1d2c3e4f5061728394a5b6c7d8e9f001122334",
+      "source": "origin",
+      "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
+      "at": "2026-12-25T09:30:00Z"
+    }
+  ]
+}

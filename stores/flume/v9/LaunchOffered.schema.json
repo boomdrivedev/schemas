@@ -1,0 +1,246 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "A launch as the drive's broker gives it: its id, the lease's number and its expiry, the repository, the kind's identity, the place's name, the brief, the base, the stream, the priority, the intent, the parameters for the kind's command stages, `saved`, the saved commit that it goes on from, and `planned_work`, the unit or the bolt of the drive's plan that it runs. A host saves the commits of a launch's place on the repository's remote, at `refs/sluice/work/<launch>/<lease number>`. `saved` names the launch and the lease of that ref, its head, and the stage that was running. The launch can be an earlier one of the same unit. The new place starts at that stage. A host whose own branch has the head in its history goes on from its branch. A host that has another branch moves it aside and fetches the commit. Any other host fetches the commit. Where `saved` is null or left out, the place starts at its first stage: a host that keeps a branch goes on from that branch, and any other host starts from the base. An offer that no host has taken can be written again at its number with a commit that was saved since, and the newest offer of a number stands.",
+  "x-permission": "boomdrive.launch.offer",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "launch",
+    "lease",
+    "expires_at",
+    "repository",
+    "kind",
+    "name",
+    "brief",
+    "base",
+    "stream",
+    "priority",
+    "intent",
+    "parameters"
+  ],
+  "properties": {
+    "launch": { "$ref": "shared.schema.json#/$defs/launch_id" },
+    "lease": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "expires_at": { "$ref": "shared.schema.json#/$defs/time" },
+    "repository": {
+      "type": "string",
+      "maxLength": 200,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*/[A-Za-z0-9_.-]+$"
+    },
+    "kind": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "brief": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 32768
+    },
+    "base": {
+      "type": ["string", "null"],
+      "maxLength": 300
+    },
+    "stream": {
+      "type": ["string", "null"],
+      "maxLength": 200
+    },
+    "priority": { "type": "integer", "maximum": 9007199254740991 },
+    "intent": {
+      "type": ["string", "null"],
+      "maxLength": 200
+    },
+    "parameters": {
+      "description": "The launch's parameters as text, which flume keeps byte for byte and hands to each of the kind's command stages that asks for them, and never reads or puts in a prompt; or null for a launch that gives none.",
+      "type": ["string", "null"],
+      "maxLength": 16384
+    },
+    "saved": {
+      "description": "The saved commit that the launch goes on from, or null or left out where the offer names none.",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["launch", "lease", "head", "stage"],
+      "properties": {
+        "launch": {
+          "description": "The launch whose place's work was saved: this one, or an earlier one of the same unit.",
+          "$ref": "shared.schema.json#/$defs/launch_id"
+        },
+        "lease": {
+          "description": "The number of the lease that the work was saved under.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "head": {
+          "description": "The saved commit, which the ref of the launch and the lease holds.",
+          "$ref": "shared.schema.json#/$defs/revision"
+        },
+        "stage": {
+          "description": "The stage that was running when the commit was saved, by its name in the place.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        }
+      }
+    },
+    "planned_work": {
+      "description": "The unit or the bolt of the drive's plan that the launch runs, by its type and the id that Rollway gives it, or null or left out for a launch that no plan started. By it a host knows a branch that it kept of the same unit from another unit's.",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["type", "id"],
+      "properties": {
+        "type": {
+          "description": "The type of the work. A chore is a unit.",
+          "type": "string",
+          "enum": ["unit", "bolt"]
+        },
+        "id": {
+          "description": "The work's id in Rollway's store.",
+          "type": "string",
+          "pattern": "^[0-9a-f]{32}$"
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "launch": "lch-6791e0ed211b1408b6d9da87523872c6",
+      "lease": 1,
+      "expires_at": "2026-12-24T09:30:00Z",
+      "repository": "acme/site",
+      "kind": "acme/bolt@1",
+      "name": "orders-exported-as-csv",
+      "brief": "",
+      "base": "main",
+      "stream": null,
+      "priority": 0,
+      "intent": null,
+      "parameters": null,
+      "saved": null,
+      "planned_work": {
+        "type": "bolt",
+        "id": "a2fd697b8fc88845934e3ac225cbf08d"
+      }
+    },
+    {
+      "launch": "lch-7034704878bf24b504bbad616e392bb4",
+      "lease": 1,
+      "expires_at": "2026-12-24T09:32:00Z",
+      "repository": "acme/site",
+      "kind": "flume/change@1",
+      "name": "write-the-rows",
+      "brief": "Write each order as one row for each line.",
+      "base": "bolt/orders-exported-as-csv",
+      "stream": null,
+      "priority": 0,
+      "intent": null,
+      "parameters": null,
+      "saved": null,
+      "planned_work": {
+        "type": "unit",
+        "id": "554bbe2532433dc4b4c79ab0d4fa6780"
+      }
+    },
+    {
+      "launch": "lch-9ff5ace8b34aa3f1a6b413bf3caaae5b",
+      "lease": 1,
+      "expires_at": "2026-12-24T10:30:00Z",
+      "repository": "acme/site",
+      "kind": "flume/change@1",
+      "name": "name-each-column",
+      "brief": "Name each column in the first row.",
+      "base": "bolt/orders-exported-as-csv",
+      "stream": null,
+      "priority": 0,
+      "intent": null,
+      "parameters": null,
+      "saved": null,
+      "planned_work": {
+        "type": "unit",
+        "id": "c03bb9317777ad1c77de97aebe4b6ce5"
+      }
+    },
+    {
+      "launch": "lch-d61ee6289bc8b6f7c80277f9c2c4475e",
+      "lease": 1,
+      "expires_at": "2026-12-24T10:55:00Z",
+      "repository": "acme/site",
+      "kind": "flume/change@1",
+      "name": "name-each-column",
+      "brief": "Name each column in the first row.\n\nKeep one row for each line, and name the columns as the page names them.",
+      "base": "bolt/orders-exported-as-csv",
+      "stream": null,
+      "priority": 0,
+      "intent": null,
+      "parameters": null,
+      "saved": {
+        "launch": "lch-9ff5ace8b34aa3f1a6b413bf3caaae5b",
+        "lease": 1,
+        "head": "af11981ea066f1c2a50b6eb92f0930a98e75888a",
+        "stage": "code"
+      },
+      "planned_work": {
+        "type": "unit",
+        "id": "c03bb9317777ad1c77de97aebe4b6ce5"
+      }
+    },
+    {
+      "launch": "lch-4aabd9c3fca053f6223cd91e69eecca9",
+      "lease": 1,
+      "expires_at": "2026-12-24T11:41:00Z",
+      "repository": "acme/site",
+      "kind": "flume/change@1",
+      "name": "link-the-export",
+      "brief": "Link the export from the page of orders.",
+      "base": "bolt/orders-exported-as-csv",
+      "stream": null,
+      "priority": 0,
+      "intent": null,
+      "parameters": null,
+      "saved": null,
+      "planned_work": {
+        "type": "unit",
+        "id": "0da36c53606008af74355ed27a3d33a7"
+      }
+    },
+    {
+      "launch": "lch-c44732bc6c82fe6d4dd09845146242c6",
+      "lease": 2,
+      "expires_at": "2026-12-24T14:45:00Z",
+      "repository": "acme/site",
+      "kind": "flume/chore@1",
+      "name": "fix-the-footer",
+      "brief": "Give the footer the shop's new address.",
+      "base": "main",
+      "stream": null,
+      "priority": 0,
+      "intent": null,
+      "parameters": null,
+      "saved": null
+    },
+    {
+      "launch": "lch-c44732bc6c82fe6d4dd09845146242c6",
+      "lease": 2,
+      "expires_at": "2026-12-24T15:10:00Z",
+      "repository": "acme/site",
+      "kind": "flume/chore@1",
+      "name": "fix-the-footer",
+      "brief": "Give the footer the shop's new address.",
+      "base": "main",
+      "stream": null,
+      "priority": 0,
+      "intent": null,
+      "parameters": null,
+      "saved": { "launch": "lch-c44732bc6c82fe6d4dd09845146242c6", "lease": 1, "head": "9751096ebec747e6e3c248e839f4d96c88528886", "stage": "code" }
+    }
+  ]
+}

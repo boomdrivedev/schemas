@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "A place waits on somebody's answer. A question asked again has a new id and a new key.",
+  "x-permission": "boomdrive.host.report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "place_id",
+    "lease",
+    "question_id",
+    "question_key",
+    "stage",
+    "region_state",
+    "question_text",
+    "answerer_kind",
+    "addressee",
+    "allowed_moves",
+    "cause",
+    "at"
+  ],
+  "properties": {
+    "place_id": {
+      "$ref": "shared.schema.json#/$defs/place_id",
+      "description": "The place, by its id in flume's store."
+    },
+    "lease": {
+      "$ref": "shared.schema.json#/$defs/lease_or_none",
+      "description": "The launch and the number of the lease that the place runs under, or null for a place that no lease gave."
+    },
+    "question_id": {
+      "$ref": "shared.schema.json#/$defs/question_id",
+      "description": "The question's id."
+    },
+    "question_key": {
+      "$ref": "shared.schema.json#/$defs/question_key",
+      "description": "The question's key."
+    },
+    "stage": {
+      "$ref": "shared.schema.json#/$defs/stage_or_none",
+      "description": "The stage that asks, or null where the whole place or a region of its statechart does."
+    },
+    "region_state": {
+      "$ref": "shared.schema.json#/$defs/region_state_or_none",
+      "description": "The region of the statechart that asks, and its state. Null for a stage's question."
+    },
+    "question_text": {
+      "$ref": "shared.schema.json#/$defs/text_or_none",
+      "description": "What is asked, or null where the moves say it all."
+    },
+    "answerer_kind": {
+      "$ref": "shared.schema.json#/$defs/answered_by_or_none",
+      "description": "Whether a person or an agent answers it. Null where nobody is named, so the place's recipients answer."
+    },
+    "addressee": {
+      "$ref": "shared.schema.json#/$defs/address_or_none",
+      "description": "The role or the person that it is for, or null for the place's recipients."
+    },
+    "allowed_moves": {
+      "description": "The moves that it takes.",
+      "type": "array",
+      "maxItems": 500,
+      "items": { "$ref": "shared.schema.json#/$defs/move" }
+    },
+    "cause": {
+      "$ref": "shared.schema.json#/$defs/cause_id",
+      "description": "The id of what caused the event: a request, an act, another event, or a turn of flume's own."
+    },
+    "at": {
+      "$ref": "shared.schema.json#/$defs/time",
+      "description": "When it happened."
+    }
+  },
+  "examples": [
+    {
+      "place_id": "0af7651916cd43dd8448eb211c80319c",
+      "lease": null,
+      "question_id": "019b5404-0010-7a3c-9e21-4f0d6b7c8a91",
+      "question_key": "code/1/ended-short",
+      "stage": "code",
+      "region_state": null,
+      "question_text": {
+        "text": "Which of the two forms do you want?",
+        "full_text_file": null
+      },
+      "answerer_kind": "person",
+      "addressee": null,
+      "allowed_moves": ["answer", "drop"],
+      "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
+      "at": "2026-12-25T09:30:00Z"
+    },
+    {
+      "place_id": "0af7651916cd43dd8448eb211c80319c",
+      "lease": null,
+      "question_id": "019b5404-0010-7a3c-9e21-4f0d6b7c8a91",
+      "question_key": "code/1/lost",
+      "stage": "code",
+      "region_state": null,
+      "question_text": null,
+      "answerer_kind": "agent",
+      "addressee": "review",
+      "allowed_moves": ["retry", "drop"],
+      "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
+      "at": "2026-12-25T09:30:00Z"
+    },
+    {
+      "place_id": "0af7651916cd43dd8448eb211c80319c",
+      "lease": null,
+      "question_id": "019b5404-0010-7a3c-9e21-4f0d6b7c8a91",
+      "question_key": "main#1",
+      "stage": null,
+      "region_state": {
+        "region": "main",
+        "state": "main.asks_to_go_on",
+        "entered_at": "2026-12-25T09:30:00Z"
+      },
+      "question_text": {
+        "text": "Does the work go on?",
+        "full_text_file": null
+      },
+      "answerer_kind": null,
+      "addressee": null,
+      "allowed_moves": ["answer", "drop"],
+      "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
+      "at": "2026-12-25T09:30:00Z"
+    }
+  ]
+}

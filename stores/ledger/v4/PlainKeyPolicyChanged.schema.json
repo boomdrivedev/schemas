@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "An account's plain SSH keys forbidden or allowed",
+  "description": "Whether the account takes a person's plain SSH key, set in the account's ledger, which the ledger's object writes at the asking of an owner, after it checks the entry, and no client pushes: the setting, the owner who signed it, the digest of the ledger's previous such entry but for the first, the owner's signature, by a key that a touch signs, and when it was written. The signature is in `timber-key`, over a message of the event's fields, so every copy checks it again. A reader applies this rule. A ledger that holds no such entry forbids persons' plain SSH keys. The setting is read at the entry where the head of the act's store entered the ledger, or at the ledger's head that the reader holds where none has, an entry of the ledger itself at its own place, and never by a time. Where it is `forbidden` there, no person's act that a plain SSH key signed counts for the account, so none that one signed after an entry that forbids them counts until an entry allows them. An act whose store's head entered the ledger before that entry still counts. A computer's keys, a host's and a machine's, are untouched. A local domain that joins an account that forbids them keeps its acts from before the join, which are checked against its own ledger, frozen at the head that its join names, and its owner's plain key counts for no act after the join.",
+  "x-permission": "boomdrive.keys.plain",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "setting",
+    "by",
+    "signature",
+    "at"
+  ],
+  "properties": {
+    "setting": {
+      "description": "Whether a person's plain SSH key signs for the account from this entry on: `forbidden` or `allowed`.",
+      "type": "string",
+      "enum": [
+        "forbidden",
+        "allowed"
+      ]
+    },
+    "by": {
+      "description": "The owner who signed it, who asked for it.",
+      "$ref": "shared.schema.json#/$defs/member"
+    },
+    "previous": {
+      "description": "The digest of the ledger's previous such entry, the leaf of its entry, that the entry was signed after; absent in the ledger's first.",
+      "$ref": "shared.schema.json#/$defs/digest"
+    },
+    "signature": {
+      "description": "The entry, signed by a security key or a passkey that stands for its signer: an `sshsig` in `timber-key` over the lines `timber-key/1`, `plain-keys`, the domain's digest, the setting, `previous` or an empty line, and `by`.",
+      "$ref": "shared.schema.json#/$defs/sshsig"
+    },
+    "at": {
+      "description": "When the setting was written.",
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

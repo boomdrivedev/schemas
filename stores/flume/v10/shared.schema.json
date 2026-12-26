@@ -1,0 +1,881 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "The definitions that version 10's events share. `<type>_or_none` is `<type>` or null.",
+  "$defs": {
+    "account_on": {
+      "description": "What changed its account: a stage's work that goes on, or a launch's next start.",
+      "type": "string",
+      "enum": ["stage", "launch"]
+    },
+    "account_source_or_none": {
+      "description": "How flume chose the account: the program's affinity, the pool's strategy, or the conversation that the start carries. Or null.",
+      "type": ["string", "null"],
+      "pattern": "^(affinity|strategy|conversation)$"
+    },
+    "account_why": {
+      "description": "Why the account changed: its usage limit was reached, its threshold was passed, or it has no room.",
+      "type": "string",
+      "enum": ["spent", "threshold", "full"]
+    },
+    "act_id": {
+      "description": "An act's id: a UUID version 7, hyphenated and in lower case, which flume makes before the act begins.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "act_kind": {
+      "description": "A kind of act, which is a call to something outside flume: a place's worktree, its setup, its agent, its terminal's branch, the merge queue, a checkout, a launch, a role's start, or a commit saved on the repository's remote.",
+      "type": "string",
+      "enum": [
+        "create_place",
+        "run_setup",
+        "open_agent",
+        "close_agent",
+        "hand_words",
+        "end_processes",
+        "submit",
+        "withdraw",
+        "take_base",
+        "open_branch",
+        "close_branch",
+        "move_checkout",
+        "launch_place",
+        "wake_role",
+        "remove_place",
+        "save_work",
+        "remove_saved_work"
+      ]
+    },
+    "act_result": {
+      "description": "How an act ended: it was done, it failed, its time ran out, or it never started.",
+      "type": "string",
+      "enum": ["done", "failed", "timed_out", "not_started"]
+    },
+    "address": {
+      "description": "The address of a person, a role or another recipient, as flume's settings and deliveries spell it.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[^/\\r\\n][^\\r\\n]*$"
+    },
+    "address_or_none": {
+      "description": "The address of a person, a role or another recipient, as flume's settings and deliveries spell it. Or null.",
+      "type": ["string", "null"],
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[^/\\r\\n][^\\r\\n]*$"
+    },
+    "answer_act": {
+      "description": "How an answer reached the agent: as a message to the agent that was kept open, or as a retry of its stage.",
+      "type": "string",
+      "enum": ["message", "retry"]
+    },
+    "answered_by_or_none": {
+      "description": "Who answers a question: a person or an agent. Or null.",
+      "type": ["string", "null"],
+      "pattern": "^(person|agent)$"
+    },
+    "base_source": {
+      "description": "Where a base's revision was read: the merge queue, the origin, the clone alone because it has no origin, or the clone because the origin lacks the branch.",
+      "type": "string",
+      "enum": ["merge_queue", "origin", "no_origin", "origin_lacks"]
+    },
+    "binding": {
+      "description": "The profiles that a repository binds for its place, its change, its merge queue and its claims, each null where it binds none.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["place", "change", "merge_queue", "claims"],
+      "properties": {
+        "place": { "$ref": "#/$defs/name_or_none" },
+        "change": { "$ref": "#/$defs/name_or_none" },
+        "merge_queue": { "$ref": "#/$defs/name_or_none" },
+        "claims": { "$ref": "#/$defs/name_or_none" }
+      }
+    },
+    "blocked_branch_or_none": {
+      "description": "A branch that the merge queue keeps back, the check, and the path in the repository that the check read. Or null.",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["branch", "check", "path"],
+      "properties": {
+        "branch": { "$ref": "#/$defs/branch" },
+        "check": {
+          "description": "The check, as the repository's settings name it, such as `web:test` or `//web:test`.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[^\\r\\n]+$"
+        },
+        "path": { "$ref": "#/$defs/text" }
+      }
+    },
+    "bool": {
+      "description": "True or false.",
+      "type": "boolean"
+    },
+    "bool_or_none": {
+      "description": "True or false. Or null.",
+      "type": ["boolean", "null"]
+    },
+    "branch": {
+      "description": "A git branch's name.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "pattern": "^[^/\\r\\n][^\\r\\n]*$"
+    },
+    "branch_or_none": {
+      "description": "A git branch's name. Or null.",
+      "type": ["string", "null"],
+      "minLength": 1,
+      "maxLength": 300,
+      "pattern": "^[^/\\r\\n][^\\r\\n]*$"
+    },
+    "carry_or_none": {
+      "description": "What a stage's next start carries of an earlier run: the run and its resume, why the conversation moves on, whether it is carried, the words that say why not or null, and what resumed it or null. Or null.",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["run_id", "resume", "reason", "conversation_carried", "carry_failure_reason", "resumed_by"],
+      "properties": {
+        "run_id": { "$ref": "#/$defs/run_id" },
+        "resume": { "$ref": "#/$defs/int" },
+        "reason": { "$ref": "#/$defs/carry_cause" },
+        "conversation_carried": { "$ref": "#/$defs/bool" },
+        "carry_failure_reason": { "$ref": "#/$defs/text_or_none" },
+        "resumed_by": { "$ref": "#/$defs/resumed_by_or_none" }
+      }
+    },
+    "carry_cause": {
+      "description": "Why a conversation goes on in another start: its account was spent, its agent was lost, or it hibernated.",
+      "type": "string",
+      "enum": ["spent", "lost", "hibernated"]
+    },
+    "cause_id": {
+      "description": "The id of what caused an event.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "closed_by": {
+      "description": "Why an agent's session was closed: its time ran out, a caller stopped it, the agent ended, its account was spent, or it hibernated.",
+      "type": "string",
+      "enum": ["time", "stopped", "agent_ended", "account_spent", "hibernated"]
+    },
+    "contest_or_none": {
+      "description": "What a base place contests in the merge queue: the cause of the fix that it needs, the queue's branch, the revision it was judged onto or null, and the file of the paths in conflict or null. Or null.",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["cause", "queue_branch", "base_revision", "conflict_paths_file"],
+      "properties": {
+        "cause": { "$ref": "#/$defs/fix_cause" },
+        "queue_branch": { "$ref": "#/$defs/branch" },
+        "base_revision": { "$ref": "#/$defs/revision_or_none" },
+        "conflict_paths_file": { "$ref": "#/$defs/file_or_none" }
+      }
+    },
+    "control_id_or_none": {
+      "description": "A live control's id, as version 1's `LiveControlAsked` gives it. Or null.",
+      "type": ["string", "null"],
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "conversation_or_none": {
+      "description": "The earlier run whose conversation a start goes on from: its number, why it goes on, whether it is carried, and the words that say why not, or null. Or null.",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["run_number", "reason", "conversation_carried", "carry_failure_reason"],
+      "properties": {
+        "run_number": { "$ref": "#/$defs/count" },
+        "reason": { "$ref": "#/$defs/carry_cause" },
+        "conversation_carried": { "$ref": "#/$defs/bool" },
+        "carry_failure_reason": { "$ref": "#/$defs/text_or_none" }
+      }
+    },
+    "count": {
+      "description": "A whole number from 1.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "counted_or_none": {
+      "description": "The start that a stage's deliverable counts from: its run's number, its time, the branch's head then, or null where it could not be read or the place has no branch, the number of things recorded as made then, the entry of Boom's log then or null, and why that log could not be read then or null. Or null.",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["run_number", "started_at", "branch_head", "recorded_item_count", "boom_entry", "boom_entry_unread_reason"],
+      "properties": {
+        "run_number": { "$ref": "#/$defs/count" },
+        "started_at": { "$ref": "#/$defs/time" },
+        "branch_head": { "$ref": "#/$defs/revision_or_none" },
+        "recorded_item_count": { "$ref": "#/$defs/int" },
+        "boom_entry": { "$ref": "#/$defs/int_or_none" },
+        "boom_entry_unread_reason": { "$ref": "#/$defs/text_or_none" }
+      }
+    },
+    "counter": {
+      "description": "A statechart's counter: its name and its value.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "value"],
+      "properties": {
+        "name": { "$ref": "#/$defs/name" },
+        "value": { "$ref": "#/$defs/int" }
+      }
+    },
+    "declared_by": {
+      "description": "What declared the place's kind: the launch, the repository, flume or the host.",
+      "type": "string",
+      "enum": ["launch", "repository", "flume", "host"]
+    },
+    "end_key_or_none": {
+      "description": "The key of the end that an answer names, as the end's delivery holds it. Or null.",
+      "type": ["string", "null"],
+      "minLength": 1,
+      "maxLength": 400,
+      "pattern": "^[^/\\r\\n][^\\r\\n]*$"
+    },
+    "ended": {
+      "description": "Why a place's work ended: its submission landed, it was dropped, it was done, or its launch made no place.",
+      "type": "string",
+      "enum": ["landed", "dropped", "done", "refused"]
+    },
+    "entry": {
+      "description": "An entry of the merge queue: its id, and its branch or null.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "branch"],
+      "properties": {
+        "id": { "$ref": "#/$defs/entry_id" },
+        "branch": { "$ref": "#/$defs/branch_or_none" }
+      }
+    },
+    "entry_id": {
+      "description": "The merge queue's id of an entry.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[^/\\r\\n][^\\r\\n]*$"
+    },
+    "entry_id_or_none": {
+      "description": "The merge queue's id of an entry. Or null.",
+      "type": ["string", "null"],
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[^/\\r\\n][^\\r\\n]*$"
+    },
+    "file": {
+      "description": "The SHA-256 of a file that stays on the computer, as 64 hexadecimal digits.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "file_or_none": {
+      "description": "The SHA-256 of a file that stays on the computer, as 64 hexadecimal digits. Or null.",
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "fix_cause": {
+      "description": "Why a fix is needed: the kind of cause, and the head, the revision it was judged onto and the merge queue's entry, each null where the cause has none.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "branch_head", "base_revision", "queue_entry"],
+      "properties": {
+        "kind": { "$ref": "#/$defs/fix_cause_kind" },
+        "branch_head": { "$ref": "#/$defs/revision_or_none" },
+        "base_revision": { "$ref": "#/$defs/revision_or_none" },
+        "queue_entry": { "$ref": "#/$defs/entry_id_or_none" }
+      }
+    },
+    "fix_cause_kind": {
+      "description": "What went wrong: a forecast conflict, a submission that failed or conflicted, or a take that conflicted or failed.",
+      "type": "string",
+      "enum": [
+        "forecast",
+        "submission_failed",
+        "submission_conflicted",
+        "take_conflicted",
+        "take_failed"
+      ]
+    },
+    "fix_outcome": {
+      "description": "How a fix ended: it landed, it was dropped, or its launch was refused.",
+      "type": "string",
+      "enum": ["landed", "dropped", "refused"]
+    },
+    "fix_ref_or_none": {
+      "description": "The base place that a fix is for, the fix's number there, and its cause. Or null.",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["place_id", "fix_number", "cause"],
+      "properties": {
+        "place_id": { "$ref": "#/$defs/place_id" },
+        "fix_number": { "$ref": "#/$defs/int" },
+        "cause": { "$ref": "#/$defs/fix_cause" }
+      }
+    },
+    "forecast": {
+      "description": "Whether a branch would merge: clear, or in conflict.",
+      "type": "string",
+      "enum": ["clear", "conflict"]
+    },
+    "group_or_none": {
+      "description": "The task group that a repetition of a stage was given: its position from 0, its number as the tasks file writes it or null, and how many tasks it holds. Its title and its tasks are in the start's file. Or null.",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["index", "written_number", "task_count"],
+      "properties": {
+        "index": { "$ref": "#/$defs/int" },
+        "written_number": { "$ref": "#/$defs/name_or_none" },
+        "task_count": { "$ref": "#/$defs/int" }
+      }
+    },
+    "hibernated_by": {
+      "description": "Why a conversation hibernated: it was idle, a caller asked, its kept-open time ran out, or it waits for a person's round.",
+      "type": "string",
+      "enum": ["idle", "caller", "kept_open", "round"]
+    },
+    "hibernated_by_or_none": {
+      "description": "Why a conversation hibernated: it was idle, a caller asked, its kept-open time ran out, or it waits for a person's round. Or null.",
+      "type": ["string", "null"],
+      "pattern": "^(idle|caller|kept_open|round)$"
+    },
+    "int": {
+      "description": "A whole number from 0.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "int_or_none": {
+      "description": "A whole number from 0. Or null.",
+      "type": ["integer", "null"],
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "intent_or_none": {
+      "description": "The intent that a place serves: its name, and its digest. The SHA-256 of its document, or null where the launch gave a name alone. Or null.",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["name", "digest"],
+      "properties": {
+        "name": { "$ref": "#/$defs/name" },
+        "digest": { "$ref": "#/$defs/file_or_none" }
+      }
+    },
+    "kind": {
+      "description": "A kind's identity as its source spells it, `<source>/<name>@<version>`, or a kind as a setting names it.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "pattern": "^[^/\\r\\n][^\\r\\n]*$"
+    },
+    "kind_or_none": {
+      "description": "A kind's identity as its source spells it, `<source>/<name>@<version>`, or a kind as a setting names it. Or null.",
+      "type": ["string", "null"],
+      "minLength": 1,
+      "maxLength": 300,
+      "pattern": "^[^/\\r\\n][^\\r\\n]*$"
+    },
+    "kind_source": {
+      "description": "Where a kind was read: its identity, its source, the revision it was read at or null, and its hash or null.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["identity", "source", "revision", "hash"],
+      "properties": {
+        "identity": { "$ref": "#/$defs/kind" },
+        "source": { "$ref": "#/$defs/name" },
+        "revision": { "$ref": "#/$defs/revision_or_none" },
+        "hash": { "$ref": "#/$defs/file_or_none" }
+      }
+    },
+    "label_source_or_none": {
+      "description": "Which setting gave a label: the host's for the repository and the kind, the host's for the kind, the host's for the repository, or the kind's own. Or null.",
+      "type": ["string", "null"],
+      "pattern": "^(host_repository_kind|host_kind|host_repository|kind)$"
+    },
+    "landing_of": {
+      "description": "What goes through the merge queue: the place's submission, or its take of its base.",
+      "type": "string",
+      "enum": ["submission", "take"]
+    },
+    "launch_id": {
+      "description": "A launch's id, as planning gives it.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "launch_id_or_none": {
+      "description": "A launch's id, as planning gives it. Or null.",
+      "type": ["string", "null"],
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "lease_or_none": {
+      "description": "The launch and the number of the lease that a place runs under. Or null.",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["launch_id", "lease_number"],
+      "properties": {
+        "launch_id": { "$ref": "#/$defs/launch_id" },
+        "lease_number": { "$ref": "#/$defs/count" }
+      }
+    },
+    "move": {
+      "description": "A move that answers a place's question: answer it, retry the stage or the submission it waits on, or drop the place. Version 10 has no hold.",
+      "type": "string",
+      "enum": ["answer", "retry", "drop"]
+    },
+    "move_or_none": {
+      "description": "A move that answers a place's question: answer it, retry the stage or the submission it waits on, or drop the place. Version 10 has no hold. Or null.",
+      "type": ["string", "null"],
+      "pattern": "^(answer|retry|drop)$"
+    },
+    "move_id": {
+      "description": "A member's move's id: a UUID version 7, hyphenated and in lower case, which the member's page makes when it makes the move.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "name": {
+      "description": "A name on one line that does not begin with `/`, so no absolute path is one.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[^/\\r\\n][^\\r\\n]*$"
+    },
+    "name_or_none": {
+      "description": "A name on one line that does not begin with `/`, so no absolute path is one. Or null.",
+      "type": ["string", "null"],
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[^/\\r\\n][^\\r\\n]*$"
+    },
+    "needs_or_none": {
+      "description": "Why an agent stopped short: it needs an answer, or it found work that is not its own. Or null.",
+      "type": ["string", "null"],
+      "pattern": "^(needs_answer|found_work)$"
+    },
+    "notes_ref_or_none": {
+      "description": "The notes of a person that a place was launched for: the place whose proposal they are on, the claims' origin, the entry that sent them, how many they are, and the stem of the launched names. Or null.",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["place_id", "claims_origin", "entry", "note_count", "place_name_stem"],
+      "properties": {
+        "place_id": { "$ref": "#/$defs/place_id" },
+        "claims_origin": { "$ref": "#/$defs/name" },
+        "entry": { "$ref": "#/$defs/int" },
+        "note_count": { "$ref": "#/$defs/int" },
+        "place_name_stem": { "$ref": "#/$defs/name" }
+      }
+    },
+    "outcome": {
+      "description": "How a run ended, in status's word for it: it delivered, it ended short, it finished, its agent was lost, its prompt was never begun, or its command failed.",
+      "type": "string",
+      "enum": ["delivered", "ended_short", "finished", "lost", "never_begun", "failed"]
+    },
+    "own_settings": {
+      "description": "Whether a program's own settings were passed to it: it has none, they were passed, or the program refused them.",
+      "type": "string",
+      "enum": ["none", "passed", "refused"]
+    },
+    "own_task": {
+      "description": "A piece of work that an agent runs on its own: its id, and since when or null. Its description is in the start's folder.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "running_since_at"],
+      "properties": {
+        "id": { "$ref": "#/$defs/name" },
+        "running_since_at": { "$ref": "#/$defs/time_or_none" }
+      }
+    },
+    "place_branch": {
+      "description": "A place's branch, or empty for a standing role's place, which works on no branch of its own.",
+      "type": "string",
+      "maxLength": 300,
+      "pattern": "^([^/\\r\\n][^\\r\\n]*)?$"
+    },
+    "place_id": {
+      "description": "A place's id in flume's store: the 32 hexadecimal digits of its launch's trace.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "place_id_or_none": {
+      "description": "A place's id in flume's store: the 32 hexadecimal digits of its launch's trace. Or null.",
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "planned_work_or_none": {
+      "description": "A piece of work of the drive's plan: a unit or a bolt, by its type and the id that Rollway gives it. A chore is a unit. Or null.",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["work_type", "work_id"],
+      "properties": {
+        "work_type": { "$ref": "#/$defs/planned_work_type" },
+        "work_id": { "$ref": "#/$defs/planned_work_id" }
+      }
+    },
+    "planned_work_id": {
+      "description": "The id that Rollway gives a unit or a bolt.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "planned_work_type": {
+      "description": "The type of a piece of work of the plan.",
+      "type": "string",
+      "enum": ["unit", "bolt"]
+    },
+    "priority": {
+      "description": "A place's priority. A higher priority starts first, and a priority may be below zero.",
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    },
+    "priority_source": {
+      "description": "What gave a priority: the launch, the launch offer, the origin, the role, a caller's command, or a live control.",
+      "type": "string",
+      "enum": ["launch", "offer", "origin", "role", "caller", "control"]
+    },
+    "promotion_policy": {
+      "description": "Whether a submission merges once its required checks pass, `auto`, or also waits for an approval, `manual`.",
+      "type": "string",
+      "enum": ["auto", "manual"]
+    },
+    "question_id": {
+      "description": "A question's id: a UUID version 7, hyphenated and in lower case, which flume makes when it first asks the question and keeps for it.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "question_id_or_none": {
+      "description": "A question's id: a UUID version 7, hyphenated and in lower case, which flume makes when it first asks the question and keeps for it. Or null.",
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "question_key": {
+      "description": "A question's key: the same for the same question of a place however often flume reads it. A question asked again has a new one.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400,
+      "pattern": "^[^/\\r\\n][^\\r\\n]*$"
+    },
+    "recipients_from": {
+      "description": "Where a launch took its recipients from: the launch itself, its environment, its session, the answerer behind its stream, a standing agent, the base place of a fix, a role's run, or the agent of the place that launched it.",
+      "type": "string",
+      "enum": [
+        "launch",
+        "environment",
+        "session",
+        "answerer",
+        "standing",
+        "base_place",
+        "role_run",
+        "place_agent"
+      ]
+    },
+    "recipients_source": {
+      "description": "Where a launch took its recipients from, with the standing agent's name and the source that names the address, each null where it has none.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_kind", "standing_agent", "address_source"],
+      "properties": {
+        "source_kind": { "$ref": "#/$defs/recipients_from" },
+        "standing_agent": { "$ref": "#/$defs/name_or_none" },
+        "address_source": { "$ref": "#/$defs/name_or_none" }
+      }
+    },
+    "region_state": {
+      "description": "One region of a statechart: its name, the state it is in, and when it entered it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["region", "state", "entered_at"],
+      "properties": {
+        "region": { "$ref": "#/$defs/stage" },
+        "state": { "$ref": "#/$defs/stage" },
+        "entered_at": { "$ref": "#/$defs/time" }
+      }
+    },
+    "region_state_or_none": {
+      "description": "One region of a statechart: its name, the state it is in, and when it entered it. Or null.",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["region", "state", "entered_at"],
+      "properties": {
+        "region": { "$ref": "#/$defs/stage" },
+        "state": { "$ref": "#/$defs/stage" },
+        "entered_at": { "$ref": "#/$defs/time" }
+      }
+    },
+    "repository_or_none": {
+      "description": "A repository by its `owner/name` on its forge. Or null.",
+      "type": ["string", "null"],
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*/[A-Za-z0-9_.-]+$"
+    },
+    "resumed_by": {
+      "description": "What resumed a conversation: a caller, a message, an answer, an end's delivery, or a person's round.",
+      "type": "string",
+      "enum": ["caller", "message", "answer", "delivery", "round"]
+    },
+    "resumed_by_or_none": {
+      "description": "What resumed a conversation: a caller, a message, an answer, an end's delivery, or a person's round. Or null.",
+      "type": ["string", "null"],
+      "pattern": "^(caller|message|answer|delivery|round)$"
+    },
+    "retry_target": {
+      "description": "What a retry starts again: the stage that is current, a stage named, or the submission.",
+      "type": "string",
+      "enum": ["current", "stage", "submission"]
+    },
+    "revision": {
+      "description": "A commit's full id, 40 or 64 hexadecimal digits.",
+      "type": "string",
+      "pattern": "^([0-9a-f]{40}|[0-9a-f]{64})$"
+    },
+    "revision_or_none": {
+      "description": "A commit's full id, 40 or 64 hexadecimal digits. Or null.",
+      "type": ["string", "null"],
+      "pattern": "^([0-9a-f]{40}|[0-9a-f]{64})$"
+    },
+    "run_id": {
+      "description": "A run's id: a UUID version 7, hyphenated and in lower case, which the start makes before flume opens the run's agent.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "run_id_or_none": {
+      "description": "A run's id: a UUID version 7, hyphenated and in lower case, which the start makes before flume opens the run's agent. Or null.",
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "selector_or_none": {
+      "description": "Which places a stream's setting takes: those of a repository, of a kind, or of both, each null where it does not say. Or null.",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["repository", "kind"],
+      "properties": {
+        "repository": { "$ref": "#/$defs/name_or_none" },
+        "kind": { "$ref": "#/$defs/kind_or_none" }
+      }
+    },
+    "sent_back_source": {
+      "description": "What sent work back: the submission, a later stage that found work, or a decision.",
+      "type": "string",
+      "enum": ["submission", "found_work", "decision"]
+    },
+    "session_source_or_none": {
+      "description": "What named the session that an agent opens in: the launch, the stream's setting for the stage or for the kind, the stream's own, the stream's name, the place's own, or the role. Or null.",
+      "type": ["string", "null"],
+      "pattern": "^(launch|stream_stage|stream_kind|stream|stream_name|own|role)$"
+    },
+    "set_aside": {
+      "description": "A state that a region of a statechart left and can return to: the region, the inner region, and its state.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["region", "inner", "state"],
+      "properties": {
+        "region": { "$ref": "#/$defs/stage" },
+        "inner": { "$ref": "#/$defs/stage" },
+        "state": { "$ref": "#/$defs/stage" }
+      }
+    },
+    "setting_source": {
+      "description": "One setting of a start and the layer that gave it. Its value is never here.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["setting", "source"],
+      "properties": {
+        "setting": { "$ref": "#/$defs/name" },
+        "source": { "$ref": "#/$defs/name" }
+      }
+    },
+    "settings_difference": {
+      "description": "How an agent began otherwise than its start asked: the names of the variables that are missing or differ, whether its program, its session or its process differ, and the mode it began in or null. No value is here.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["missing_variables", "differing_variables", "program_differs", "session_differs", "process_differs", "actual_mode"],
+      "properties": {
+        "missing_variables": {
+          "description": "The first 500. The names of the variables that are missing.",
+          "type": "array",
+          "maxItems": 500,
+          "items": { "$ref": "#/$defs/name" }
+        },
+        "differing_variables": {
+          "description": "The first 500. The names of the variables that differ.",
+          "type": "array",
+          "maxItems": 500,
+          "items": { "$ref": "#/$defs/name" }
+        },
+        "program_differs": { "$ref": "#/$defs/bool" },
+        "session_differs": { "$ref": "#/$defs/bool" },
+        "process_differs": { "$ref": "#/$defs/bool" },
+        "actual_mode": { "$ref": "#/$defs/name_or_none" }
+      }
+    },
+    "settings_difference_or_none": {
+      "description": "How an agent began otherwise than its start asked: the names of the variables that are missing or differ, whether its program, its session or its process differ, and the mode it began in or null. No value is here. Or null.",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["missing_variables", "differing_variables", "program_differs", "session_differs", "process_differs", "actual_mode"],
+      "properties": {
+        "missing_variables": {
+          "description": "The first 500. The names of the variables that are missing.",
+          "type": "array",
+          "maxItems": 500,
+          "items": { "$ref": "#/$defs/name" }
+        },
+        "differing_variables": {
+          "description": "The first 500. The names of the variables that differ.",
+          "type": "array",
+          "maxItems": 500,
+          "items": { "$ref": "#/$defs/name" }
+        },
+        "program_differs": { "$ref": "#/$defs/bool" },
+        "session_differs": { "$ref": "#/$defs/bool" },
+        "process_differs": { "$ref": "#/$defs/bool" },
+        "actual_mode": { "$ref": "#/$defs/name_or_none" }
+      }
+    },
+    "soak_time_or_none": {
+      "description": "How long the work must run there first: a whole number and one unit, `s`, `m`, `h`, `d` or `w`. Or null.",
+      "type": ["string", "null"],
+      "minLength": 2,
+      "maxLength": 20,
+      "pattern": "^[1-9][0-9]*[smhdw]$"
+    },
+    "stage": {
+      "description": "A stage's name, as its kind spells it.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400,
+      "pattern": "^[^/\\r\\n][^\\r\\n]*$"
+    },
+    "stage_or_none": {
+      "description": "A stage's name, as its kind spells it. Or null.",
+      "type": ["string", "null"],
+      "minLength": 1,
+      "maxLength": 400,
+      "pattern": "^[^/\\r\\n][^\\r\\n]*$"
+    },
+    "stream_source": {
+      "description": "What named a stream: the launch, the intent, a setting of the host for the repository and the kind, for the repository or for the kind, the drive, the default, or a move.",
+      "type": "string",
+      "enum": [
+        "launch",
+        "intent",
+        "host_repository_kind",
+        "host_repository",
+        "host_kind",
+        "drive",
+        "default",
+        "move"
+      ]
+    },
+    "text": {
+      "description": "Words with each secret and each path taken out. `full_text_file` is the SHA-256 of the whole text where the words differ from it, else null.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "full_text_file"],
+      "properties": {
+        "text": { "$ref": "#/$defs/words" },
+        "full_text_file": { "$ref": "#/$defs/file_or_none" }
+      }
+    },
+    "text_or_none": {
+      "description": "Words with each secret and each path taken out. `full_text_file` is the SHA-256 of the whole text where the words differ from it, else null. Or null.",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["text", "full_text_file"],
+      "properties": {
+        "text": { "$ref": "#/$defs/words" },
+        "full_text_file": { "$ref": "#/$defs/file_or_none" }
+      }
+    },
+    "time": {
+      "description": "A moment, in RFC 3339 in UTC.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "time_or_none": {
+      "description": "A moment, in RFC 3339 in UTC. Or null.",
+      "type": ["string", "null"],
+      "format": "date-time"
+    },
+    "token": {
+      "description": "The random part of the keys of a place's deliveries. It opens nothing.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[^/\\r\\n][^\\r\\n]*$"
+    },
+    "transition_id": {
+      "description": "A transition's id.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400,
+      "pattern": "^[^/\\r\\n][^\\r\\n]*$"
+    },
+    "verdict": {
+      "description": "What came of a submission or a take: it landed, it failed its checks, it conflicted, it was withdrawn, it was refused, or the merge queue holds no record of it any more.",
+      "type": "string",
+      "enum": ["landed", "failed", "conflict", "withdrawn", "refused", "no_record"]
+    },
+    "wait_id": {
+      "description": "A wait's id: a UUID version 7, hyphenated and in lower case.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "wait_on": {
+      "description": "What a place waits on: a person, an agent, another work alone, which `prerequisite` names, the agent's own tasks, the places that still work on its branch, the merge queue, a person's round, or the person who stopped the work and starts it again.",
+      "type": "string",
+      "enum": ["person", "agent", "work", "agent_tasks", "places_on_branch", "merge_queue", "round", "stop"]
+    },
+    "words": {
+      "description": "Words for a person to read, at most 8000 characters. They hold no secret, and no file's content.",
+      "type": "string",
+      "maxLength": 8000
+    },
+    "work": {
+      "description": "Other work that must come first, in the form of a unit's `waits`: its name, with its repository and its place where they are known; and the channel or the installation where it must run, spelled as the unit's `on` spells it, with how long it must run there. With neither, the work is done once it merged. The writer sets at most one of `channel` and `installation`, and `soak_time` only beside `installation`: the schema cannot say so.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["place_id", "repository", "name", "channel", "installation", "soak_time"],
+      "properties": {
+        "place_id": { "$ref": "#/$defs/place_id_or_none" },
+        "repository": { "$ref": "#/$defs/repository_or_none" },
+        "name": { "$ref": "#/$defs/name" },
+        "channel": { "$ref": "#/$defs/name_or_none" },
+        "installation": { "$ref": "#/$defs/name_or_none" },
+        "soak_time": { "$ref": "#/$defs/soak_time_or_none" }
+      }
+    },
+    "work_or_none": {
+      "description": "Other work that must come first, in the form of a unit's `waits`: its name, with its repository and its place where they are known; and the channel or the installation where it must run, spelled as the unit's `on` spells it, with how long it must run there. With neither, the work is done once it merged. The writer sets at most one of `channel` and `installation`, and `soak_time` only beside `installation`: the schema cannot say so. Or null.",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["place_id", "repository", "name", "channel", "installation", "soak_time"],
+      "properties": {
+        "place_id": { "$ref": "#/$defs/place_id_or_none" },
+        "repository": { "$ref": "#/$defs/repository_or_none" },
+        "name": { "$ref": "#/$defs/name" },
+        "channel": { "$ref": "#/$defs/name_or_none" },
+        "installation": { "$ref": "#/$defs/name_or_none" },
+        "soak_time": { "$ref": "#/$defs/soak_time_or_none" }
+      }
+    },
+    "work_end_or_none": {
+      "description": "By what a wait on other work ended. `landed_revision` is the merged commit where the work merged, or the commit of its landing where it runs. `version` is the version that holds it, where it runs. Each is null for every other result. Or null.",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["outcome", "landed_revision", "version"],
+      "properties": {
+        "outcome": { "$ref": "#/$defs/work_result" },
+        "landed_revision": { "$ref": "#/$defs/revision_or_none" },
+        "version": { "$ref": "#/$defs/name_or_none" }
+      }
+    },
+    "work_result": {
+      "description": "What became of the work: it merged, it runs where the wait asks, it was dropped, it was sent back, its wait closed a circle of waits, or a newer answer replaced the wait.",
+      "type": "string",
+      "enum": ["merged", "runs", "dropped", "sent_back", "circle", "replaced"]
+    }
+  }
+}

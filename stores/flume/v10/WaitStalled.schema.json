@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "A wait on a person or an agent went past the place's time, and is reported once. It is never written for a wait on other work, on the merge queue, on a round or after a stop: the schema cannot say so, since it names the wait by its id alone.",
+  "x-permission": "boomdrive.host.report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "place_id",
+    "lease",
+    "wait_id",
+    "question_id",
+    "answerer",
+    "answerer_unknown_reason",
+    "cause",
+    "at"
+  ],
+  "properties": {
+    "place_id": {
+      "$ref": "shared.schema.json#/$defs/place_id",
+      "description": "The place, by its id in flume's store."
+    },
+    "lease": {
+      "$ref": "shared.schema.json#/$defs/lease_or_none",
+      "description": "The launch and the number of the lease that the place runs under, or null for a place that no lease gave."
+    },
+    "wait_id": {
+      "$ref": "shared.schema.json#/$defs/wait_id",
+      "description": "The wait, by its id."
+    },
+    "question_id": {
+      "$ref": "shared.schema.json#/$defs/question_id_or_none",
+      "description": "The question that waits, or null."
+    },
+    "answerer": {
+      "$ref": "shared.schema.json#/$defs/address_or_none",
+      "description": "Who is to answer, or null where nobody is known."
+    },
+    "answerer_unknown_reason": {
+      "$ref": "shared.schema.json#/$defs/text_or_none",
+      "description": "Why nobody is known, or null."
+    },
+    "cause": {
+      "$ref": "shared.schema.json#/$defs/cause_id",
+      "description": "The id of what caused the event: a request, an act, another event, or a turn of flume's own."
+    },
+    "at": {
+      "$ref": "shared.schema.json#/$defs/time",
+      "description": "When it happened."
+    }
+  },
+  "examples": [
+    {
+      "place_id": "0af7651916cd43dd8448eb211c80319c",
+      "lease": null,
+      "wait_id": "019b5406-0010-7a3c-9e21-4f0d6b7c8a91",
+      "question_id": "019b5404-0010-7a3c-9e21-4f0d6b7c8a91",
+      "answerer": "review",
+      "answerer_unknown_reason": null,
+      "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
+      "at": "2026-12-25T09:30:00Z"
+    },
+    {
+      "place_id": "0af7651916cd43dd8448eb211c80319c",
+      "lease": null,
+      "wait_id": "019b5406-0010-7a3c-9e21-4f0d6b7c8a91",
+      "question_id": null,
+      "answerer": null,
+      "answerer_unknown_reason": {
+        "text": "No agent stands behind the stream.",
+        "full_text_file": null
+      },
+      "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
+      "at": "2026-12-25T09:30:00Z"
+    }
+  ]
+}

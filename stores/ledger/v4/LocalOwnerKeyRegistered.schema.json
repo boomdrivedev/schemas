@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A local owner's key registered",
+  "description": "A further key of a local trust domain's owner, which signs as the owner, in the domain's own ledger, and no account's ledger takes: the key in OpenSSH's form, a security key or a plain SSH key, the digest of the owner's previous key event, the head the signer read, a signature by a key that stands for the owner and the new key's own, and when it was written. Each signature is in `timber-key`, over a message of the event's fields, so every copy checks it again.",
+  "x-permission": "timber.key",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "key",
+    "previous",
+    "size",
+    "head",
+    "signature",
+    "possession",
+    "at"
+  ],
+  "properties": {
+    "key": {
+      "description": "The new key in OpenSSH's form, a security key's or a plain SSH key's.",
+      "$ref": "shared.schema.json#/$defs/person_key"
+    },
+    "previous": {
+      "description": "The digest of the owner's previous key event, the leaf of its entry, the first entry's or a later one's: the place in the owner's chain the entry was signed for.",
+      "$ref": "shared.schema.json#/$defs/digest"
+    },
+    "size": {
+      "description": "The number of the last entry of the ledger that the signer read: the head the entry was signed at.",
+      "$ref": "shared.schema.json#/$defs/size"
+    },
+    "head": {
+      "description": "The digest of that entry, the leaf of the entry `size` numbers, so that an entry signed over a cut or another log shows.",
+      "$ref": "shared.schema.json#/$defs/digest"
+    },
+    "signature": {
+      "description": "The entry, signed by a key that stands for the owner: an `sshsig` in `timber-key` over the lines `timber-key/1`, `owner-registered`, the domain's digest, the key, `previous`, `size` and `head`.",
+      "$ref": "shared.schema.json#/$defs/sshsig"
+    },
+    "possession": {
+      "description": "The new key's own signature, that the owner holds it: an `sshsig` in `timber-key` over the lines `timber-key/1`, `holds`, the domain's digest, which is the owner's id, and the key.",
+      "$ref": "shared.schema.json#/$defs/sshsig"
+    },
+    "at": {
+      "description": "When the registration was written.",
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "examples": [
+    {
+      "key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGmcpX8zETtHPBzbNJHqBdNzGJFI4rG5wcMrGZ89rQZY",
+      "previous": "sha256:df07d0b44ff5493e768fb1e7a2dc265ba6aac9b919899a4aef7de7fef0b0b12d",
+      "size": 1,
+      "head": "sha256:df07d0b44ff5493e768fb1e7a2dc265ba6aac9b919899a4aef7de7fef0b0b12d",
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgcbKFjnXXZy6WeAUPieVxs2Vdp7\nP+7+s5uw7m0hm7CBUAAAAKdGltYmVyLWtleQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gt\nZWQyNTUxOQAAAEDmlLB4moL6kK4876lRQYvqkoN5T/DJS2xHoypCEbPTQ98eoy/ignjnpK\nMmC0+C4+13G7fiqdCCJJ4lMhQpkGYK\n-----END SSH SIGNATURE-----\n",
+      "possession": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgaZylfzMRO0c8HNs0keoF03MYkU\njisbnBwysZnz2tBlgAAAAKdGltYmVyLWtleQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gt\nZWQyNTUxOQAAAECzpiCR6kMwKUuxYoqUJJH4HiaLjHegyl8WkUwrd7InOF/HZWirVeL6NM\nNbnnppaWerN+/j6AjNiepZeQx3vjAC\n-----END SSH SIGNATURE-----\n",
+      "at": "2026-12-22T09:01:00Z"
+    }
+  ]
+}

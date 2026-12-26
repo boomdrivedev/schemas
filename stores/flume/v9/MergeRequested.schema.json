@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "The merge of a base place's branch was requested, at the commit that its caller judged. A request made again under its number is the same request. flume queues nothing where the branch stands at another commit than `head`, or while a place on it is active, and says so by `v9.MergeStatusChanged`. Where the request's cancel came before it, it does nothing when it comes.",
+  "x-permission": "rollway.run",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["launch", "request_number", "head", "at"],
+  "properties": {
+    "launch": {
+      "description": "The launch of the base place whose branch is to be merged.",
+      "$ref": "shared.schema.json#/$defs/launch_id"
+    },
+    "request_number": { "$ref": "shared.schema.json#/$defs/request_number" },
+    "head": {
+      "description": "The commit of the branch that the caller judged, by its full id.",
+      "$ref": "shared.schema.json#/$defs/revision"
+    },
+    "at": { "description": "When it was requested.", "$ref": "shared.schema.json#/$defs/time" }
+  },
+  "examples": [
+    {
+      "launch": "lch-6791e0ed211b1408b6d9da87523872c6",
+      "request_number": 1,
+      "head": "056c3fe5cfcbc85096f914c1e68d74ea88856225",
+      "at": "2026-12-24T11:21:00Z"
+    },
+    {
+      "launch": "lch-6791e0ed211b1408b6d9da87523872c6",
+      "request_number": 2,
+      "head": "056c3fe5cfcbc85096f914c1e68d74ea88856225",
+      "at": "2026-12-24T11:27:00Z"
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "The status of a request to merge a branch changed, as flume read it. A request can have several statuses, `queued` and then `canceled` among them, and the newest in the store's order stands.",
+  "x-permission": "boomdrive.host.report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "launch",
+    "request_number",
+    "place",
+    "status",
+    "active_places",
+    "head",
+    "reason",
+    "at"
+  ],
+  "properties": {
+    "launch": {
+      "description": "The launch whose request it is.",
+      "$ref": "shared.schema.json#/$defs/launch_id"
+    },
+    "request_number": { "$ref": "shared.schema.json#/$defs/request_number" },
+    "place": {
+      "description": "The base place, by its id, or null where the host knows none for the launch.",
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "status": { "$ref": "shared.schema.json#/$defs/merge_status" },
+    "active_places": {
+      "description": "Each active place on the branch that blocks the request, by its id, and empty for every status but `blocked`.",
+      "type": "array",
+      "items": { "$ref": "shared.schema.json#/$defs/place_id" }
+    },
+    "head": {
+      "description": "Where the branch stood when flume wrote this, by its commit's full id, or null where flume knows none.",
+      "type": ["string", "null"],
+      "pattern": "^([0-9a-f]{40}|[0-9a-f]{64})$"
+    },
+    "reason": {
+      "description": "flume's own words for the status, or null.",
+      "type": ["string", "null"],
+      "minLength": 1,
+      "maxLength": 8000
+    },
+    "at": { "description": "When the status changed.", "$ref": "shared.schema.json#/$defs/time" }
+  },
+  "examples": [
+    {
+      "launch": "lch-6791e0ed211b1408b6d9da87523872c6",
+      "request_number": 1,
+      "place": "0e561532132caa1b2c99273b1a7167e0",
+      "status": "queued",
+      "active_places": [],
+      "head": "056c3fe5cfcbc85096f914c1e68d74ea88856225",
+      "reason": null,
+      "at": "2026-12-24T11:22:00Z"
+    },
+    {
+      "launch": "lch-6791e0ed211b1408b6d9da87523872c6",
+      "request_number": 1,
+      "place": "0e561532132caa1b2c99273b1a7167e0",
+      "status": "canceled",
+      "active_places": [],
+      "head": "056c3fe5cfcbc85096f914c1e68d74ea88856225",
+      "reason": null,
+      "at": "2026-12-24T11:26:00Z"
+    },
+    {
+      "launch": "lch-6791e0ed211b1408b6d9da87523872c6",
+      "request_number": 2,
+      "place": "0e561532132caa1b2c99273b1a7167e0",
+      "status": "queued",
+      "active_places": [],
+      "head": "056c3fe5cfcbc85096f914c1e68d74ea88856225",
+      "reason": null,
+      "at": "2026-12-24T11:28:00Z"
+    },
+    {
+      "launch": "lch-6791e0ed211b1408b6d9da87523872c6",
+      "request_number": 1,
+      "place": "0e561532132caa1b2c99273b1a7167e0",
+      "status": "blocked",
+      "active_places": ["d5b65947a8272bd63b29b3b571c5fdab"],
+      "head": "16bc47d7376ede038af5e871c58aaaaf0277606f",
+      "reason": "A place on the branch has not ended: name-each-column.",
+      "at": "2026-12-24T10:40:00Z"
+    },
+    {
+      "launch": "lch-6791e0ed211b1408b6d9da87523872c6",
+      "request_number": 1,
+      "place": "0e561532132caa1b2c99273b1a7167e0",
+      "status": "head-changed",
+      "active_places": [],
+      "head": "f8e29370a23217f1b265237d6456bdcc1e7f5ce6",
+      "reason": "The branch stands at f8e29370a232, and the request names 056c3fe5cfcb.",
+      "at": "2026-12-24T11:22:00Z"
+    },
+    {
+      "launch": "lch-6791e0ed211b1408b6d9da87523872c6",
+      "request_number": 1,
+      "place": "0e561532132caa1b2c99273b1a7167e0",
+      "status": "merged",
+      "active_places": [],
+      "head": "056c3fe5cfcbc85096f914c1e68d74ea88856225",
+      "reason": "The merge came before the cancel.",
+      "at": "2026-12-24T11:26:00Z"
+    },
+    {
+      "launch": "lch-6791e0ed211b1408b6d9da87523872c6",
+      "request_number": 1,
+      "place": "0e561532132caa1b2c99273b1a7167e0",
+      "status": "failed",
+      "active_places": [],
+      "head": "056c3fe5cfcbc85096f914c1e68d74ea88856225",
+      "reason": "The branch conflicts with main, and no fix of it passed.",
+      "at": "2026-12-24T12:10:00Z"
+    }
+  ]
+}

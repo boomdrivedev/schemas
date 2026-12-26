@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "This computer watches a claims' origin for the notes of a person, with what a launch for them needs.",
+  "x-permission": "boomdrive.host.report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "drive_id",
+    "profile",
+    "origin",
+    "address",
+    "repository_path",
+    "place_path",
+    "kind",
+    "source",
+    "declaration_file",
+    "launched_name",
+    "stem",
+    "base",
+    "priority",
+    "recipients",
+    "intent",
+    "cause",
+    "at"
+  ],
+  "properties": {
+    "drive_id": {
+      "$ref": "shared.schema.json#/$defs/name",
+      "description": "The drive, by its id. `local` is the one that stays on this computer."
+    },
+    "profile": {
+      "$ref": "shared.schema.json#/$defs/name",
+      "description": "The claims' profile."
+    },
+    "origin": {
+      "$ref": "shared.schema.json#/$defs/name",
+      "description": "The claims' origin."
+    },
+    "address": {
+      "$ref": "shared.schema.json#/$defs/repository_or_none",
+      "description": "The repository, or null where its clone has no forge origin."
+    },
+    "repository_path": {
+      "$ref": "shared.schema.json#/$defs/host_path",
+      "description": "The path of the repository's clone."
+    },
+    "place_path": {
+      "$ref": "shared.schema.json#/$defs/host_path",
+      "description": "The folder of the place that proposed."
+    },
+    "kind": {
+      "$ref": "shared.schema.json#/$defs/kind",
+      "description": "The kind that a launch runs as."
+    },
+    "source": {
+      "$ref": "shared.schema.json#/$defs/name",
+      "description": "The kind's source."
+    },
+    "declaration_file": {
+      "$ref": "shared.schema.json#/$defs/file_or_none",
+      "description": "The SHA-256 of the file that declares the kind, or null for one of flume's own."
+    },
+    "launched_name": {
+      "$ref": "shared.schema.json#/$defs/name",
+      "description": "The name of the place that proposed."
+    },
+    "stem": {
+      "$ref": "shared.schema.json#/$defs/name",
+      "description": "What the names of the launches begin with."
+    },
+    "base": {
+      "$ref": "shared.schema.json#/$defs/branch",
+      "description": "The branch that a launch starts from."
+    },
+    "priority": {
+      "$ref": "shared.schema.json#/$defs/priority",
+      "description": "The priority of a launch."
+    },
+    "recipients": {
+      "description": "Who gets a launch's ends.",
+      "type": "array",
+      "maxItems": 500,
+      "items": { "$ref": "shared.schema.json#/$defs/address" }
+    },
+    "intent": {
+      "$ref": "shared.schema.json#/$defs/name_or_none",
+      "description": "The intent that a launch serves, or null."
+    },
+    "cause": {
+      "$ref": "shared.schema.json#/$defs/cause_id",
+      "description": "The id of what caused the event: a request, an act, another event, or a turn of flume's own."
+    },
+    "at": {
+      "$ref": "shared.schema.json#/$defs/time",
+      "description": "When it happened."
+    }
+  },
+  "examples": [
+    {
+      "drive_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "profile": "boom",
+      "origin": "api",
+      "address": "acme/api",
+      "repository_path": "/work/clones/api",
+      "place_path": "/work/places/a/sign-in-codes",
+      "kind": "fix",
+      "source": "flume",
+      "declaration_file": null,
+      "launched_name": "sign-in-codes",
+      "stem": "sign-in-codes",
+      "base": "main",
+      "priority": 0,
+      "recipients": ["review"],
+      "intent": null,
+      "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
+      "at": "2026-12-25T09:30:00Z"
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "A caller said that a conversation is done, so the place goes on.",
+  "x-permission": "boomdrive.host.report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["place_id", "lease", "run_id", "instructions", "requested_by", "forced", "cause", "at"],
+  "properties": {
+    "place_id": {
+      "$ref": "shared.schema.json#/$defs/place_id",
+      "description": "The place, by its id in flume's store."
+    },
+    "lease": {
+      "$ref": "shared.schema.json#/$defs/lease_or_none",
+      "description": "The launch and the number of the lease that the place runs under, or null for a place that no lease gave."
+    },
+    "run_id": {
+      "$ref": "shared.schema.json#/$defs/run_id",
+      "description": "The conversation's run."
+    },
+    "instructions": {
+      "$ref": "shared.schema.json#/$defs/text_or_none",
+      "description": "What the caller tells the next stage, or null."
+    },
+    "requested_by": {
+      "$ref": "shared.schema.json#/$defs/address_or_none",
+      "description": "Who asked for it, or null where the caller gave no name."
+    },
+    "forced": {
+      "$ref": "shared.schema.json#/$defs/bool",
+      "description": "Whether the caller forced it, though the agent was at work."
+    },
+    "cause": {
+      "$ref": "shared.schema.json#/$defs/cause_id",
+      "description": "The id of what caused the event: a request, an act, another event, or a turn of flume's own."
+    },
+    "at": {
+      "$ref": "shared.schema.json#/$defs/time",
+      "description": "When it happened."
+    }
+  },
+  "examples": [
+    {
+      "place_id": "0af7651916cd43dd8448eb211c80319c",
+      "lease": null,
+      "run_id": "019b5405-0010-7a3c-9e21-4f0d6b7c8a91",
+      "instructions": {
+        "text": "Take the second form.",
+        "full_text_file": null
+      },
+      "requested_by": "ada",
+      "forced": false,
+      "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
+      "at": "2026-12-25T09:30:00Z"
+    },
+    {
+      "place_id": "0af7651916cd43dd8448eb211c80319c",
+      "lease": null,
+      "run_id": "019b5405-0010-7a3c-9e21-4f0d6b7c8a91",
+      "instructions": null,
+      "requested_by": null,
+      "forced": false,
+      "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
+      "at": "2026-12-25T09:30:00Z"
+    }
+  ]
+}

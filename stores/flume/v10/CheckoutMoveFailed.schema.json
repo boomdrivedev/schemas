@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "A checkout could not move to its branch's newer commit. Nothing is decided from it.",
+  "x-permission": "boomdrive.host.report",
+  "x-skippable": true,
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["place_id", "lease", "checkout_number", "target_revision", "reason", "cause", "at"],
+  "properties": {
+    "place_id": {
+      "$ref": "shared.schema.json#/$defs/place_id",
+      "description": "The place, by its id in flume's store."
+    },
+    "lease": {
+      "$ref": "shared.schema.json#/$defs/lease_or_none",
+      "description": "The launch and the number of the lease that the place runs under, or null for a place that no lease gave."
+    },
+    "checkout_number": {
+      "$ref": "shared.schema.json#/$defs/int",
+      "description": "The checkout's number in its place, counted from 0."
+    },
+    "target_revision": {
+      "$ref": "shared.schema.json#/$defs/revision_or_none",
+      "description": "The commit that it was to move to, or null where it could not be read."
+    },
+    "reason": {
+      "$ref": "shared.schema.json#/$defs/text",
+      "description": "The words that say why."
+    },
+    "cause": {
+      "$ref": "shared.schema.json#/$defs/cause_id",
+      "description": "The id of what caused the event: a request, an act, another event, or a turn of flume's own."
+    },
+    "at": {
+      "$ref": "shared.schema.json#/$defs/time",
+      "description": "When it happened."
+    }
+  },
+  "examples": [
+    {
+      "place_id": "0af7651916cd43dd8448eb211c80319c",
+      "lease": null,
+      "checkout_number": 2,
+      "target_revision": "4e1f0a2c9d8b7a6f5e4d3c2b1a0f9e8d7c6b5a4f",
+      "reason": {
+        "text": "The checkout has changes that are not committed.",
+        "full_text_file": null
+      },
+      "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
+      "at": "2026-12-25T09:30:00Z"
+    }
+  ]
+}

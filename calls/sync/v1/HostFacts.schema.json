@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "What a host says of itself to a store it is connected to: at each connect in the header `boomdrive-host-facts`, as percent-encoded JSON, and whole again by one call when a fact changes. A host whose facts changed after it wrote a connect's header makes the call once that connect is open, since the connect carries the old ones. As JSON it is at most 2,048 bytes.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "host",
+    "signer",
+    "signer_key_fingerprint",
+    "platforms",
+    "free_cpu_cores",
+    "free_memory_bytes",
+    "is_draining",
+    "unpushable_repositories"
+  ],
+  "properties": {
+    "host": {
+      "$ref": "shared.schema.json#/$defs/host"
+    },
+    "signer": {
+      "$ref": "shared.schema.json#/$defs/signer"
+    },
+    "signer_key_fingerprint": {
+      "$ref": "shared.schema.json#/$defs/signer_key_fingerprint"
+    },
+    "platforms": {
+      "$ref": "shared.schema.json#/$defs/platforms"
+    },
+    "free_cpu_cores": {
+      "$ref": "shared.schema.json#/$defs/free_cpu_cores"
+    },
+    "free_memory_bytes": {
+      "$ref": "shared.schema.json#/$defs/free_memory_bytes"
+    },
+    "is_draining": {
+      "$ref": "shared.schema.json#/$defs/is_draining"
+    },
+    "unpushable_repositories": {
+      "$ref": "shared.schema.json#/$defs/unpushable_repositories"
+    }
+  },
+  "examples": [
+    {
+      "host": "deneb",
+      "signer": "deneb",
+      "signer_key_fingerprint": "SHA256:FLERNAwV33Oo5uEsZVW5xjK2hOWcWg0ZAiBHpvY7/XM",
+      "platforms": [
+        "aarch64-darwin"
+      ],
+      "free_cpu_cores": 6,
+      "free_memory_bytes": 17179869184,
+      "is_draining": false,
+      "unpushable_repositories": []
+    },
+    {
+      "host": "vega",
+      "signer": null,
+      "signer_key_fingerprint": null,
+      "platforms": [
+        "x86_64-linux",
+        "aarch64-linux"
+      ],
+      "free_cpu_cores": 0.5,
+      "free_memory_bytes": 0,
+      "is_draining": true,
+      "unpushable_repositories": [
+        "acme/shop"
+      ]
+    },
+    {
+      "host": "altair",
+      "signer": "altair",
+      "signer_key_fingerprint": "SHA256:2iO3koGaTXNpslvwugvxfEQjp1S0OAngwT0Q0+HqjGo",
+      "platforms": [
+        "x86_64-linux"
+      ],
+      "free_cpu_cores": 8,
+      "free_memory_bytes": 34359738368,
+      "is_draining": false,
+      "unpushable_repositories": [
+        "*"
+      ]
+    }
+  ]
+}

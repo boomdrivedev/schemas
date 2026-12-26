@@ -1,0 +1,891 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "What version 8's events share: an entry's signed part as boom wrote it, its signature, the bodies that it names first, the files that it names first, the signed part of a version of a claim, with its relationship and its correlation, the signed part of a repository's settings, with a team, and the signed part of a deprecation, with a version by its claim's name. Version 8 holds a version of a claim of any kind, `v8.Proposed`: one of the kind `relationship` names two equals, or an upstream and a downstream side with the roles of each, and each term that crosses with the context that defines it, and one of the kind `example` shows one thing, and may name its picture. One of the kind `context` may hold its testing tier and its planning tier. It also holds a repository's settings, `v8.RepositorySet`, whose signed part `repository_set_entry` describes, with the library that draws the repository's mockups, and a person's deprecation of accepted claims, `v8.Deprecated`, whose signed part `deprecated_entry` describes, with nothing in their place. Every other event of the store is an earlier version's.",
+  "$defs": {
+    "signed": {
+      "description": "The entry's signed part, one JSON object as one string, exactly as boom wrote it: a signature covers these bytes. It holds no number of the log and no hash of another event. The definition named for each event, in snake case with `_entry`, describes what its signed part holds: `proposed_entry` for `v8.Proposed`, a claim of the kind `example` among them, `repository_set_entry` for `v8.RepositorySet`, and `deprecated_entry` for `v8.Deprecated`.",
+      "type": "string",
+      "minLength": 1
+    },
+    "signature": {
+      "description": "The entry's armored SSH signature over its signed part, in the namespace boom, or null for an entry that a person or an agent makes with no signature.",
+      "type": ["string", "null"]
+    },
+    "blobs": {
+      "description": "The body of each version that the entry names and that no event before it carries, each once. An event of an older boom, with no files, carries each blob that its entry names first here, a body or a file.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/blob"
+      }
+    },
+    "blob": {
+      "description": "A blob that an event carries: a body, or a file that an older boom's event carried, named by its fingerprint.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fingerprint", "bytes"],
+      "properties": {
+        "fingerprint": {
+          "description": "The SHA-256 of the blob's bytes, 64 lowercase hexadecimal characters.",
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "bytes": {
+          "description": "The blob's bytes in base64.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9+/]*={0,2}$"
+        }
+      }
+    },
+    "files": {
+      "description": "Each file that the entry names and that no event before it names, each once: a file of an origin, a narrative's image, an example's picture, the file of a repository's own library of mockups or a file of a change record. Its bytes are not in the event: they lie beside the store, by their fingerprint.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/file"
+      }
+    },
+    "file": {
+      "description": "A file that an entry names, by its fingerprint, and its size.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fingerprint", "size"],
+      "properties": {
+        "fingerprint": {
+          "description": "The SHA-256 of the file's bytes, 64 lowercase hexadecimal characters.",
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "size": {
+          "description": "The file's size in bytes.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      }
+    },
+    "actor": {
+      "description": "Who made an entry: a person, by their name, whose act is signed, or an agent, by its provenance. It names one of `person` and `agent`, and never both.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "person": {
+          "description": "The person, by the name the store registers, kebab case.",
+          "type": "string"
+        },
+        "agent": {
+          "description": "An agent, by the session or run that it names.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["provenance"],
+          "properties": {
+            "provenance": {
+              "description": "The session or run.",
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "read_up_to": {
+      "description": "How far a signer had read the log: the number of the newest event that the store had fixed, and the tree's head there.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["number", "head"],
+      "properties": {
+        "number": {
+          "description": "The event's number, 0 for a log of no event.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "head": {
+          "description": "The tree's head at that event.",
+          "type": "string"
+        }
+      }
+    },
+    "supersession": {
+      "description": "The accepted version of another claim that a version supersedes, and why.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["claim", "reason"],
+      "properties": {
+        "claim": {
+          "description": "The version it supersedes, `<name>@<version>`.",
+          "type": "string"
+        },
+        "reason": {
+          "description": "Why, one line.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "answer": {
+      "description": "A note that a version of a claim answers, and its answer.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["note", "words"],
+      "properties": {
+        "note": {
+          "description": "The note's name, 12 hexadecimal characters.",
+          "type": "string"
+        },
+        "words": {
+          "description": "The answer, one line.",
+          "type": "string"
+        }
+      }
+    },
+    "history": {
+      "description": "What an imported record's file said of it where it no longer holds, and the claim that succeeded it. A version with a history is accepted as history and never stands.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": {
+          "description": "Superseded, deprecated or rejected.",
+          "type": "string",
+          "enum": ["superseded", "deprecated", "rejected"]
+        },
+        "by": {
+          "description": "The successor's name, or null.",
+          "type": ["string", "null"]
+        }
+      }
+    },
+    "origin": {
+      "description": "Where a version came from: a file that boom keeps by its fingerprint, or a file in a commit of a repository. It names one of `file` and `git`, and no other. The run of work that made a version is its entry's `correlation`, apart from its origin.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "file": {
+          "description": "A file that boom keeps by the fingerprint of its bytes.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "fingerprint"],
+          "properties": {
+            "name": {
+              "description": "The file's name, with no folder.",
+              "type": "string"
+            },
+            "fingerprint": {
+              "description": "The SHA-256 of its bytes, 64 hexadecimal characters.",
+              "type": "string"
+            }
+          }
+        },
+        "git": {
+          "description": "A file in a commit, `git:<repository>@<commit>:<path>`.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["repository", "commit", "path"],
+          "properties": {
+            "repository": {
+              "description": "The repository, as boom names repositories.",
+              "type": "string"
+            },
+            "commit": {
+              "description": "The commit's full name, 40 hexadecimal characters.",
+              "type": "string"
+            },
+            "path": {
+              "description": "The file's path in the commit, relative.",
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "claim": {
+      "description": "A version of a claim, as a proposal holds it. Each list is written only where it names one, and each field that may be left out only where present. A claim of the kind `context` may hold its `testing_tier` and its `planning_tier`.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "kind", "version", "statement"],
+      "properties": {
+        "name": {
+          "description": "The claim's name, kebab case.",
+          "type": "string"
+        },
+        "kind": {
+          "description": "The claim's kind, fixed with its name at its first proposal.",
+          "type": "string",
+          "enum": ["invariant", "decision", "assumption", "term", "context", "narrative", "outline", "relationship", "example"]
+        },
+        "version": {
+          "description": "The version: the fingerprint of the rest.",
+          "type": "string"
+        },
+        "base": {
+          "description": "The version it amends, or null or absent for a first version.",
+          "type": ["string", "null"]
+        },
+        "statement": {
+          "description": "The claim in one line; a narrative's or an outline's title; for a relationship, why its two contexts relate so; for an example, what it shows.",
+          "type": "string"
+        },
+        "scenarios": {
+          "description": "Its scenarios: a version in the old form has one at least, and a version in the new form has none.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "body": {
+          "description": "The fingerprint of its body, which an event carries in `blobs`, or null or absent where it has none. An example's body holds one fenced block, which is the example.",
+          "type": ["string", "null"]
+        },
+        "images": {
+          "description": "For a narrative, the fingerprint of each image of its body, in the order of the body, each one time. For an example, the fingerprint of the picture that Boom drew from its diagram's text. No version of another kind names images.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "replaces": {
+          "description": "For a term, the old words that it replaces, each one time, in lowercase.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "paths": {
+          "description": "For a context, the globs that it owns, each `<repository>:<pattern>`, sorted.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "history": {
+          "description": "Its history, where it comes in as history.",
+          "$ref": "#/$defs/history"
+        },
+        "source": {
+          "description": "The claims it rests on, each `<name>@<version>`, in the order given; for a relationship, the claims that hold it.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "changes": {
+          "description": "For a decision, the claims it changes, each `<name>@<version>`, in the order given.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "origin": {
+          "description": "The files and the commits it came from, in the order given.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/origin"
+          }
+        },
+        "intents": {
+          "description": "The intent versions it came from, each `<name>@<version>`, in the order given.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "includes": {
+          "description": "For a narrative, the claims it includes, each `<name>@<version>`, in the order given.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "answers": {
+          "description": "The notes that this version answers, each with its answer, in the order given: of a narrative under rule set 4 and before, and of a version of any claim from rule set 5.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/answer"
+          }
+        },
+        "view": {
+          "description": "For an outline, the view that it computes.",
+          "type": "string"
+        },
+        "narratives": {
+          "description": "For an outline, the narratives it holds, each `<name>@<version>`, in order.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "cause": {
+          "description": "The version of another claim that forced this one, `<name>@<version>`, which a revision names.",
+          "type": "string"
+        },
+        "supersedes": {
+          "description": "The accepted versions of other claims that this version supersedes, each with its reason, in the order given. An invariant, a decision or an assumption supersedes claims of any of those three kinds. Absent where it supersedes none. It names no claim twice, which Boom holds, and the accept of this version takes each of them out of force or none (`boom-supersede-retires-an-accepted-claim`).",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/supersession"
+          }
+        },
+        "relationship": {
+          "description": "For a relationship, how its two contexts relate: its pattern, its two equals or its two sides, and the terms that cross it. Boom writes it for each claim of the kind `relationship` and for no other, and holds both (`a-relationship-between-two-contexts-is-a-claim-of-its-own-kind`).",
+          "$ref": "#/$defs/relationship"
+        },
+        "testing_tier": {
+          "description": "For a context, its testing tier, which decides what each gate asks. It is set by itself, and never comes from the planning tier. Absent where the context gives none, and the policy file's tier for the path then counts for that context: the strictest of the file's patterns that match the path, or else its default. A path takes the strictest testing tier that its contexts and the file's patterns that match it give (`a-paths-risk-tier-is-the-higher-of-its-files-and-its-contexts`). No version of another kind names a testing tier.",
+          "type": "string",
+          "enum": ["low", "standard", "critical"]
+        },
+        "planning_tier": {
+          "description": "For a context, its planning tier, which decides whether a plan comes before a build, and whether a person reads it: `none` is no plan, `auto` a plan that no person has to read, and `manual` a plan that a person reads first. It is set by itself, and never comes from the testing tier. Absent where the context gives none, and the policy file's tier for the path then counts for that context: the strictest of the file's patterns that match the path, or else its default. A path takes the strictest planning tier that its contexts and the file's patterns that match it give (`a-paths-risk-tier-is-the-higher-of-its-files-and-its-contexts`). No version of another kind names a planning tier.",
+          "type": "string",
+          "enum": ["none", "auto", "manual"]
+        }
+      }
+    },
+    "relationship": {
+      "description": "How two contexts relate, by one pattern of domain-driven design. A partnership or a shared kernel names two equals in `contexts`, and each other pattern an `upstream` and a `downstream` side with the roles of each. Boom holds that the two contexts differ and stand, and that the relationship binds the repositories of both (`a-relationship-between-two-contexts-is-a-claim-of-its-own-kind`).",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["pattern", "contexts"],
+          "properties": {
+            "pattern": {
+              "description": "Two equals whose teams plan their changes together.",
+              "type": "string",
+              "const": "partnership"
+            },
+            "contexts": {
+              "description": "The two contexts, as equals.",
+              "$ref": "#/$defs/equals"
+            },
+            "terms": {
+              "description": "The terms that cross it; absent where none does.",
+              "$ref": "#/$defs/crossings"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["pattern", "contexts"],
+          "properties": {
+            "pattern": {
+              "description": "Two equals that own a part of the model together and change it only together.",
+              "type": "string",
+              "const": "shared_kernel"
+            },
+            "contexts": {
+              "description": "The two contexts, as equals.",
+              "$ref": "#/$defs/equals"
+            },
+            "terms": {
+              "description": "The terms that cross it; absent where none does.",
+              "$ref": "#/$defs/crossings"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["pattern", "upstream", "downstream"],
+          "properties": {
+            "pattern": {
+              "description": "The upstream team plans for the needs of the downstream team.",
+              "type": "string",
+              "const": "customer_supplier"
+            },
+            "upstream": {
+              "description": "The side whose changes reach the other.",
+              "$ref": "#/$defs/upstream_side"
+            },
+            "downstream": {
+              "description": "The side that the changes reach.",
+              "$ref": "#/$defs/downstream_side"
+            },
+            "terms": {
+              "description": "The terms that cross it; absent where none does.",
+              "$ref": "#/$defs/crossings"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["pattern", "upstream", "downstream"],
+          "properties": {
+            "pattern": {
+              "description": "The downstream side takes the upstream model as it is.",
+              "type": "string",
+              "const": "conformist"
+            },
+            "upstream": {
+              "description": "The side whose changes reach the other.",
+              "$ref": "#/$defs/upstream_side"
+            },
+            "downstream": {
+              "description": "The side that the changes reach.",
+              "$ref": "#/$defs/downstream_side"
+            },
+            "terms": {
+              "description": "The terms that cross it; absent where none does.",
+              "$ref": "#/$defs/crossings"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["pattern", "upstream", "downstream"],
+          "properties": {
+            "pattern": {
+              "description": "The downstream side translates the upstream model into its own.",
+              "type": "string",
+              "const": "anticorruption_layer"
+            },
+            "upstream": {
+              "description": "The side whose changes reach the other.",
+              "$ref": "#/$defs/upstream_side"
+            },
+            "downstream": {
+              "description": "The side that the changes reach.",
+              "$ref": "#/$defs/downstream_side"
+            },
+            "terms": {
+              "description": "The terms that cross it; absent where none does.",
+              "$ref": "#/$defs/crossings"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["pattern", "upstream", "downstream"],
+          "properties": {
+            "pattern": {
+              "description": "The upstream side offers one way in for each context downstream.",
+              "type": "string",
+              "const": "open_host_service"
+            },
+            "upstream": {
+              "description": "The side whose changes reach the other.",
+              "$ref": "#/$defs/upstream_side"
+            },
+            "downstream": {
+              "description": "The side that the changes reach.",
+              "$ref": "#/$defs/downstream_side"
+            },
+            "terms": {
+              "description": "The terms that cross it; absent where none does.",
+              "$ref": "#/$defs/crossings"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["pattern", "upstream", "downstream"],
+          "properties": {
+            "pattern": {
+              "description": "The upstream side publishes the words that cross.",
+              "type": "string",
+              "const": "published_language"
+            },
+            "upstream": {
+              "description": "The side whose changes reach the other.",
+              "$ref": "#/$defs/upstream_side"
+            },
+            "downstream": {
+              "description": "The side that the changes reach.",
+              "$ref": "#/$defs/downstream_side"
+            },
+            "terms": {
+              "description": "The terms that cross it; absent where none does.",
+              "$ref": "#/$defs/crossings"
+            }
+          }
+        }
+      ]
+    },
+    "equals": {
+      "description": "The two contexts of a partnership or a shared kernel, which join as equals with no direction, each `<name>@<version>` of the version of the context that it meant. Boom sorts them by name, and holds that they differ (`a-relationship-between-two-contexts-is-a-claim-of-its-own-kind`).",
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "string"
+      }
+    },
+    "upstream_side": {
+      "description": "The upstream side of a relationship: the context whose changes reach the other, and its roles (`a-relationship-between-two-contexts-is-a-claim-of-its-own-kind`).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["context", "roles"],
+      "properties": {
+        "context": {
+          "description": "The context, `<name>@<version>` of the version of the context that it meant.",
+          "type": "string"
+        },
+        "roles": {
+          "description": "What the side does for the other: `supplier` plans for its customer, `open_host_service` is one way in for each context downstream, and `published_language` is the words that cross. It is empty where the side offers none of them. Boom holds that no role repeats, that a pattern of this side is among its roles, and that a customer and supplier names `supplier`.",
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "type": "string",
+            "enum": ["supplier", "open_host_service", "published_language"]
+          }
+        }
+      }
+    },
+    "downstream_side": {
+      "description": "The downstream side of a relationship: the context that the changes reach, and its roles (`a-relationship-between-two-contexts-is-a-claim-of-its-own-kind`).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["context", "roles"],
+      "properties": {
+        "context": {
+          "description": "The context, `<name>@<version>` of the version of the context that it meant.",
+          "type": "string"
+        },
+        "roles": {
+          "description": "How the side takes what reaches it, one role at least: `customer` has its needs planned for, `conformist` takes the upstream model as it is, and `anticorruption_layer` translates it into its own. Boom holds that no role repeats, that a pattern of this side is among its roles, and that a customer and supplier names `customer`.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "items": {
+            "type": "string",
+            "enum": ["customer", "conformist", "anticorruption_layer"]
+          }
+        }
+      }
+    },
+    "crossings": {
+      "description": "The terms that cross a relationship, each with the context that defines it, in the order given; written only where one crosses (`a-relationship-between-two-contexts-is-a-claim-of-its-own-kind`).",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/crossing"
+      }
+    },
+    "crossing": {
+      "description": "A term that crosses a relationship, by its version, and the context that defines it (`a-relationship-between-two-contexts-is-a-claim-of-its-own-kind`).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["term", "context"],
+      "properties": {
+        "term": {
+          "description": "The term's version, `<name>@<version>`.",
+          "type": "string"
+        },
+        "context": {
+          "description": "The context that defines the term, `<name>@<version>`. Boom holds that it is one of the relationship's two contexts.",
+          "type": "string"
+        }
+      }
+    },
+    "imported": {
+      "description": "Where an imported version came from: the repository, the file and what the file said of it. It is no part of the version's fingerprint.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repository", "from", "form", "deciders", "drafted"],
+      "properties": {
+        "repository": {
+          "description": "The repository that the import names.",
+          "type": "string"
+        },
+        "from": {
+          "description": "The file's name, `0003-amounts-in-cents.md` or `core.md`.",
+          "type": "string"
+        },
+        "form": {
+          "description": "The file's form: a MADR decision record, or a rules page.",
+          "type": "string",
+          "enum": ["madr", "rules"]
+        },
+        "legacy": {
+          "description": "The record's number, `0003`, or the rule's id, `core.1`; null or absent for an unnumbered record.",
+          "type": ["string", "null"]
+        },
+        "status": {
+          "description": "The file's status as written, or null or absent.",
+          "type": ["string", "null"]
+        },
+        "date": {
+          "description": "The file's date, or null or absent.",
+          "type": ["string", "null"]
+        },
+        "deciders": {
+          "description": "The file's decision-makers.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "section": {
+          "description": "A rule's `###` heading, or null or absent.",
+          "type": ["string", "null"]
+        },
+        "drafted": {
+          "description": "Whether an agent drafted its scenarios at import: true only of an old entry.",
+          "type": "boolean"
+        }
+      }
+    },
+    "attach": {
+      "description": "What a proposed version binds: its repositories and its contexts, each written only where it names one. A proposal with no attach binds the whole system.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "repositories": {
+          "description": "The repositories, each kebab case, sorted and each once.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "contexts": {
+          "description": "The contexts, each `<name>@<version>` of the version of the context that the binding meant, sorted by name and each name once.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "correlation": {
+      "description": "The correlation id of the run of work that proposed a version: one opaque value, which flume makes when it launches a place, apart from the version's origin. Two versions with one value were proposed by one run of work, and nothing else is read from it.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "proposed_entry": {
+      "description": "The signed part of a `v8.Proposed` event: a version of a claim proposed, where it came in from, what it binds, and its correlation id.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["format", "act", "at", "actor", "claim"],
+      "properties": {
+        "format": {
+          "description": "The format of every entry.",
+          "type": "string",
+          "const": "boom-entry/1"
+        },
+        "act": {
+          "description": "The act.",
+          "type": "string",
+          "const": "proposed"
+        },
+        "at": {
+          "description": "When it was made, in Unix seconds, as its maker's clock read.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "rules": {
+          "description": "The rule set it was written under, by which boom judges it; absent for rule set 0, written before entries named their rule set.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "actor": {
+          "description": "Who made it.",
+          "$ref": "#/$defs/actor"
+        },
+        "read_up_to": {
+          "description": "For a signed act of rule set 2 or later, how far its signer had read. A signed act names both `read_up_to` and `signers_last_act`, or neither.",
+          "$ref": "#/$defs/read_up_to"
+        },
+        "signers_last_act": {
+          "description": "For a signed act of rule set 2 or later, the act hash of its signer's last signed act, or null where they signed none. A signed act names both `read_up_to` and `signers_last_act`, or neither.",
+          "type": ["string", "null"]
+        },
+        "claim": {
+          "description": "The version proposed.",
+          "$ref": "#/$defs/claim"
+        },
+        "imported": {
+          "description": "Where it came in from, for a version that an import proposes.",
+          "$ref": "#/$defs/imported"
+        },
+        "attach": {
+          "description": "What it binds; absent where it binds the whole system.",
+          "$ref": "#/$defs/attach"
+        },
+        "correlation": {
+          "description": "The correlation id of the run of work that proposed it; absent where none did, as for a version that a person proposes.",
+          "$ref": "#/$defs/correlation"
+        }
+      }
+    },
+    "team": {
+      "description": "A team of the account: `@` and its name as the account's ledger writes it.",
+      "type": "string",
+      "pattern": "^@[a-z][a-z0-9-]{0,47}$"
+    },
+    "repository_set_entry": {
+      "description": "The signed part of a `v8.RepositorySet` event: a repository's settings, set by an owner, with the library that draws its mockups.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "act",
+        "at",
+        "actor",
+        "name",
+        "remote",
+        "session",
+        "approvers"
+      ],
+      "properties": {
+        "format": {
+          "description": "The format of every entry.",
+          "type": "string",
+          "const": "boom-entry/1"
+        },
+        "act": {
+          "description": "The act.",
+          "type": "string",
+          "const": "repository"
+        },
+        "at": {
+          "description": "When it was made, in Unix seconds, as its maker's clock read.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "rules": {
+          "description": "The rule set it was written under, by which boom judges it; absent for rule set 0, written before entries named their rule set.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "actor": {
+          "description": "Who made it.",
+          "$ref": "#/$defs/actor"
+        },
+        "read_up_to": {
+          "description": "For a signed act of rule set 2 or later, how far its signer had read. A signed act names both `read_up_to` and `signers_last_act`, or neither.",
+          "$ref": "#/$defs/read_up_to"
+        },
+        "signers_last_act": {
+          "description": "For a signed act of rule set 2 or later, the act hash of its signer's last signed act, or null where they signed none. A signed act names both `read_up_to` and `signers_last_act`, or neither.",
+          "type": ["string", "null"]
+        },
+        "name": {
+          "description": "The repository's name, kebab case.",
+          "type": "string"
+        },
+        "remote": {
+          "description": "Its remote in one form, its host and its path.",
+          "type": "string"
+        },
+        "session": {
+          "description": "Whether a session in it gets its claims when it starts.",
+          "type": "boolean"
+        },
+        "approvers": {
+          "description": "The teams whose members accept the repository's claims, each `@<name>`, or empty where it names none, so that each member whose role carries the accept permission accepts them.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/team"
+          }
+        },
+        "mockups": {
+          "description": "The library that draws the repository's mockups: the name of one that Boom ships, such as `kumo` or `shadcn`, or the fingerprint of the repository's own file, the SHA-256 of its bytes. Absent where the owner set none, and Kumo then draws them.",
+          "type": "string",
+          "pattern": "^([a-z][a-z0-9-]{0,47}|[0-9a-f]{64})$"
+        }
+      }
+    },
+    "named": {
+      "description": "A version, by its claim's name and its version.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version"],
+      "properties": {
+        "name": {
+          "description": "The claim's name, kebab case.",
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "version": {
+          "description": "The version.",
+          "type": "string"
+        }
+      }
+    },
+    "deprecated_entry": {
+      "description": "The signed part of a `v8.Deprecated` event: a person's act that takes one or more accepted versions of claims out of force, with one reason and nothing in their place.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "act",
+        "at",
+        "rules",
+        "actor",
+        "read_up_to",
+        "signers_last_act",
+        "versions",
+        "reason"
+      ],
+      "properties": {
+        "format": {
+          "description": "The format of every entry.",
+          "type": "string",
+          "const": "boom-entry/1"
+        },
+        "act": {
+          "description": "The act.",
+          "type": "string",
+          "const": "deprecated"
+        },
+        "at": {
+          "description": "When it was made, in Unix seconds, as its maker's clock read.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "rules": {
+          "description": "The rule set it was written under, by which boom judges it.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "actor": {
+          "description": "The person who made it. No agent deprecates a claim.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["person"],
+          "properties": {
+            "person": {
+              "description": "The person's name.",
+              "type": "string"
+            }
+          }
+        },
+        "read_up_to": {
+          "description": "How far its signer had read.",
+          "$ref": "#/$defs/read_up_to"
+        },
+        "signers_last_act": {
+          "description": "The act hash of its signer's last signed act, or null where they signed none before.",
+          "type": ["string", "null"]
+        },
+        "versions": {
+          "description": "The accepted versions that the act takes out of force, of claims of any kind, in the order the person named them. It takes each of them or none, and names none twice, which Boom holds. Nothing takes their place.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/named"
+          }
+        },
+        "reason": {
+          "description": "Why, one line.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

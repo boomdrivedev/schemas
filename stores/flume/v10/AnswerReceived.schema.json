@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "The agent that stopped short has its answer. `prerequisites` names work that comes first, and the place goes on by itself once all of it is there. At most one of a work's `channel` and `installation` is set, and `soak_time` only beside `installation`: the writer holds it.",
+  "x-permission": "boomdrive.host.report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "place_id",
+    "lease",
+    "question_id",
+    "run_id",
+    "delivery_method",
+    "end_key",
+    "answer_text",
+    "prerequisites",
+    "answered_by",
+    "sent_at",
+    "deliverable_baseline",
+    "cause",
+    "at"
+  ],
+  "properties": {
+    "place_id": {
+      "$ref": "shared.schema.json#/$defs/place_id",
+      "description": "The place, by its id in flume's store."
+    },
+    "lease": {
+      "$ref": "shared.schema.json#/$defs/lease_or_none",
+      "description": "The launch and the number of the lease that the place runs under, or null for a place that no lease gave."
+    },
+    "question_id": {
+      "$ref": "shared.schema.json#/$defs/question_id",
+      "description": "The question that it answers."
+    },
+    "run_id": {
+      "$ref": "shared.schema.json#/$defs/run_id",
+      "description": "The run."
+    },
+    "delivery_method": {
+      "$ref": "shared.schema.json#/$defs/answer_act",
+      "description": "How the answer reached the agent."
+    },
+    "end_key": {
+      "$ref": "shared.schema.json#/$defs/end_key_or_none",
+      "description": "The key of the end that it answers, or null."
+    },
+    "answer_text": {
+      "$ref": "shared.schema.json#/$defs/text",
+      "description": "The answer."
+    },
+    "prerequisites": {
+      "description": "The other work that must come first, one entry for each. The place waits for all of it, with one wait for each. Empty where the answer names no work.",
+      "type": "array",
+      "maxItems": 500,
+      "items": { "$ref": "shared.schema.json#/$defs/work" }
+    },
+    "answered_by": {
+      "$ref": "shared.schema.json#/$defs/address_or_none",
+      "description": "Who answered, or null where the caller gave no name."
+    },
+    "sent_at": {
+      "$ref": "shared.schema.json#/$defs/time_or_none",
+      "description": "When the answer was sent, or null where that is not known."
+    },
+    "deliverable_baseline": {
+      "$ref": "shared.schema.json#/$defs/counted_or_none",
+      "description": "The start that the stage's deliverable counts from. Or null where a fresh agent carries the answer."
+    },
+    "cause": {
+      "$ref": "shared.schema.json#/$defs/cause_id",
+      "description": "The id of what caused the event: a request, an act, another event, or a turn of flume's own."
+    },
+    "at": {
+      "$ref": "shared.schema.json#/$defs/time",
+      "description": "When it happened."
+    }
+  },
+  "examples": [
+    {
+      "place_id": "0af7651916cd43dd8448eb211c80319c",
+      "lease": null,
+      "question_id": "019b5404-0010-7a3c-9e21-4f0d6b7c8a91",
+      "run_id": "019b5405-0010-7a3c-9e21-4f0d6b7c8a91",
+      "delivery_method": "message",
+      "end_key": "code/1/ended-short",
+      "answer_text": {
+        "text": "Use the second form.",
+        "full_text_file": null
+      },
+      "prerequisites": [],
+      "answered_by": "ada",
+      "sent_at": "2026-12-25T09:29:58Z",
+      "deliverable_baseline": {
+        "run_number": 1,
+        "started_at": "2026-12-25T08:10:00Z",
+        "branch_head": "9b1d2c3e4f5061728394a5b6c7d8e9f001122334",
+        "recorded_item_count": 0,
+        "boom_entry": null,
+        "boom_entry_unread_reason": null
+      },
+      "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
+      "at": "2026-12-25T09:30:00Z"
+    },
+    {
+      "place_id": "0af7651916cd43dd8448eb211c80319c",
+      "lease": null,
+      "question_id": "019b5404-0010-7a3c-9e21-4f0d6b7c8a91",
+      "run_id": "019b5405-0010-7a3c-9e21-4f0d6b7c8a91",
+      "delivery_method": "retry",
+      "end_key": null,
+      "answer_text": {
+        "text": "Use the second form.",
+        "full_text_file": null
+      },
+      "prerequisites": [
+        {
+          "place_id": null,
+          "repository": "acme/site",
+          "name": "write-the-rows",
+          "channel": null,
+          "installation": null,
+          "soak_time": null
+        }
+      ],
+      "answered_by": null,
+      "sent_at": null,
+      "deliverable_baseline": {
+        "run_number": 1,
+        "started_at": "2026-12-25T08:10:00Z",
+        "branch_head": "9b1d2c3e4f5061728394a5b6c7d8e9f001122334",
+        "recorded_item_count": 0,
+        "boom_entry": null,
+        "boom_entry_unread_reason": null
+      },
+      "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
+      "at": "2026-12-25T09:30:00Z"
+    },
+    {
+      "place_id": "0af7651916cd43dd8448eb211c80319c",
+      "lease": null,
+      "question_id": "019b5404-0010-7a3c-9e21-4f0d6b7c8a91",
+      "run_id": "019b5405-0010-7a3c-9e21-4f0d6b7c8a91",
+      "delivery_method": "retry",
+      "end_key": "code/1/ended-short",
+      "answer_text": {
+        "text": "Use the second form.",
+        "full_text_file": null
+      },
+      "prerequisites": [],
+      "answered_by": "ada",
+      "sent_at": "2026-12-25T09:29:58Z",
+      "deliverable_baseline": null,
+      "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
+      "at": "2026-12-25T09:30:00Z"
+    }
+  ]
+}

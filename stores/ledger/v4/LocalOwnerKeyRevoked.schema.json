@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A local owner's key revoked",
+  "description": "A key of a local trust domain's owner revoked in the domain's own ledger, which no account's ledger takes: the key, a security key or a plain SSH key, the digest of the owner's previous key event, the head the signer read, a signature by a key that stands for the owner, and when it was written. Any owner key may be revoked, the last among them and the key that signs. The signature is in `timber-key`, over a message of the event's fields, so every copy checks it again.",
+  "x-permission": "timber.key",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "key",
+    "previous",
+    "size",
+    "head",
+    "signature",
+    "at"
+  ],
+  "properties": {
+    "key": {
+      "description": "The revoked key in OpenSSH's form, a security key's or a plain SSH key's, as its registration or the first entry names it.",
+      "$ref": "shared.schema.json#/$defs/person_key"
+    },
+    "previous": {
+      "description": "The digest of the owner's previous key event, the leaf of its entry: the place in the owner's chain the entry was signed for.",
+      "$ref": "shared.schema.json#/$defs/digest"
+    },
+    "size": {
+      "description": "The number of the last entry of the ledger that the signer read: the head the entry was signed at.",
+      "$ref": "shared.schema.json#/$defs/size"
+    },
+    "head": {
+      "description": "The digest of that entry, the leaf of the entry `size` numbers, so that an entry signed over a cut or another log shows.",
+      "$ref": "shared.schema.json#/$defs/digest"
+    },
+    "signature": {
+      "description": "The entry, signed by a key that stands for the owner: an `sshsig` in `timber-key` over the lines `timber-key/1`, `owner-revoked`, the domain's digest, the key, `previous`, `size` and `head`.",
+      "$ref": "shared.schema.json#/$defs/sshsig"
+    },
+    "at": {
+      "description": "When the revocation was written.",
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "examples": [
+    {
+      "key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHGyhY5112culngFD4nlcbNlXaez/u/rObsO5tIZuwgV",
+      "previous": "sha256:e0b6dccbac13b8f9f93a907810ec9d1f5e99e71e4ffe974c975d465df69769b0",
+      "size": 2,
+      "head": "sha256:e0b6dccbac13b8f9f93a907810ec9d1f5e99e71e4ffe974c975d465df69769b0",
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgaZylfzMRO0c8HNs0keoF03MYkU\njisbnBwysZnz2tBlgAAAAKdGltYmVyLWtleQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gt\nZWQyNTUxOQAAAEDk9qY4upiAx+6CXLVaOVofgabeL/R88kCmjYs/DotsSRXSfdo55GInRY\nuKzTwOukMswmup2dwQOWAsPNgliK0B\n-----END SSH SIGNATURE-----\n",
+      "at": "2026-12-22T11:30:00Z"
+    }
+  ]
+}

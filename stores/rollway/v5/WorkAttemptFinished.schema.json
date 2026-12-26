@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "An attempt at a unit or a bolt finished",
+  "description": "A launch of the plan ended. `landed` and `done` leave the work merged: it landed, or the branch already held its change. `dropped`, `refused` and `canceled` bring the work back, and it then waits for a retry or a removal. Each field that an end has not is null.",
+  "x-permission": "rollway.run",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["work", "launch", "outcome", "branch", "revision", "head", "words", "seq", "at"],
+  "properties": {
+    "work": { "description": "What ended.", "$ref": "shared.schema.json#/$defs/work" },
+    "launch": {
+      "description": "The launch that ended.",
+      "$ref": "shared.schema.json#/$defs/launch_id"
+    },
+    "outcome": {
+      "description": "How it ended: flume's `landed`, `done`, `dropped` or `refused`, or `canceled`, an offer that a member canceled before a machine took it.",
+      "type": "string",
+      "enum": ["landed", "done", "dropped", "refused", "canceled"]
+    },
+    "branch": {
+      "description": "The branch that the merge put the work on, or null for an end that landed nothing.",
+      "type": ["string", "null"],
+      "minLength": 1,
+      "maxLength": 255
+    },
+    "revision": {
+      "description": "The commit that the merge put it at, by its full id, or null for an end that landed nothing.",
+      "type": ["string", "null"],
+      "pattern": "^([0-9a-f]{40}|[0-9a-f]{64})$"
+    },
+    "head": {
+      "description": "The head of the branch that flume kept, by its full id, or null where flume kept none.",
+      "type": ["string", "null"],
+      "pattern": "^([0-9a-f]{40}|[0-9a-f]{64})$"
+    },
+    "words": {
+      "description": "flume's words for the end, or the writer's own where flume's store holds no event of it, or null.",
+      "type": ["string", "null"],
+      "minLength": 1,
+      "maxLength": 8000
+    },
+    "seq": {
+      "description": "The number in flume's store of the drive of the end that this was read from. It is null for the two ends that flume's store holds no event of: a launch that `flume launch` refused, and an offer that a member canceled. The writer then gives the words itself.",
+      "type": ["integer", "null"],
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "at": { "description": "When it ended.", "$ref": "shared.schema.json#/$defs/time" }
+  },
+  "examples": [
+    {
+      "work": { "type": "unit", "id": "554bbe2532433dc4b4c79ab0d4fa6780" },
+      "launch": "lch-7034704878bf24b504bbad616e392bb4",
+      "outcome": "landed",
+      "branch": "bolt/orders-exported-as-csv",
+      "revision": "16bc47d7376ede038af5e871c58aaaaf0277606f",
+      "head": null,
+      "words": null,
+      "seq": 107,
+      "at": "2026-12-24T09:40:00Z"
+    },
+    {
+      "work": { "type": "unit", "id": "c03bb9317777ad1c77de97aebe4b6ce5" },
+      "launch": "lch-9ff5ace8b34aa3f1a6b413bf3caaae5b",
+      "outcome": "dropped",
+      "branch": null,
+      "revision": null,
+      "head": "af11981ea066f1c2a50b6eb92f0930a98e75888a",
+      "words": "A person dropped the place: the export writes one row for each order, and the brief asks for one row for each line.",
+      "seq": 111,
+      "at": "2026-12-24T10:20:00Z"
+    },
+    {
+      "work": { "type": "unit", "id": "c03bb9317777ad1c77de97aebe4b6ce5" },
+      "launch": "lch-d61ee6289bc8b6f7c80277f9c2c4475e",
+      "outcome": "landed",
+      "branch": "bolt/orders-exported-as-csv",
+      "revision": "056c3fe5cfcbc85096f914c1e68d74ea88856225",
+      "head": null,
+      "words": null,
+      "seq": 115,
+      "at": "2026-12-24T11:10:00Z"
+    },
+    {
+      "work": { "type": "unit", "id": "0da36c53606008af74355ed27a3d33a7" },
+      "launch": "lch-4aabd9c3fca053f6223cd91e69eecca9",
+      "outcome": "refused",
+      "branch": null,
+      "revision": null,
+      "head": null,
+      "words": "a place of acme/site, flume/change@1 and link-the-export already stands: 4d1c0b7e9a2f",
+      "seq": 118,
+      "at": "2026-12-24T11:12:00Z"
+    },
+    {
+      "work": { "type": "bolt", "id": "a2fd697b8fc88845934e3ac225cbf08d" },
+      "launch": "lch-6791e0ed211b1408b6d9da87523872c6",
+      "outcome": "landed",
+      "branch": "main",
+      "revision": "9f909fa1ca637809f4d3a8a5c9b871a31edb7e2b",
+      "head": null,
+      "words": null,
+      "seq": 125,
+      "at": "2026-12-24T13:20:00Z"
+    },
+    {
+      "work": { "type": "unit", "id": "216da57d6bd58fe45f68dd972215660b" },
+      "launch": "lch-3c6a2c164f26abc87b344eeb6b9a0a02",
+      "outcome": "done",
+      "branch": null,
+      "revision": null,
+      "head": null,
+      "words": "The branch main already holds the change.",
+      "seq": 131,
+      "at": "2026-12-24T13:50:00Z"
+    },
+    {
+      "work": { "type": "unit", "id": "0da36c53606008af74355ed27a3d33a7" },
+      "launch": "lch-4aabd9c3fca053f6223cd91e69eecca9",
+      "outcome": "canceled",
+      "branch": null,
+      "revision": null,
+      "head": null,
+      "words": "A member canceled the launch before a machine took it.",
+      "seq": null,
+      "at": "2026-12-24T11:15:00Z"
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "A decision that a place's statechart asked was answered. `prerequisites` names work that comes first, and the place goes on by itself once all of it is there. At most one of a work's `channel` and `installation` is set, and `soak_time` only beside `installation`: the writer holds it.",
+  "x-permission": "boomdrive.host.report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "place_id",
+    "lease",
+    "answer_id",
+    "region",
+    "answer",
+    "prerequisites",
+    "answered_by",
+    "cause",
+    "at"
+  ],
+  "properties": {
+    "place_id": {
+      "$ref": "shared.schema.json#/$defs/place_id",
+      "description": "The place, by its id in flume's store."
+    },
+    "lease": {
+      "$ref": "shared.schema.json#/$defs/lease_or_none",
+      "description": "The launch and the number of the lease that the place runs under, or null for a place that no lease gave."
+    },
+    "answer_id": {
+      "$ref": "shared.schema.json#/$defs/transition_id",
+      "description": "The answer's id, which makes a repeat do nothing."
+    },
+    "region": {
+      "$ref": "shared.schema.json#/$defs/stage",
+      "description": "The region that asked."
+    },
+    "answer": {
+      "$ref": "shared.schema.json#/$defs/name",
+      "description": "The answer that was chosen."
+    },
+    "prerequisites": {
+      "description": "The other work that must come first, one entry for each. The place waits for all of it, with one wait for each. Empty where the answer names no work.",
+      "type": "array",
+      "maxItems": 500,
+      "items": { "$ref": "shared.schema.json#/$defs/work" }
+    },
+    "answered_by": {
+      "$ref": "shared.schema.json#/$defs/address_or_none",
+      "description": "Who answered, or null where the caller gave no name."
+    },
+    "cause": {
+      "$ref": "shared.schema.json#/$defs/cause_id",
+      "description": "The id of what caused the event: a request, an act, another event, or a turn of flume's own."
+    },
+    "at": {
+      "$ref": "shared.schema.json#/$defs/time",
+      "description": "When it happened."
+    }
+  },
+  "examples": [
+    {
+      "place_id": "0af7651916cd43dd8448eb211c80319c",
+      "lease": null,
+      "answer_id": "ans-7",
+      "region": "main",
+      "answer": "go-on",
+      "prerequisites": [],
+      "answered_by": "ada",
+      "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
+      "at": "2026-12-25T09:30:00Z"
+    },
+    {
+      "place_id": "0af7651916cd43dd8448eb211c80319c",
+      "lease": null,
+      "answer_id": "ans-8",
+      "region": "main",
+      "answer": "go-on",
+      "prerequisites": [
+        {
+          "place_id": null,
+          "repository": "acme/site",
+          "name": "write-the-rows",
+          "channel": null,
+          "installation": null,
+          "soak_time": null
+        }
+      ],
+      "answered_by": null,
+      "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
+      "at": "2026-12-25T09:30:00Z"
+    }
+  ]
+}

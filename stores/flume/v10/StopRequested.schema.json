@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "A caller asked to stop a run, or the place's current one.",
+  "x-permission": "boomdrive.host.report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["place_id", "lease", "run_id", "requested_by", "forced", "cause", "at"],
+  "properties": {
+    "place_id": {
+      "$ref": "shared.schema.json#/$defs/place_id",
+      "description": "The place, by its id in flume's store."
+    },
+    "lease": {
+      "$ref": "shared.schema.json#/$defs/lease_or_none",
+      "description": "The launch and the number of the lease that the place runs under, or null for a place that no lease gave."
+    },
+    "run_id": {
+      "$ref": "shared.schema.json#/$defs/run_id_or_none",
+      "description": "The run to stop, or null for a place with no run at work."
+    },
+    "requested_by": {
+      "$ref": "shared.schema.json#/$defs/address_or_none",
+      "description": "Who stopped it, or null where the caller gave no name."
+    },
+    "forced": {
+      "$ref": "shared.schema.json#/$defs/bool",
+      "description": "Whether the caller forced it, though the agent was at work."
+    },
+    "cause": {
+      "$ref": "shared.schema.json#/$defs/cause_id",
+      "description": "The id of what caused the event: a request, an act, another event, or a turn of flume's own."
+    },
+    "at": {
+      "$ref": "shared.schema.json#/$defs/time",
+      "description": "When it happened."
+    }
+  },
+  "examples": [
+    {
+      "place_id": "0af7651916cd43dd8448eb211c80319c",
+      "lease": null,
+      "run_id": "019b5405-0010-7a3c-9e21-4f0d6b7c8a91",
+      "requested_by": "ada",
+      "forced": false,
+      "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
+      "at": "2026-12-25T09:30:00Z"
+    },
+    {
+      "place_id": "0af7651916cd43dd8448eb211c80319c",
+      "lease": null,
+      "run_id": null,
+      "requested_by": null,
+      "forced": false,
+      "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
+      "at": "2026-12-25T09:30:00Z"
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "An attempt at a unit or a bolt started",
+  "description": "A unit or a bolt of the plan started: the launch that will run it, by the id made for it, the number of the attempt, and the branch it starts from. It is written before the launch is asked for, so it names no place. A reader finds the work's launch, its place and its end by the launch's id alone. A chore starts as a unit does.",
+  "x-permission": "rollway.run",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["work", "launch", "attempt", "branch", "at"],
+  "properties": {
+    "work": { "description": "What starts.", "$ref": "shared.schema.json#/$defs/work" },
+    "launch": {
+      "description": "The launch that will run it.",
+      "$ref": "shared.schema.json#/$defs/launch_id"
+    },
+    "attempt": { "$ref": "shared.schema.json#/$defs/attempt" },
+    "branch": {
+      "description": "The branch it starts from: a bolt's base, the bolt's branch for a unit in one, or a chore's base.",
+      "$ref": "shared.schema.json#/$defs/branch"
+    },
+    "at": { "description": "When it started.", "$ref": "shared.schema.json#/$defs/time" }
+  },
+  "examples": [
+    {
+      "work": { "type": "bolt", "id": "a2fd697b8fc88845934e3ac225cbf08d" },
+      "launch": "lch-6791e0ed211b1408b6d9da87523872c6",
+      "attempt": 1,
+      "branch": "main",
+      "at": "2026-12-24T09:00:00Z"
+    },
+    {
+      "work": { "type": "unit", "id": "554bbe2532433dc4b4c79ab0d4fa6780" },
+      "launch": "lch-7034704878bf24b504bbad616e392bb4",
+      "attempt": 1,
+      "branch": "bolt/orders-exported-as-csv",
+      "at": "2026-12-24T09:02:00Z"
+    },
+    {
+      "work": { "type": "unit", "id": "c03bb9317777ad1c77de97aebe4b6ce5" },
+      "launch": "lch-9ff5ace8b34aa3f1a6b413bf3caaae5b",
+      "attempt": 1,
+      "branch": "bolt/orders-exported-as-csv",
+      "at": "2026-12-24T10:00:00Z"
+    },
+    {
+      "work": { "type": "unit", "id": "c03bb9317777ad1c77de97aebe4b6ce5" },
+      "launch": "lch-d61ee6289bc8b6f7c80277f9c2c4475e",
+      "attempt": 2,
+      "branch": "bolt/orders-exported-as-csv",
+      "at": "2026-12-24T10:25:00Z"
+    },
+    {
+      "work": { "type": "unit", "id": "0da36c53606008af74355ed27a3d33a7" },
+      "launch": "lch-4aabd9c3fca053f6223cd91e69eecca9",
+      "attempt": 1,
+      "branch": "bolt/orders-exported-as-csv",
+      "at": "2026-12-24T11:11:00Z"
+    },
+    {
+      "work": { "type": "unit", "id": "216da57d6bd58fe45f68dd972215660b" },
+      "launch": "lch-3c6a2c164f26abc87b344eeb6b9a0a02",
+      "attempt": 1,
+      "branch": "main",
+      "at": "2026-12-24T13:30:00Z"
+    }
+  ]
+}

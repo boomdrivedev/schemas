@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A retry of a unit or a bolt requested",
+  "description": "A member or an agent asked for work to be tried again. It answers one of two things: a launch that ended with nothing merged, and then `request_number` is null; or a bolt's request to merge that has the status `failed` or `rejected`, whose launch has not ended, and then `request_number` is that request's number. A request that comes twice, or late, names an end or a failure that has its answer, and does nothing. Exactly one of `member` and `place` is given, and the other is null. It carries no signature.",
+  "x-permission": "rollway.plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["work", "launch", "request_number", "member", "place", "words", "at"],
+  "properties": {
+    "work": {
+      "description": "What is to be tried again.",
+      "$ref": "shared.schema.json#/$defs/work"
+    },
+    "launch": {
+      "description": "The launch that it answers: the one that ended, or the bolt's that has not.",
+      "$ref": "shared.schema.json#/$defs/launch_id"
+    },
+    "request_number": {
+      "description": "The number of the bolt's request to merge that failed or was rejected, or null where it answers a launch that ended.",
+      "type": ["integer", "null"],
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "member": {
+      "description": "The member who asked, by their id, or null where an agent asked.",
+      "type": ["string", "null"],
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "place": {
+      "description": "The place of the agent that asked, by its id in flume's store, or null where a member asked.",
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "words": {
+      "description": "Words that go into the brief of the next attempt, or null.",
+      "type": ["string", "null"],
+      "minLength": 1,
+      "maxLength": 8000
+    },
+    "at": { "description": "When it was asked.", "$ref": "shared.schema.json#/$defs/time" }
+  },
+  "examples": [
+    {
+      "work": { "type": "unit", "id": "c03bb9317777ad1c77de97aebe4b6ce5" },
+      "launch": "lch-9ff5ace8b34aa3f1a6b413bf3caaae5b",
+      "request_number": null,
+      "member": "mbr-0b6f4d2e-5c1a-4e8b-9f3d-7a2c6e1b8d40",
+      "place": null,
+      "words": "Keep one row for each line, and name the columns as the page names them.",
+      "at": "2026-12-24T10:24:00Z"
+    },
+    {
+      "work": { "type": "unit", "id": "0da36c53606008af74355ed27a3d33a7" },
+      "launch": "lch-4aabd9c3fca053f6223cd91e69eecca9",
+      "request_number": null,
+      "member": null,
+      "place": "ec876e00580f184cc2e4d625f196e5e4",
+      "words": null,
+      "at": "2026-12-24T11:15:00Z"
+    },
+    {
+      "work": { "type": "bolt", "id": "a2fd697b8fc88845934e3ac225cbf08d" },
+      "launch": "lch-6791e0ed211b1408b6d9da87523872c6",
+      "request_number": 1,
+      "member": "mbr-0b6f4d2e-5c1a-4e8b-9f3d-7a2c6e1b8d40",
+      "place": null,
+      "words": null,
+      "at": "2026-12-24T12:20:00Z"
+    }
+  ]
+}

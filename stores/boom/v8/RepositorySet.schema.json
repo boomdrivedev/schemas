@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A repository set",
+  "description": "An owner registered a repository, or set its settings: its name, its remote, whether a session gets its claims when it starts, the teams whose members accept its claims, or none, and the library that draws the repository's mockups, where the owner set one. Its `signed` holds the entry that `shared.schema.json#/$defs/repository_set_entry` describes.",
+  "x-permission": "boomdrive.host.report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["signed", "signature", "blobs"],
+  "properties": {
+    "signed": {
+      "$ref": "shared.schema.json#/$defs/signed"
+    },
+    "signature": {
+      "$ref": "shared.schema.json#/$defs/signature"
+    },
+    "blobs": {
+      "$ref": "shared.schema.json#/$defs/blobs"
+    },
+    "files": {
+      "$ref": "shared.schema.json#/$defs/files"
+    }
+  },
+  "examples": [
+    {
+      "signed": "{\"format\":\"boom-entry/1\",\"act\":\"repository\",\"at\":1765411320,\"rules\":11,\"actor\":{\"person\":\"ada\"},\"read_up_to\":{\"number\":1,\"head\":\"4f1c0a7be2d9836c5a1e0f9b8d7c6a5b4e3f2a1d0c9b8a7f6e5d4c3b2a1f0e9d\"},\"signers_last_act\":\"7675f05da282bc0eb3cc35a3f4cb158dd10d8d138ebf1991c17f286c7a8fb043\",\"name\":\"shop\",\"remote\":\"github.com/example/shop\",\"session\":true,\"approvers\":[\"@design\"],\"mockups\":\"shadcn\"}",
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrNhG94BoenObRS0wFt1dSqht2c\nOpHp5d4yP/fPiAvGUAAAAEYm9vbQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQyNTUx\nOQAAAEDTj+AXt4jaYhAOqxVkbPN6YU3u0yG18H92Cj9BqAmiA9UKpxL48/wt7OY5+i2two\nLKKjicrdMy023Nb2OwEVgB\n-----END SSH SIGNATURE-----\n",
+      "blobs": [],
+      "files": []
+    },
+    {
+      "signed": "{\"format\":\"boom-entry/1\",\"act\":\"repository\",\"at\":1765411320,\"rules\":11,\"actor\":{\"person\":\"ada\"},\"read_up_to\":{\"number\":1,\"head\":\"4f1c0a7be2d9836c5a1e0f9b8d7c6a5b4e3f2a1d0c9b8a7f6e5d4c3b2a1f0e9d\"},\"signers_last_act\":\"7675f05da282bc0eb3cc35a3f4cb158dd10d8d138ebf1991c17f286c7a8fb043\",\"name\":\"shop\",\"remote\":\"github.com/example/shop\",\"session\":true,\"approvers\":[\"@design\"],\"mockups\":\"6f53a1908595c98251af6a8e80d9dc5d84222d16e858224b39e5d4e49205b1dc\"}",
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrNhG94BoenObRS0wFt1dSqht2c\nOpHp5d4yP/fPiAvGUAAAAEYm9vbQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQyNTUx\nOQAAAEBFY28GexkfSmmeFHDyd4nO3KnuPJ69KixLltvV9hHY036VaZ++NDlmRk7AvU1SxN\nE5KPgyratGUNDtg03W63oM\n-----END SSH SIGNATURE-----\n",
+      "blobs": [],
+      "files": [
+        {
+          "fingerprint": "6f53a1908595c98251af6a8e80d9dc5d84222d16e858224b39e5d4e49205b1dc",
+          "size": 187342
+        }
+      ]
+    }
+  ]
+}

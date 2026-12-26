@@ -34,5 +34,9 @@
   {
     "version": 9,
     "mark": "stable"
+  },
+  {
+    "version": 10,
+    "mark": "beta"
   }
 ]

@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "flume follows the processes of a start: those that carry its secret, and those in the scope that this computer made. It is written before the program runs, and every process is ended by it.",
+  "x-permission": "boomdrive.host.report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "place",
+    "run_id",
+    "resume",
+    "secret_file",
+    "scope",
+    "unscoped_words",
+    "cause",
+    "at"
+  ],
+  "properties": {
+    "place": {
+      "$ref": "shared.schema.json#/$defs/place_id",
+      "description": "The place, by its id in flume's store."
+    },
+    "run_id": {
+      "$ref": "shared.schema.json#/$defs/run_id",
+      "description": "The run."
+    },
+    "resume": {
+      "$ref": "shared.schema.json#/$defs/int",
+      "description": "Which resume of the run it was: 0 for its first session."
+    },
+    "secret_file": {
+      "$ref": "shared.schema.json#/$defs/file",
+      "description": "The SHA-256 of the file that holds the start's secret. The secret itself is never here."
+    },
+    "scope": {
+      "$ref": "shared.schema.json#/$defs/name_or_none",
+      "description": "The scope that this computer made for the start, or null for none."
+    },
+    "unscoped_words": {
+      "$ref": "shared.schema.json#/$defs/words_or_none",
+      "description": "Why it made no scope, or null."
+    },
+    "cause": {
+      "$ref": "shared.schema.json#/$defs/cause_id",
+      "description": "The id of what caused the event: a request, an act, another event, or a turn of flume's own."
+    },
+    "at": {
+      "$ref": "shared.schema.json#/$defs/time",
+      "description": "When it happened."
+    }
+  },
+  "examples": [
+    {
+      "place": "0af7651916cd43dd8448eb211c80319c",
+      "run_id": "019b5405-0010-7a3c-9e21-4f0d6b7c8a91",
+      "resume": 0,
+      "secret_file": "5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c",
+      "scope": "start-1",
+      "unscoped_words": null,
+      "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
+      "at": "2026-12-25T09:30:00Z"
+    },
+    {
+      "place": "0af7651916cd43dd8448eb211c80319c",
+      "run_id": "019b5405-0010-7a3c-9e21-4f0d6b7c8a91",
+      "resume": 0,
+      "secret_file": "5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c",
+      "scope": null,
+      "unscoped_words": "This computer makes no scope.",
+      "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
+      "at": "2026-12-25T09:30:00Z"
+    }
+  ]
+}

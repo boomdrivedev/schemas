@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Which repositories of a drive this computer keeps. An empty list says that it keeps none.",
+  "x-permission": "boomdrive.host.report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["drive_id", "repositories", "cause", "at"],
+  "properties": {
+    "drive_id": {
+      "$ref": "shared.schema.json#/$defs/name",
+      "description": "The drive, by its id. `local` is the one that stays on this computer."
+    },
+    "repositories": {
+      "description": "The repositories.",
+      "type": "array",
+      "maxItems": 512,
+      "items": { "$ref": "shared.schema.json#/$defs/repository" }
+    },
+    "cause": {
+      "$ref": "shared.schema.json#/$defs/cause_id",
+      "description": "The id of what caused the event: a request, an act, another event, or a turn of flume's own."
+    },
+    "at": {
+      "$ref": "shared.schema.json#/$defs/time",
+      "description": "When it happened."
+    }
+  },
+  "examples": [
+    {
+      "drive_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "repositories": ["acme/api", "acme/site"],
+      "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
+      "at": "2026-12-25T09:30:00Z"
+    },
+    {
+      "drive_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "repositories": [],
+      "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
+      "at": "2026-12-25T09:30:00Z"
+    }
+  ]
+}

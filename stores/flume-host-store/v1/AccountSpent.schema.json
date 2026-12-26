@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "An account has no room until a time.",
+  "x-permission": "boomdrive.host.report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "pool",
+    "account",
+    "until_at",
+    "words",
+    "window",
+    "reset_source",
+    "again",
+    "cause",
+    "at"
+  ],
+  "properties": {
+    "pool": {
+      "$ref": "shared.schema.json#/$defs/name",
+      "description": "The pool of accounts."
+    },
+    "account": {
+      "$ref": "shared.schema.json#/$defs/name",
+      "description": "The account's name in its pool."
+    },
+    "until_at": {
+      "$ref": "shared.schema.json#/$defs/time",
+      "description": "When it has room again."
+    },
+    "words": {
+      "$ref": "shared.schema.json#/$defs/words_or_none",
+      "description": "What the program said, or null."
+    },
+    "window": {
+      "$ref": "shared.schema.json#/$defs/name_or_none",
+      "description": "The usage window that is full, or null."
+    },
+    "reset_source": {
+      "$ref": "shared.schema.json#/$defs/reset_source",
+      "description": "Where the time came from: the program's words, the account's last reading, or a guess of flume's."
+    },
+    "again": {
+      "$ref": "shared.schema.json#/$defs/bool",
+      "description": "Whether it was already spent when it was tried."
+    },
+    "cause": {
+      "$ref": "shared.schema.json#/$defs/cause_id",
+      "description": "The id of what caused the event: a request, an act, another event, or a turn of flume's own."
+    },
+    "at": {
+      "$ref": "shared.schema.json#/$defs/time",
+      "description": "When it happened."
+    }
+  },
+  "examples": [
+    {
+      "pool": "work",
+      "account": "seat-1",
+      "until_at": "2026-12-25T14:00:00Z",
+      "words": null,
+      "window": "five_hour",
+      "reset_source": "usage_reading",
+      "again": false,
+      "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
+      "at": "2026-12-25T09:30:00Z"
+    },
+    {
+      "pool": "work",
+      "account": "seat-1",
+      "until_at": "2026-12-25T14:00:00Z",
+      "words": "You have reached your limit. It resets at 14:00.",
+      "window": null,
+      "reset_source": "program",
+      "again": false,
+      "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
+      "at": "2026-12-25T09:30:00Z"
+    },
+    {
+      "pool": "work",
+      "account": "seat-1",
+      "until_at": "2026-12-25T14:00:00Z",
+      "words": null,
+      "window": null,
+      "reset_source": "guess",
+      "again": true,
+      "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
+      "at": "2026-12-25T09:30:00Z"
+    }
+  ]
+}

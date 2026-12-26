@@ -1,0 +1,430 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "A place was launched, with everything that its launch settled. It is written before the worktree is made. A place launches once.",
+  "x-permission": "boomdrive.host.report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "place_id",
+    "lease",
+    "launch_id",
+    "planned_work",
+    "intent",
+    "place_name",
+    "kind",
+    "repository",
+    "branch",
+    "base_branch",
+    "base_revision",
+    "base_source",
+    "declared_by",
+    "kind_source",
+    "kind_file",
+    "template_file",
+    "settings_file",
+    "params_file",
+    "stages",
+    "uses_merge_queue",
+    "promotion_policy",
+    "binding",
+    "brief",
+    "mark",
+    "recipients",
+    "recipients_source",
+    "role",
+    "stream",
+    "stream_source",
+    "stream_selector",
+    "stream_control",
+    "priority",
+    "priority_source",
+    "priority_control",
+    "stall_after_seconds",
+    "fix_kind",
+    "fix_reference",
+    "notes_reference",
+    "claims_origin",
+    "takes_base_after_landing",
+    "delivery_key_random_part",
+    "cause",
+    "at"
+  ],
+  "properties": {
+    "place_id": {
+      "$ref": "shared.schema.json#/$defs/place_id",
+      "description": "The place, by its id in flume's store."
+    },
+    "lease": {
+      "$ref": "shared.schema.json#/$defs/lease_or_none",
+      "description": "The launch and the number of the lease that the place runs under, or null for a place that no lease gave."
+    },
+    "launch_id": {
+      "$ref": "shared.schema.json#/$defs/launch_id_or_none",
+      "description": "The id that the caller gave the launch, or null where it gave none. Under a lease it is the lease's launch."
+    },
+    "planned_work": {
+      "$ref": "shared.schema.json#/$defs/planned_work_or_none",
+      "description": "The unit or the bolt of the drive's plan that the launch runs, or null for a launch by hand. By it flume knows a kept branch of the same unit from another unit's."
+    },
+    "intent": {
+      "$ref": "shared.schema.json#/$defs/intent_or_none",
+      "description": "The intent it serves, or null for none."
+    },
+    "place_name": {
+      "$ref": "shared.schema.json#/$defs/name",
+      "description": "The place's name."
+    },
+    "kind": {
+      "$ref": "shared.schema.json#/$defs/name",
+      "description": "The kind's name."
+    },
+    "repository": {
+      "$ref": "shared.schema.json#/$defs/repository_or_none",
+      "description": "The repository, or null where its clone has no forge origin."
+    },
+    "branch": {
+      "$ref": "shared.schema.json#/$defs/place_branch",
+      "description": "The place's branch, or empty for a standing role's place."
+    },
+    "base_branch": {
+      "$ref": "shared.schema.json#/$defs/branch",
+      "description": "The branch that it starts from and lands on."
+    },
+    "base_revision": {
+      "$ref": "shared.schema.json#/$defs/revision",
+      "description": "The base's commit that the place starts from."
+    },
+    "base_source": {
+      "$ref": "shared.schema.json#/$defs/base_source",
+      "description": "Where that commit was read."
+    },
+    "declared_by": {
+      "$ref": "shared.schema.json#/$defs/declared_by",
+      "description": "What declared the kind."
+    },
+    "kind_source": {
+      "$ref": "shared.schema.json#/$defs/kind_source",
+      "description": "Where the kind was read."
+    },
+    "kind_file": {
+      "$ref": "shared.schema.json#/$defs/file",
+      "description": "The SHA-256 of what flume keeps of the kind, made with a salt, so two launches of one kind have two."
+    },
+    "template_file": {
+      "$ref": "shared.schema.json#/$defs/file_or_none",
+      "description": "The SHA-256 of the kind's statechart, or null for a kind with none."
+    },
+    "settings_file": {
+      "$ref": "shared.schema.json#/$defs/file",
+      "description": "The SHA-256 of the file that holds the launch's settings."
+    },
+    "params_file": {
+      "$ref": "shared.schema.json#/$defs/file_or_none",
+      "description": "The SHA-256 of the file that holds the launch's parameters, or null for none."
+    },
+    "stages": {
+      "description": "The kind's stages, in order.",
+      "type": "array",
+      "maxItems": 500,
+      "items": { "$ref": "shared.schema.json#/$defs/stage" }
+    },
+    "uses_merge_queue": {
+      "$ref": "shared.schema.json#/$defs/bool",
+      "description": "Whether the place's work goes to the merge queue."
+    },
+    "promotion_policy": {
+      "$ref": "shared.schema.json#/$defs/promotion_policy",
+      "description": "The promotion policy of the place's submission, as its launch names it. `auto` where the launch names none."
+    },
+    "binding": {
+      "$ref": "shared.schema.json#/$defs/binding",
+      "description": "The profiles that the repository binds."
+    },
+    "brief": {
+      "$ref": "shared.schema.json#/$defs/text_or_none",
+      "description": "What the launch asks for, or null."
+    },
+    "mark": {
+      "$ref": "shared.schema.json#/$defs/name_or_none",
+      "description": "The mark that the launch gave the place, or null."
+    },
+    "recipients": {
+      "description": "Who gets the place's ends.",
+      "type": "array",
+      "maxItems": 500,
+      "items": { "$ref": "shared.schema.json#/$defs/address" }
+    },
+    "recipients_source": {
+      "$ref": "shared.schema.json#/$defs/recipients_source",
+      "description": "Where the launch took its recipients from."
+    },
+    "role": {
+      "$ref": "shared.schema.json#/$defs/address_or_none",
+      "description": "The role's address for a standing role's place, else null."
+    },
+    "stream": {
+      "$ref": "shared.schema.json#/$defs/name",
+      "description": "The stream that the place's agents run in."
+    },
+    "stream_source": {
+      "$ref": "shared.schema.json#/$defs/stream_source",
+      "description": "What named the stream."
+    },
+    "stream_selector": {
+      "$ref": "shared.schema.json#/$defs/selector_or_none",
+      "description": "The selector of the setting that named the stream, or null."
+    },
+    "stream_control": {
+      "$ref": "shared.schema.json#/$defs/control_id_or_none",
+      "description": "The live control that named the stream, or null."
+    },
+    "priority": {
+      "$ref": "shared.schema.json#/$defs/priority",
+      "description": "The place's priority at the launch."
+    },
+    "priority_source": {
+      "$ref": "shared.schema.json#/$defs/priority_source",
+      "description": "What gave the priority."
+    },
+    "priority_control": {
+      "$ref": "shared.schema.json#/$defs/control_id_or_none",
+      "description": "The live control that gave the priority, or null."
+    },
+    "stall_after_seconds": {
+      "$ref": "shared.schema.json#/$defs/int",
+      "description": "How many seconds the place may wait on a person or an agent before it is stalled."
+    },
+    "fix_kind": {
+      "$ref": "shared.schema.json#/$defs/name_or_none",
+      "description": "The kind that the place's fixes run as, or null for a place that launches none."
+    },
+    "fix_reference": {
+      "$ref": "shared.schema.json#/$defs/fix_ref_or_none",
+      "description": "The base place that this place is a fix for, or null."
+    },
+    "notes_reference": {
+      "$ref": "shared.schema.json#/$defs/notes_ref_or_none",
+      "description": "The notes that this place was launched for, or null."
+    },
+    "claims_origin": {
+      "$ref": "shared.schema.json#/$defs/name_or_none",
+      "description": "The origin that its claims are proposed on, or null for a place that proposes none."
+    },
+    "takes_base_after_landing": {
+      "$ref": "shared.schema.json#/$defs/bool",
+      "description": "Whether a landing on its base starts a take of it."
+    },
+    "delivery_key_random_part": {
+      "$ref": "shared.schema.json#/$defs/token",
+      "description": "The random part of the keys of the place's deliveries."
+    },
+    "cause": {
+      "$ref": "shared.schema.json#/$defs/cause_id",
+      "description": "The id of what caused the event: a request, an act, another event, or a turn of flume's own."
+    },
+    "at": {
+      "$ref": "shared.schema.json#/$defs/time",
+      "description": "When it happened."
+    }
+  },
+  "examples": [
+    {
+      "place_id": "0af7651916cd43dd8448eb211c80319c",
+      "lease": null,
+      "launch_id": null,
+      "planned_work": null,
+      "intent": null,
+      "place_name": "store-drives",
+      "kind": "fix",
+      "repository": "acme/api",
+      "branch": "fix/store-drives",
+      "base_branch": "main",
+      "base_revision": "9b1d2c3e4f5061728394a5b6c7d8e9f001122334",
+      "base_source": "merge_queue",
+      "declared_by": "flume",
+      "kind_source": {
+        "identity": "flume/fix@2",
+        "source": "flume",
+        "revision": null,
+        "hash": null
+      },
+      "kind_file": "1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a",
+      "template_file": null,
+      "settings_file": "2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b",
+      "params_file": null,
+      "stages": ["code"],
+      "uses_merge_queue": true,
+      "promotion_policy": "auto",
+      "binding": {
+        "place": "worktree",
+        "change": "openspec",
+        "merge_queue": "sluice",
+        "claims": null
+      },
+      "brief": {
+        "text": "Store each drive's rows.",
+        "full_text_file": null
+      },
+      "mark": null,
+      "recipients": ["review"],
+      "recipients_source": {
+        "source_kind": "launch",
+        "standing_agent": null,
+        "address_source": null
+      },
+      "role": null,
+      "stream": "default",
+      "stream_source": "default",
+      "stream_selector": null,
+      "stream_control": null,
+      "priority": 0,
+      "priority_source": "launch",
+      "priority_control": null,
+      "stall_after_seconds": 300,
+      "fix_kind": null,
+      "fix_reference": null,
+      "notes_reference": null,
+      "claims_origin": null,
+      "takes_base_after_landing": false,
+      "delivery_key_random_part": "b7c1e2",
+      "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
+      "at": "2026-12-25T09:30:00Z"
+    },
+    {
+      "place_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+      "lease": {
+        "launch_id": "lch-6791e0ed211b1408b6d9da87523872c6",
+        "lease_number": 1
+      },
+      "launch_id": "lch-6791e0ed211b1408b6d9da87523872c6",
+      "planned_work": {
+        "work_type": "unit",
+        "work_id": "554bbe2532433dc4b4c79ab0d4fa6780"
+      },
+      "intent": {
+        "name": "steady-stores",
+        "digest": "3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c"
+      },
+      "place_name": "keeps-a-store",
+      "kind": "change",
+      "repository": null,
+      "branch": "change/keeps-a-store",
+      "base_branch": "bolt/stores",
+      "base_revision": "9b1d2c3e4f5061728394a5b6c7d8e9f001122334",
+      "base_source": "origin",
+      "declared_by": "repository",
+      "kind_source": {
+        "identity": "acme/change@5",
+        "source": "repository",
+        "revision": "9b1d2c3e4f5061728394a5b6c7d8e9f001122334",
+        "hash": "4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d"
+      },
+      "kind_file": "1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a",
+      "template_file": "6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e",
+      "settings_file": "2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b",
+      "params_file": "7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f",
+      "stages": ["propose", "apply", "verify"],
+      "uses_merge_queue": true,
+      "promotion_policy": "manual",
+      "binding": {
+        "place": "worktree",
+        "change": "openspec",
+        "merge_queue": "sluice",
+        "claims": null
+      },
+      "brief": null,
+      "mark": "acme/12",
+      "recipients": [],
+      "recipients_source": {
+        "source_kind": "standing",
+        "standing_agent": "planner",
+        "address_source": "host"
+      },
+      "role": null,
+      "stream": "work",
+      "stream_source": "host_kind",
+      "stream_selector": {
+        "repository": null,
+        "kind": "change"
+      },
+      "stream_control": null,
+      "priority": 5,
+      "priority_source": "offer",
+      "priority_control": null,
+      "stall_after_seconds": 300,
+      "fix_kind": null,
+      "fix_reference": null,
+      "notes_reference": null,
+      "claims_origin": null,
+      "takes_base_after_landing": false,
+      "delivery_key_random_part": "b7c1e2",
+      "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
+      "at": "2026-12-25T09:30:00Z"
+    },
+    {
+      "place_id": "7d3e1f5a92b84c06a1d9e4f7c2b85036",
+      "lease": null,
+      "launch_id": null,
+      "planned_work": null,
+      "intent": {
+        "name": "steady-stores",
+        "digest": null
+      },
+      "place_name": "name-drives",
+      "kind": "fix",
+      "repository": "acme/api",
+      "branch": "fix/name-drives",
+      "base_branch": "main",
+      "base_revision": "9b1d2c3e4f5061728394a5b6c7d8e9f001122334",
+      "base_source": "merge_queue",
+      "declared_by": "flume",
+      "kind_source": {
+        "identity": "flume/fix@2",
+        "source": "flume",
+        "revision": null,
+        "hash": null
+      },
+      "kind_file": "1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a",
+      "template_file": null,
+      "settings_file": "2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b",
+      "params_file": null,
+      "stages": ["code"],
+      "uses_merge_queue": true,
+      "promotion_policy": "auto",
+      "binding": {
+        "place": "worktree",
+        "change": "openspec",
+        "merge_queue": "sluice",
+        "claims": null
+      },
+      "brief": {
+        "text": "Name each drive's rows.",
+        "full_text_file": null
+      },
+      "mark": null,
+      "recipients": ["fix/store-drives"],
+      "recipients_source": {
+        "source_kind": "place_agent",
+        "standing_agent": null,
+        "address_source": null
+      },
+      "role": null,
+      "stream": "default",
+      "stream_source": "default",
+      "stream_selector": null,
+      "stream_control": null,
+      "priority": 0,
+      "priority_source": "launch",
+      "priority_control": null,
+      "stall_after_seconds": 300,
+      "fix_kind": null,
+      "fix_reference": null,
+      "notes_reference": null,
+      "claims_origin": null,
+      "takes_base_after_landing": false,
+      "delivery_key_random_part": "c4d9f3",
+      "cause": "019b5400-0002-7a3c-9e21-4f0d6b7c8a91",
+      "at": "2026-12-25T09:30:00Z"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "A checkout of a standing role's place stands on this computer, and where.",
+  "x-permission": "boomdrive.host.report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["place", "checkout", "repository_path", "folder_path", "cause", "at"],
+  "properties": {
+    "place": {
+      "$ref": "shared.schema.json#/$defs/place_id",
+      "description": "The place, by its id in flume's store."
+    },
+    "checkout": {
+      "$ref": "shared.schema.json#/$defs/int",
+      "description": "The checkout's number in its place, counted from 0."
+    },
+    "repository_path": {
+      "$ref": "shared.schema.json#/$defs/host_path",
+      "description": "The path of the repository's clone."
+    },
+    "folder_path": {
+      "$ref": "shared.schema.json#/$defs/host_path",
+      "description": "The checkout's folder."
+    },
+    "cause": {
+      "$ref": "shared.schema.json#/$defs/cause_id",
+      "description": "The id of what caused the event: a request, an act, another event, or a turn of flume's own."
+    },
+    "at": {
+      "$ref": "shared.schema.json#/$defs/time",
+      "description": "When it happened."
+    }
+  },
+  "examples": [
+    {
+      "place": "0af7651916cd43dd8448eb211c80319c",
+      "checkout": 2,
+      "repository_path": "/work/clones/api",
+      "folder_path": "/work/places/a/store-drives/site",
+      "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
+      "at": "2026-12-25T09:30:00Z"
+    }
+  ]
+}

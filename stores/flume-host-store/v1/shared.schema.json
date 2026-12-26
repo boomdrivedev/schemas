@@ -1,0 +1,218 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "The definitions that version 1's events share. `<type>_or_none` is `<type>` or null.",
+  "$defs": {
+    "address": {
+      "description": "The address of a person, a role or another recipient, as flume's settings and deliveries spell it.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[^\\r\\n]+$"
+    },
+    "bool": {
+      "description": "True or false.",
+      "type": "boolean"
+    },
+    "branch": {
+      "description": "A git branch's name.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "pattern": "^[^\\r\\n]+$"
+    },
+    "cause_id": {
+      "description": "The id of what caused an event.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "control_id": {
+      "description": "A live control's id, as version 1's `LiveControlAsked` gives it.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "count_or_none": {
+      "description": "A whole number from 1. Or null.",
+      "type": ["integer", "null"],
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "exit_kind": {
+      "description": "How the program ended: with an exit code, by a signal, with neither known, gone, with its lease lapsed, never opened, never renewed, or by a restart of the computer.",
+      "type": "string",
+      "enum": [
+        "code",
+        "signal",
+        "ended",
+        "gone",
+        "lapsed",
+        "never_opened",
+        "never_renewed",
+        "rebooted"
+      ]
+    },
+    "exit_or_none": {
+      "description": "How a process ended: its kind, its exit code, the signal that ended it, and when. The exit code as the shell gives it: 128 and the signal's number where a signal ended the program. Null where no exit was recorded. The signal is null for every kind but `signal`. Or null.",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["code", "signal", "kind", "at"],
+      "properties": {
+        "code": { "$ref": "#/$defs/int_or_none" },
+        "signal": { "$ref": "#/$defs/int_or_none" },
+        "kind": { "$ref": "#/$defs/exit_kind" },
+        "at": { "$ref": "#/$defs/time" }
+      }
+    },
+    "file": {
+      "description": "The SHA-256 of a file that stays on the computer, as 64 hexadecimal digits.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "file_or_none": {
+      "description": "The SHA-256 of a file that stays on the computer, as 64 hexadecimal digits. Or null.",
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "host_path": {
+      "description": "An absolute path on this computer.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096,
+      "pattern": "^/"
+    },
+    "int": {
+      "description": "A whole number from 0.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "int_or_none": {
+      "description": "A whole number from 0. Or null.",
+      "type": ["integer", "null"],
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "kind": {
+      "description": "A kind's identity as its source spells it, `<source>/<name>@<version>`, or a kind as a setting names it.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "pattern": "^[^\\r\\n]+$"
+    },
+    "name": {
+      "description": "A name on one line.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[^\\r\\n]+$"
+    },
+    "name_or_none": {
+      "description": "A name on one line. Or null.",
+      "type": ["string", "null"],
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[^\\r\\n]+$"
+    },
+    "place_id": {
+      "description": "A place's id in flume's store: the 32 hexadecimal digits of its launch's trace.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "priority": {
+      "description": "A place's priority. A higher priority starts first, and a priority may be below zero.",
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    },
+    "process": {
+      "description": "A process of this computer: its id, and when it started, which tells it from a later one with the same id.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pid", "started_at"],
+      "properties": {
+        "pid": { "$ref": "#/$defs/int" },
+        "started_at": { "$ref": "#/$defs/time" }
+      }
+    },
+    "process_or_none": {
+      "description": "A process of this computer: its id, and when it started, which tells it from a later one with the same id. Or null.",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["pid", "started_at"],
+      "properties": {
+        "pid": { "$ref": "#/$defs/int" },
+        "started_at": { "$ref": "#/$defs/time" }
+      }
+    },
+    "repository": {
+      "description": "A repository by its `owner/name` on its forge.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*/[A-Za-z0-9_.-]+$"
+    },
+    "repository_or_none": {
+      "description": "A repository by its `owner/name` on its forge. Or null.",
+      "type": ["string", "null"],
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*/[A-Za-z0-9_.-]+$"
+    },
+    "reset_source": {
+      "description": "Where the time that an account has room again came from: the program's words, the account's last reading, or a guess of flume's.",
+      "type": "string",
+      "enum": ["program", "usage_reading", "guess"]
+    },
+    "revision": {
+      "description": "A commit's full id, 40 or 64 hexadecimal digits.",
+      "type": "string",
+      "pattern": "^([0-9a-f]{40}|[0-9a-f]{64})$"
+    },
+    "run_id": {
+      "description": "A run's id: a UUID version 7, hyphenated and in lower case, which the start makes before flume opens the run's agent.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "stage": {
+      "description": "A stage's name, as its kind spells it.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400,
+      "pattern": "^[^\\r\\n]+$"
+    },
+    "time": {
+      "description": "A moment, in RFC 3339 in UTC.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "time_or_none": {
+      "description": "A moment, in RFC 3339 in UTC. Or null.",
+      "type": ["string", "null"],
+      "format": "date-time"
+    },
+    "usage_window": {
+      "description": "One of an account's usage windows: its name, when it resets or null, and the share used. In whole percent, rounded down, and 100 at most.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "used_percent", "resets_at"],
+      "properties": {
+        "name": { "$ref": "#/$defs/name" },
+        "used_percent": { "$ref": "#/$defs/int" },
+        "resets_at": { "$ref": "#/$defs/time_or_none" }
+      }
+    },
+    "words": {
+      "description": "Words for a person to read, at most 8000 characters. They hold no secret, and no file's content.",
+      "type": "string",
+      "maxLength": 8000
+    },
+    "words_or_none": {
+      "description": "Words for a person to read, at most 8000 characters. They hold no secret, and no file's content. Or null.",
+      "type": ["string", "null"],
+      "maxLength": 8000
+    }
+  }
+}

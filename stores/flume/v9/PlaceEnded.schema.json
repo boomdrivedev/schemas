@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "A place's work ended: landed, dropped, done or refused, with the commit that landed, flume's words for the end, and the head of the branch that flume keeps. A place ends once. An end can come late, after its launch's lease took a newer number: flume stops the agent of the place at once, and drops the place only once the merge queue ended its submission with no merge. Such an end counts. Where it is `landed`, it ends the launch. Where it is `dropped`, the launch goes on under the newer number.",
+  "x-permission": "boomdrive.host.report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["place", "lease", "outcome", "commit", "ended_at"],
+  "properties": {
+    "place": { "$ref": "shared.schema.json#/$defs/place_id" },
+    "launch": {
+      "description": "The launch's id, as the place's launch gave it, or null or left out where it gave none.",
+      "type": ["string", "null"],
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "lease": { "$ref": "shared.schema.json#/$defs/lease" },
+    "outcome": { "$ref": "shared.schema.json#/$defs/ended" },
+    "commit": {
+      "description": "The commit that landed, by its full id, or null for an end that landed nothing.",
+      "type": ["string", "null"],
+      "pattern": "^([0-9a-f]{40}|[0-9a-f]{64})$"
+    },
+    "reason": {
+      "description": "flume's own words for the end, or null or left out where it has none.",
+      "type": ["string", "null"],
+      "minLength": 1,
+      "maxLength": 8000
+    },
+    "head": {
+      "description": "Where the branch that flume keeps stood when flume wrote the end, by its commit's full id: the place's own branch, or, for a refusal, the one that flume keeps for the same repository, kind and name. It is null or left out where flume keeps none.",
+      "type": ["string", "null"],
+      "pattern": "^([0-9a-f]{40}|[0-9a-f]{64})$"
+    },
+    "ended_at": {
+      "description": "When flume read or took the end.",
+      "$ref": "shared.schema.json#/$defs/time"
+    }
+  },
+  "examples": [
+    {
+      "place": "0e03403b5f6e619b4068f109652f4e5f",
+      "launch": "lch-7034704878bf24b504bbad616e392bb4",
+      "lease": { "launch": "lch-7034704878bf24b504bbad616e392bb4", "number": 1 },
+      "outcome": "landed",
+      "commit": "16bc47d7376ede038af5e871c58aaaaf0277606f",
+      "reason": null,
+      "head": null,
+      "ended_at": "2026-12-24T09:40:00Z"
+    },
+    {
+      "place": "0ef0986551865893a466aee751f907ec",
+      "launch": "lch-9ff5ace8b34aa3f1a6b413bf3caaae5b",
+      "lease": { "launch": "lch-9ff5ace8b34aa3f1a6b413bf3caaae5b", "number": 1 },
+      "outcome": "dropped",
+      "commit": null,
+      "reason": "A person dropped the place: the export writes one row for each order, and the brief asks for one row for each line.",
+      "head": "af11981ea066f1c2a50b6eb92f0930a98e75888a",
+      "ended_at": "2026-12-24T10:20:00Z"
+    },
+    {
+      "place": "d5b65947a8272bd63b29b3b571c5fdab",
+      "launch": "lch-d61ee6289bc8b6f7c80277f9c2c4475e",
+      "lease": { "launch": "lch-d61ee6289bc8b6f7c80277f9c2c4475e", "number": 1 },
+      "outcome": "landed",
+      "commit": "056c3fe5cfcbc85096f914c1e68d74ea88856225",
+      "reason": null,
+      "head": null,
+      "ended_at": "2026-12-24T11:10:00Z"
+    },
+    {
+      "place": "db01f5f02023f0c3f02c4bbf43bd6b1b",
+      "launch": "lch-4aabd9c3fca053f6223cd91e69eecca9",
+      "lease": { "launch": "lch-4aabd9c3fca053f6223cd91e69eecca9", "number": 1 },
+      "outcome": "refused",
+      "commit": null,
+      "reason": "a place of acme/site, flume/change@1 and link-the-export already stands: 4d1c0b7e9a2f",
+      "head": null,
+      "ended_at": "2026-12-24T11:12:00Z"
+    },
+    {
+      "place": "0e561532132caa1b2c99273b1a7167e0",
+      "launch": "lch-6791e0ed211b1408b6d9da87523872c6",
+      "lease": { "launch": "lch-6791e0ed211b1408b6d9da87523872c6", "number": 1 },
+      "outcome": "landed",
+      "commit": "9f909fa1ca637809f4d3a8a5c9b871a31edb7e2b",
+      "reason": null,
+      "head": null,
+      "ended_at": "2026-12-24T13:20:00Z"
+    },
+    {
+      "place": "ec876e00580f184cc2e4d625f196e5e4",
+      "launch": "lch-3c6a2c164f26abc87b344eeb6b9a0a02",
+      "lease": null,
+      "outcome": "done",
+      "commit": null,
+      "reason": "The branch main already holds the change.",
+      "head": null,
+      "ended_at": "2026-12-24T13:50:00Z"
+    },
+    {
+      "place": "8e0ec2a6315b0477a3cee811bd99a4c7",
+      "launch": "lch-c44732bc6c82fe6d4dd09845146242c6",
+      "lease": { "launch": "lch-c44732bc6c82fe6d4dd09845146242c6", "number": 1 },
+      "outcome": "dropped",
+      "commit": null,
+      "reason": "Another lease replaced the place's, and the merge queue ended its submission with no merge.",
+      "head": "9751096ebec747e6e3c248e839f4d96c88528886",
+      "ended_at": "2026-12-24T14:40:00Z"
+    },
+    {
+      "place": "8e0ec2a6315b0477a3cee811bd99a4c7",
+      "launch": "lch-c44732bc6c82fe6d4dd09845146242c6",
+      "lease": { "launch": "lch-c44732bc6c82fe6d4dd09845146242c6", "number": 1 },
+      "outcome": "landed",
+      "commit": "9f909fa1ca637809f4d3a8a5c9b871a31edb7e2b",
+      "reason": null,
+      "head": null,
+      "ended_at": "2026-12-24T14:40:00Z"
+    }
+  ]
+}

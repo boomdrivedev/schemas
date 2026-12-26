@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "A place's work is in the merge queue.",
+  "x-permission": "boomdrive.host.report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "place_id",
+    "lease",
+    "act_id",
+    "submission_number",
+    "queue_entry",
+    "queue_request_id",
+    "previous_queue_entry",
+    "cause",
+    "at"
+  ],
+  "properties": {
+    "place_id": {
+      "$ref": "shared.schema.json#/$defs/place_id",
+      "description": "The place, by its id in flume's store."
+    },
+    "lease": {
+      "$ref": "shared.schema.json#/$defs/lease_or_none",
+      "description": "The launch and the number of the lease that the place runs under, or null for a place that no lease gave."
+    },
+    "act_id": {
+      "$ref": "shared.schema.json#/$defs/act_id",
+      "description": "The act that submitted it."
+    },
+    "submission_number": {
+      "$ref": "shared.schema.json#/$defs/int",
+      "description": "The submission's number in its place, from 1."
+    },
+    "queue_entry": {
+      "$ref": "shared.schema.json#/$defs/entry_id_or_none",
+      "description": "The merge queue's entry, or null where it gave none yet."
+    },
+    "queue_request_id": {
+      "$ref": "shared.schema.json#/$defs/name_or_none",
+      "description": "The id of the request to the merge queue, or null where it gave none."
+    },
+    "previous_queue_entry": {
+      "$ref": "shared.schema.json#/$defs/entry_id_or_none",
+      "description": "The entry that this one follows, or null for the first."
+    },
+    "cause": {
+      "$ref": "shared.schema.json#/$defs/cause_id",
+      "description": "The id of what caused the event: a request, an act, another event, or a turn of flume's own."
+    },
+    "at": {
+      "$ref": "shared.schema.json#/$defs/time",
+      "description": "When it happened."
+    }
+  },
+  "examples": [
+    {
+      "place_id": "0af7651916cd43dd8448eb211c80319c",
+      "lease": null,
+      "act_id": "019b5401-0010-7a3c-9e21-4f0d6b7c8a91",
+      "submission_number": 1,
+      "queue_entry": "0193f0a2",
+      "queue_request_id": null,
+      "previous_queue_entry": null,
+      "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
+      "at": "2026-12-25T09:30:00Z"
+    }
+  ]
+}

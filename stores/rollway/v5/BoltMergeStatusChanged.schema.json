@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "The status of a bolt's merge changed",
+  "description": "The status of a request to merge a bolt changed, read from flume's store of the drive, so that Rollway's rules read it from the plan's own store. Its writer copies a status that changes what the rules can do: `canceled`, `merged`, `head-changed`, `rejected` or `failed`. The newest status of a request stands.",
+  "x-permission": "rollway.run",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["bolt", "launch", "request_number", "status", "words", "seq", "at"],
+  "properties": {
+    "bolt": { "description": "The bolt.", "$ref": "shared.schema.json#/$defs/id" },
+    "launch": {
+      "description": "The bolt's launch.",
+      "$ref": "shared.schema.json#/$defs/launch_id"
+    },
+    "request_number": { "$ref": "shared.schema.json#/$defs/request_number" },
+    "status": { "$ref": "shared.schema.json#/$defs/merge_status" },
+    "words": {
+      "description": "flume's words for the status, or null.",
+      "type": ["string", "null"],
+      "minLength": 1,
+      "maxLength": 8000
+    },
+    "seq": {
+      "description": "The number in flume's store of the drive of the `v9.MergeStatusChanged` that this was read from.",
+      "$ref": "shared.schema.json#/$defs/seq"
+    },
+    "at": { "description": "When the status changed.", "$ref": "shared.schema.json#/$defs/time" }
+  },
+  "examples": [
+    {
+      "bolt": "a2fd697b8fc88845934e3ac225cbf08d",
+      "launch": "lch-6791e0ed211b1408b6d9da87523872c6",
+      "request_number": 1,
+      "status": "canceled",
+      "words": null,
+      "seq": 122,
+      "at": "2026-12-24T11:26:00Z"
+    },
+    {
+      "bolt": "a2fd697b8fc88845934e3ac225cbf08d",
+      "launch": "lch-6791e0ed211b1408b6d9da87523872c6",
+      "request_number": 1,
+      "status": "head-changed",
+      "words": "The branch stands at f8e29370a232, and the request names 056c3fe5cfcb.",
+      "seq": 120,
+      "at": "2026-12-24T11:22:00Z"
+    }
+  ]
+}

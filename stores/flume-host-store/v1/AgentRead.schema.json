@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "What the last reading of an agent showed, so a restart goes on counting. Each time is null while the agent was not read so.",
+  "x-permission": "boomdrive.host.report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "place",
+    "run_id",
+    "resume",
+    "exited",
+    "quiet_since_at",
+    "asking_since_at",
+    "waiting_since_at",
+    "unread_since_at",
+    "own_work_since_at",
+    "unanswered_since_at",
+    "outlives_since_at",
+    "ended_quiet_at",
+    "cause",
+    "at"
+  ],
+  "properties": {
+    "place": {
+      "$ref": "shared.schema.json#/$defs/place_id",
+      "description": "The place, by its id in flume's store."
+    },
+    "run_id": {
+      "$ref": "shared.schema.json#/$defs/run_id",
+      "description": "The run."
+    },
+    "resume": {
+      "$ref": "shared.schema.json#/$defs/int",
+      "description": "Which resume of the run it was: 0 for its first session."
+    },
+    "exited": {
+      "$ref": "shared.schema.json#/$defs/exit_or_none",
+      "description": "How its process ended, or null while it runs."
+    },
+    "quiet_since_at": {
+      "$ref": "shared.schema.json#/$defs/time_or_none",
+      "description": "Since when it is quiet."
+    },
+    "asking_since_at": {
+      "$ref": "shared.schema.json#/$defs/time_or_none",
+      "description": "Since when it asks a person."
+    },
+    "waiting_since_at": {
+      "$ref": "shared.schema.json#/$defs/time_or_none",
+      "description": "Since when it waits."
+    },
+    "unread_since_at": {
+      "$ref": "shared.schema.json#/$defs/time_or_none",
+      "description": "Since when a part of it could not be read."
+    },
+    "own_work_since_at": {
+      "$ref": "shared.schema.json#/$defs/time_or_none",
+      "description": "Since when it waits on work of its own."
+    },
+    "unanswered_since_at": {
+      "$ref": "shared.schema.json#/$defs/time_or_none",
+      "description": "Since when it did not answer."
+    },
+    "outlives_since_at": {
+      "$ref": "shared.schema.json#/$defs/time_or_none",
+      "description": "Since when its processes run on after its end."
+    },
+    "ended_quiet_at": {
+      "$ref": "shared.schema.json#/$defs/time_or_none",
+      "description": "When it was read quiet after its end."
+    },
+    "cause": {
+      "$ref": "shared.schema.json#/$defs/cause_id",
+      "description": "The id of what caused the event: a request, an act, another event, or a turn of flume's own."
+    },
+    "at": {
+      "$ref": "shared.schema.json#/$defs/time",
+      "description": "When it happened."
+    }
+  },
+  "examples": [
+    {
+      "place": "0af7651916cd43dd8448eb211c80319c",
+      "run_id": "019b5405-0010-7a3c-9e21-4f0d6b7c8a91",
+      "resume": 0,
+      "exited": null,
+      "quiet_since_at": "2026-12-25T09:20:00Z",
+      "asking_since_at": null,
+      "waiting_since_at": null,
+      "unread_since_at": null,
+      "own_work_since_at": null,
+      "unanswered_since_at": null,
+      "outlives_since_at": null,
+      "ended_quiet_at": null,
+      "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
+      "at": "2026-12-25T09:30:00Z"
+    },
+    {
+      "place": "0af7651916cd43dd8448eb211c80319c",
+      "run_id": "019b5405-0010-7a3c-9e21-4f0d6b7c8a91",
+      "resume": 0,
+      "exited": {
+        "code": 0,
+        "signal": null,
+        "kind": "code",
+        "at": "2026-12-25T09:29:00Z"
+      },
+      "quiet_since_at": null,
+      "asking_since_at": null,
+      "waiting_since_at": null,
+      "unread_since_at": null,
+      "own_work_since_at": null,
+      "unanswered_since_at": null,
+      "outlives_since_at": null,
+      "ended_quiet_at": null,
+      "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
+      "at": "2026-12-25T09:30:00Z"
+    },
+    {
+      "place": "0af7651916cd43dd8448eb211c80319c",
+      "run_id": "019b5405-0010-7a3c-9e21-4f0d6b7c8a91",
+      "resume": 0,
+      "exited": {
+        "code": null,
+        "signal": null,
+        "kind": "rebooted",
+        "at": "2026-12-25T09:29:00Z"
+      },
+      "quiet_since_at": null,
+      "asking_since_at": null,
+      "waiting_since_at": null,
+      "unread_since_at": null,
+      "own_work_since_at": null,
+      "unanswered_since_at": null,
+      "outlives_since_at": null,
+      "ended_quiet_at": null,
+      "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
+      "at": "2026-12-25T09:30:00Z"
+    }
+  ]
+}

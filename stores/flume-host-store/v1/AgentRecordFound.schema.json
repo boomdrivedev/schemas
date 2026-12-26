@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "The record that an agent keeps of its own session was found.",
+  "x-permission": "boomdrive.host.report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["place", "run_id", "resume", "record_path", "cause", "at"],
+  "properties": {
+    "place": {
+      "$ref": "shared.schema.json#/$defs/place_id",
+      "description": "The place, by its id in flume's store."
+    },
+    "run_id": {
+      "$ref": "shared.schema.json#/$defs/run_id",
+      "description": "The run."
+    },
+    "resume": {
+      "$ref": "shared.schema.json#/$defs/int",
+      "description": "Which resume of the run it was: 0 for its first session."
+    },
+    "record_path": {
+      "$ref": "shared.schema.json#/$defs/host_path",
+      "description": "The record's path."
+    },
+    "cause": {
+      "$ref": "shared.schema.json#/$defs/cause_id",
+      "description": "The id of what caused the event: a request, an act, another event, or a turn of flume's own."
+    },
+    "at": {
+      "$ref": "shared.schema.json#/$defs/time",
+      "description": "When it happened."
+    }
+  },
+  "examples": [
+    {
+      "place": "0af7651916cd43dd8448eb211c80319c",
+      "run_id": "019b5405-0010-7a3c-9e21-4f0d6b7c8a91",
+      "resume": 0,
+      "record_path": "/work/records/0193f0a2.jsonl",
+      "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
+      "at": "2026-12-25T09:30:00Z"
+    }
+  ]
+}

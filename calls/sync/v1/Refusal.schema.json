@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "A connect or a call refused for the facts it carries.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "refused",
+    "words"
+  ],
+  "properties": {
+    "refused": {
+      "description": "The check that refused it: `facts`, facts that do not read as `HostFacts`, `size`, facts past 2,048 bytes, or `host`, facts that name another host than the cloud holds the caller as.",
+      "type": "string",
+      "enum": [
+        "facts",
+        "size",
+        "host"
+      ]
+    },
+    "words": {
+      "description": "Why, in words for a person.",
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "examples": [
+    {
+      "refused": "size",
+      "words": "a host's facts are at most 2,048 bytes of JSON, and these are 2,300"
+    },
+    {
+      "refused": "host",
+      "words": "these facts name the host deneb, and the cloud holds this host as vega; give the name it attached under"
+    }
+  ]
+}

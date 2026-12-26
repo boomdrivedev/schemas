@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$comment": "The definitions that version 9's events share: the ids of a place, a question and a move, each of the form version 1 gives it, and a delivery's key, a reader, the way a delivery was handed over and a time, each as weir-delivery reads it (weir-delivery-alone-spells-a-deliverys-records).",
+  "$comment": "The definitions that version 9's events share: the ids of a place, a question and a move, each of the form version 1 gives it, and a delivery's key, a reader, the way a delivery was handed over and a time, each as weir-delivery reads it (weir-delivery-alone-spells-a-deliverys-records); a launch's id, a lease and a place's end, as versions 7, 8 and 1 have them; a commit; and a request to merge with its status.",
   "$defs": {
     "place_id": {
       "description": "A place's id in flume's store: the 32 hexadecimal digits of its launch's trace.",
@@ -36,6 +36,54 @@
       "description": "A moment, in RFC 3339 with its offset, kept as written.",
       "type": "string",
       "format": "date-time"
+    },
+    "launch_id": {
+      "description": "A launch's id, as planning gives it.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "lease": {
+      "description": "The launch and the number of the lease that a place runs under, or null for a place that no lease gave.",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["launch", "number"],
+      "properties": {
+        "launch": {
+          "description": "The lease's launch, by the id planning gives it.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "number": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      }
+    },
+    "ended": {
+      "description": "Why a place's work ended: its submission landed, it was dropped, it was done, or its launch made no place.",
+      "type": "string",
+      "enum": ["landed", "dropped", "done", "refused"]
+    },
+    "revision": {
+      "description": "A commit, by its full id as sluice names it: 40 hexadecimal digits for SHA-1, or 64 for SHA-256.",
+      "type": "string",
+      "pattern": "^([0-9a-f]{40}|[0-9a-f]{64})$"
+    },
+    "request_number": {
+      "description": "The number of a request to merge a bolt's branch, from 1 for each launch of the bolt. A request made again under its number is the same request.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "merge_status": {
+      "description": "The status of a request to merge a branch. `queued`: the branch is in the merge queue. `canceled`: the request was canceled before it merged. `merged`: the merge came before the cancel. `blocked`: nothing was queued, since a place on the branch has not ended. `head-changed`: nothing was queued, since the branch stands at another commit than the request names. `rejected`: nothing was queued, for the reason that the event gives. `failed`: the merge conflicted or failed, and its fixes are past their bound.",
+      "type": "string",
+      "enum": ["queued", "canceled", "merged", "blocked", "head-changed", "rejected", "failed"]
     }
   }
 }

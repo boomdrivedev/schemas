@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A trigger from another store's event",
+  "description": "A trigger is an event of another store of the drive that makes a source run at once, such as a channel's move in timber's store or a send of notes in Boom's. The cloud makes this event, and no host and no member writes it. It is no capture and needs no answer. One event of a store is a trigger once, by `store` and `number`: a second event of the same two adds nothing. A trigger proves nothing of what it names: a reader asks the named store.",
+  "$comment": "Skippable: a reader that passes over a trigger starts an update later, by its own schedule, and gets nothing wrong.",
+  "x-permission": "boomdrive.triggers.write",
+  "x-skippable": true,
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["store", "number", "event"],
+  "properties": {
+    "store": {
+      "description": "The id of the store that the trigger came from, `<tool>_<drive>`. A store that starts over has another id, and can number its events from 1 again.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]{0,31}_[A-Za-z0-9_-]+$"
+    },
+    "number": {
+      "description": "The event's number in that store.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "event": {
+      "description": "The event's full name, as that store's schema gives it.",
+      "type": "string",
+      "pattern": "^v[1-9][0-9]*\\.[A-Z][A-Za-z0-9]*$"
+    },
+    "repository": {
+      "description": "The repository that the event names, as the event gives it. Left out where the event names none.",
+      "type": "string",
+      "minLength": 1
+    },
+    "component": {
+      "description": "The component that the event names, as the event gives it. Left out where the event names none.",
+      "type": "string",
+      "minLength": 1
+    },
+    "channel": {
+      "description": "The channel that the event names, as the event gives it. Left out where the event names none.",
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "examples": [
+    {
+      "store": "timber_7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "number": 4182,
+      "event": "v1.Promoted",
+      "repository": "acme/site",
+      "component": "site",
+      "channel": "beta"
+    },
+    {
+      "store": "boom_7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "number": 311,
+      "event": "v1.Sent"
+    }
+  ]
+}

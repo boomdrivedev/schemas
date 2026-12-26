@@ -26,5 +26,9 @@
   {
     "version": 7,
     "mark": "stable"
+  },
+  {
+    "version": 8,
+    "mark": "beta"
   }
 ]

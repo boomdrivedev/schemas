@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A first key signed at a visit",
+  "description": "A member's first key in the account's ledger, which the ledger's object writes at the member's first visit to the account, where it holds no key of theirs, and no client pushes: the member, the passkey's credential, its key in OpenSSH's form, when the sign-in of the visit was made, the passkey's own signature, and when it was written. The passkey stands for the member in another of their ledgers, and its signature is in `timber-key`, over a message of the domain's digest and the member, so every copy checks it again. It opens the member's chain of key events.",
+  "x-permission": "boomdrive.read",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "member",
+    "credential",
+    "key",
+    "signedIn",
+    "signature",
+    "at"
+  ],
+  "properties": {
+    "member": {
+      "description": "The member whose first key it is, who asked for it.",
+      "$ref": "shared.schema.json#/$defs/member"
+    },
+    "credential": {
+      "description": "The passkey's credential id.",
+      "$ref": "shared.schema.json#/$defs/credential"
+    },
+    "key": {
+      "description": "The passkey's public key in OpenSSH's form, its application the relying party that made it.",
+      "$ref": "shared.schema.json#/$defs/passkey_key"
+    },
+    "signedIn": {
+      "description": "When the member's sign-in of the visit was made.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "signature": {
+      "description": "The passkey's signature at the visit: an `sshsig` in `timber-key` by the event's key over the lines `timber-key/1`, `first-key`, the domain's digest and the member, which is the key's proof.",
+      "$ref": "shared.schema.json#/$defs/sshsig"
+    },
+    "at": {
+      "description": "When the first key was written.",
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "examples": [
+    {
+      "member": "mbr-2c4e6a8b-1d3f-4a5b-8c7d-9e0f1a2b3c4d",
+      "credential": "FOuyfqjh0Yx0Oce6jKRkrA",
+      "key": "sk-ecdsa-sha2-nistp256@openssh.com AAAAInNrLWVjZHNhLXNoYTItbmlzdHAyNTZAb3BlbnNzaC5jb20AAAAIbmlzdHAyNTYAAABBBEPylJdOgbUmzYZfjBG1YFo7m1W3qQV174rH2MvhXBem6APaIeojNSWG/G1ENLfuzefoxIqaFZ6ANPFX0kQgjlgAAAARYXBwLmJvb21kcml2ZS5kZXY=",
+      "signedIn": "2026-12-12T11:02:00Z",
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAIwAAAAic2stZWNkc2Etc2hhMi1uaXN0cDI1NkBvcGVuc3NoLmNvbQ\nAAAAhuaXN0cDI1NgAAAEEEQ/KUl06BtSbNhl+MEbVgWjubVbepBXXvisfYy+FcF6boA9oh\n6iM1JYb8bUQ0t+7N5+jEipoVnoA08VfSRCCOWAAAABFhcHAuYm9vbWRyaXZlLmRldgAAAA\np0aW1iZXIta2V5AAAAAAAAAAZzaGE1MTIAAAGMAAAAK3dlYmF1dGhuLXNrLWVjZHNhLXNo\nYTItbmlzdHAyNTZAb3BlbnNzaC5jb20AAABIAAAAIH67TgVWJtwfEF7wyBbYWk++3C+2GX\nKWWkg42myVFHdNAAAAIG2qvYWclV3NYEs5In3IU84nwOhd6NUX9+G9bbej5sovBQAAAAAA\nAAAZaHR0cHM6Ly9hcHAuYm9vbWRyaXZlLmRldgAAAOd7InR5cGUiOiJ3ZWJhdXRobi5nZX\nQiLCJjaGFsbGVuZ2UiOiJVMU5JVTBsSEFBQUFDblJwYldKbGNpMXJaWGtBQUFBQUFBQUFC\nbk5vWVRVeE1nQUFBRUFJN0FyWjJITUxTVHl1aDlqb3hCVWNRZGFQXzM0NTliNnZXUmY5bG\nJ3TTNrTzVyQVNhR0ZkTVhoQ01KdUZrcXE0VTZFYXJPRkF3SlgzZHVkQlg3MExHIiwib3Jp\nZ2luIjoiaHR0cHM6Ly9hcHAuYm9vbWRyaXZlLmRldiIsImNyb3NzT3JpZ2luIjpmYWxzZX\n0AAAAA\n-----END SSH SIGNATURE-----\n",
+      "at": "2026-12-12T11:05:00Z"
+    },
+    {
+      "member": "mbr-7b5d3f1e-9c8a-4b6d-a2e4-6f8091a2b3c4",
+      "credential": "lAPm5pYjJl41feeiYagIqw",
+      "key": "sk-ecdsa-sha2-nistp256@openssh.com AAAAInNrLWVjZHNhLXNoYTItbmlzdHAyNTZAb3BlbnNzaC5jb20AAAAIbmlzdHAyNTYAAABBBAa3xl4Wm0icXRtqjEV9tPRvXH1A/lzMo1qCtwudgmsBR9oneg4znougSRrXfZYv4NHPulaPtuRrZqUjsk5Ebu0AAAARYXBwLmJvb21kcml2ZS5kZXY=",
+      "signedIn": "2026-12-12T11:20:00Z",
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAIwAAAAic2stZWNkc2Etc2hhMi1uaXN0cDI1NkBvcGVuc3NoLmNvbQ\nAAAAhuaXN0cDI1NgAAAEEEBrfGXhabSJxdG2qMRX209G9cfUD+XMyjWoK3C52CawFH2id6\nDjOei6BJGtd9li/g0c+6Vo+25GtmpSOyTkRu7QAAABFhcHAuYm9vbWRyaXZlLmRldgAAAA\np0aW1iZXIta2V5AAAAAAAAAAZzaGE1MTIAAAGNAAAAK3dlYmF1dGhuLXNrLWVjZHNhLXNo\nYTItbmlzdHAyNTZAb3BlbnNzaC5jb20AAABJAAAAICDHqE15WgRKFkSgkEJn0I3y3DTczx\npJtKVtJypC/dpfAAAAIQDZ21yRhYnPS5SOAUjHmsAbfaI/fBYagXx2n+I7ZZSwOwUAAAAA\nAAAAGWh0dHBzOi8vYXBwLmJvb21kcml2ZS5kZXYAAADneyJ0eXBlIjoid2ViYXV0aG4uZ2\nV0IiwiY2hhbGxlbmdlIjoiVTFOSVUwbEhBQUFBQ25ScGJXSmxjaTFyWlhrQUFBQUFBQUFB\nQm5Ob1lUVXhNZ0FBQUVDeFZGTGpIdlVTSEZLNHY0dVN3b2RBMUJnZEZsZWxpaXlxaHpTU3\npBNnR2UExoOG5RcU9JdnVHQWRPWVFXMElkZ1FVbWJsRWV0RG5EcnR4WE81R0hteiIsIm9y\naWdpbiI6Imh0dHBzOi8vYXBwLmJvb21kcml2ZS5kZXYiLCJjcm9zc09yaWdpbiI6ZmFsc2\nV9AAAAAA==\n-----END SSH SIGNATURE-----\n",
+      "at": "2026-12-12T11:21:30Z"
+    }
+  ]
+}

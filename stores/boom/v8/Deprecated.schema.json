@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Versions deprecated",
+  "description": "A person took one or more accepted versions of claims of any kind out of force by one signed act, all of them or none, with a reason and nothing in their place. A person's key signs it. Its `signed` holds the entry that `shared.schema.json#/$defs/deprecated_entry` describes.",
+  "x-permission": "boomdrive.host.report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["signed", "signature", "blobs"],
+  "properties": {
+    "signed": {
+      "$ref": "shared.schema.json#/$defs/signed"
+    },
+    "signature": {
+      "$ref": "shared.schema.json#/$defs/signature"
+    },
+    "blobs": {
+      "$ref": "shared.schema.json#/$defs/blobs"
+    },
+    "files": {
+      "$ref": "shared.schema.json#/$defs/files"
+    }
+  },
+  "examples": [
+    {
+      "signed": "{\"format\":\"boom-entry/1\",\"act\":\"deprecated\",\"at\":1766361960,\"rules\":11,\"actor\":{\"person\":\"ada\"},\"read_up_to\":{\"number\":6,\"head\":\"4f1c0a7be2d9836c5a1e0f9b8d7c6a5b4e3f2a1d0c9b8a7f6e5d4c3b2a1f0e9d\"},\"signers_last_act\":\"7675f05da282bc0eb3cc35a3f4cb158dd10d8d138ebf1991c17f286c7a8fb043\",\"versions\":[{\"name\":\"checkout-and-the-shop-kernel-share-money\",\"version\":\"b05e7d3a9c42\"}],\"reason\":\"The two teams became one.\"}",
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrNhG94BoenObRS0wFt1dSqht2c\nOpHp5d4yP/fPiAvGUAAAAEYm9vbQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQyNTUx\nOQAAAEDTj+AXt4jaYhAOqxVkbPN6YU3u0yG18H92Cj9BqAmiA9UKpxL48/wt7OY5+i2two\nLKKjicrdMy023Nb2OwEVgB\n-----END SSH SIGNATURE-----\n",
+      "blobs": [],
+      "files": []
+    },
+    {
+      "signed": "{\"format\":\"boom-entry/1\",\"act\":\"deprecated\",\"at\":1766362020,\"rules\":11,\"actor\":{\"person\":\"ada\"},\"read_up_to\":{\"number\":7,\"head\":\"4f1c0a7be2d9836c5a1e0f9b8d7c6a5b4e3f2a1d0c9b8a7f6e5d4c3b2a1f0e9d\"},\"signers_last_act\":\"7675f05da282bc0eb3cc35a3f4cb158dd10d8d138ebf1991c17f286c7a8fb043\",\"versions\":[{\"name\":\"catalog\",\"version\":\"2f6a8c0e4b17\"},{\"name\":\"price\",\"version\":\"c81d4f6a0e35\"},{\"name\":\"checkout-conforms-to-catalogs-prices\",\"version\":\"4e9b0d7c2a16\"}],\"reason\":\"The shop buys its catalog from a supplier now.\"}",
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrNhG94BoenObRS0wFt1dSqht2c\nOpHp5d4yP/fPiAvGUAAAAEYm9vbQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQyNTUx\nOQAAAEDTj+AXt4jaYhAOqxVkbPN6YU3u0yG18H92Cj9BqAmiA9UKpxL48/wt7OY5+i2two\nLKKjicrdMy023Nb2OwEVgB\n-----END SSH SIGNATURE-----\n",
+      "blobs": [],
+      "files": []
+    }
+  ]
+}

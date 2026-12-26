@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "A place was launched: the id that its caller gave the launch, its name, its kind's identity, its repository, its branch and base, when it was launched, the stream its agents run in and its priority at the launch. A place launches once, whoever launched it.",
+  "x-permission": "boomdrive.host.report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "place",
+    "lease",
+    "name",
+    "kind",
+    "repository",
+    "branch",
+    "base",
+    "launched_at",
+    "stream",
+    "priority"
+  ],
+  "properties": {
+    "place": { "$ref": "shared.schema.json#/$defs/place_id" },
+    "launch": {
+      "description": "The id that the caller gave the launch, or null or left out where it gave none. Under a lease it is the lease's launch, so that a reader finds a launch's place by this property alone.",
+      "type": ["string", "null"],
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "lease": { "$ref": "shared.schema.json#/$defs/lease" },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "kind": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "The kind's identity as its source spells it, `<source>/<name>@<version>`."
+    },
+    "repository": {
+      "type": ["string", "null"],
+      "maxLength": 200,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*/[A-Za-z0-9_.-]+$",
+      "description": "The repository by its `owner/name` on its forge alone, or null where its clone has no forge origin."
+    },
+    "branch": {
+      "type": "string",
+      "maxLength": 300,
+      "description": "The place's branch, or empty for a standing role's place, which works on no branch of its own."
+    },
+    "base": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "launched_at": {
+      "$ref": "shared.schema.json#/$defs/time",
+      "description": "The launch's time."
+    },
+    "stream": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "The name of the stream the place's agents run in, fixed at the launch."
+    },
+    "priority": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991,
+      "description": "The place's priority at the launch. A higher priority starts first, and a priority may be below zero."
+    }
+  },
+  "examples": [
+    {
+      "place": "0e561532132caa1b2c99273b1a7167e0",
+      "launch": "lch-6791e0ed211b1408b6d9da87523872c6",
+      "lease": { "launch": "lch-6791e0ed211b1408b6d9da87523872c6", "number": 1 },
+      "name": "orders-exported-as-csv",
+      "kind": "acme/bolt@1",
+      "repository": "acme/site",
+      "branch": "bolt/orders-exported-as-csv",
+      "base": "main",
+      "launched_at": "2026-12-24T09:00:00Z",
+      "stream": "default",
+      "priority": 0
+    },
+    {
+      "place": "0e03403b5f6e619b4068f109652f4e5f",
+      "launch": "lch-7034704878bf24b504bbad616e392bb4",
+      "lease": { "launch": "lch-7034704878bf24b504bbad616e392bb4", "number": 1 },
+      "name": "write-the-rows",
+      "kind": "flume/change@1",
+      "repository": "acme/site",
+      "branch": "change/write-the-rows",
+      "base": "bolt/orders-exported-as-csv",
+      "launched_at": "2026-12-24T09:02:00Z",
+      "stream": "default",
+      "priority": 0
+    },
+    {
+      "place": "0ef0986551865893a466aee751f907ec",
+      "launch": "lch-9ff5ace8b34aa3f1a6b413bf3caaae5b",
+      "lease": { "launch": "lch-9ff5ace8b34aa3f1a6b413bf3caaae5b", "number": 1 },
+      "name": "name-each-column",
+      "kind": "flume/change@1",
+      "repository": "acme/site",
+      "branch": "change/name-each-column",
+      "base": "bolt/orders-exported-as-csv",
+      "launched_at": "2026-12-24T10:00:00Z",
+      "stream": "default",
+      "priority": 0
+    },
+    {
+      "place": "d5b65947a8272bd63b29b3b571c5fdab",
+      "launch": "lch-d61ee6289bc8b6f7c80277f9c2c4475e",
+      "lease": { "launch": "lch-d61ee6289bc8b6f7c80277f9c2c4475e", "number": 1 },
+      "name": "name-each-column",
+      "kind": "flume/change@1",
+      "repository": "acme/site",
+      "branch": "change/name-each-column",
+      "base": "bolt/orders-exported-as-csv",
+      "launched_at": "2026-12-24T10:25:00Z",
+      "stream": "default",
+      "priority": 0
+    },
+    {
+      "place": "ec876e00580f184cc2e4d625f196e5e4",
+      "launch": "lch-3c6a2c164f26abc87b344eeb6b9a0a02",
+      "lease": null,
+      "name": "fix-the-footer",
+      "kind": "flume/chore@1",
+      "repository": "acme/site",
+      "branch": "chore/fix-the-footer",
+      "base": "main",
+      "launched_at": "2026-12-24T13:31:00Z",
+      "stream": "default",
+      "priority": 0
+    },
+    {
+      "place": "e4a726d98ec0b7e177701fe3ea620022",
+      "launch": null,
+      "lease": null,
+      "name": "read-an-empty-order",
+      "kind": "flume/fix@1",
+      "repository": "acme/site",
+      "branch": "fix/read-an-empty-order",
+      "base": "main",
+      "launched_at": "2026-12-24T12:00:00Z",
+      "stream": "default",
+      "priority": 0
+    }
+  ]
+}

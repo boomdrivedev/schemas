@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "The hosts connected to a store now, one line for each host.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "store",
+    "hosts"
+  ],
+  "properties": {
+    "store": {
+      "description": "The store's id, as the ask named it.",
+      "$ref": "shared.schema.json#/$defs/store"
+    },
+    "hosts": {
+      "description": "Each host with an open socket whose last automatic reply is at most 30 seconds old, by the newest such socket, ordered by its name.",
+      "type": "array",
+      "items": {
+        "description": "A connected host: its facts, and when it was last seen.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "host",
+          "signer",
+          "signer_key_fingerprint",
+          "platforms",
+          "free_cpu_cores",
+          "free_memory_bytes",
+          "is_draining",
+          "unpushable_repositories",
+          "last_seen_at"
+        ],
+        "properties": {
+          "host": {
+            "$ref": "shared.schema.json#/$defs/host"
+          },
+          "signer": {
+            "$ref": "shared.schema.json#/$defs/signer"
+          },
+          "signer_key_fingerprint": {
+            "$ref": "shared.schema.json#/$defs/signer_key_fingerprint"
+          },
+          "platforms": {
+            "$ref": "shared.schema.json#/$defs/platforms"
+          },
+          "free_cpu_cores": {
+            "$ref": "shared.schema.json#/$defs/free_cpu_cores"
+          },
+          "free_memory_bytes": {
+            "$ref": "shared.schema.json#/$defs/free_memory_bytes"
+          },
+          "is_draining": {
+            "$ref": "shared.schema.json#/$defs/is_draining"
+          },
+          "unpushable_repositories": {
+            "$ref": "shared.schema.json#/$defs/unpushable_repositories"
+          },
+          "last_seen_at": {
+            "description": "The time of its socket's last automatic reply, in RFC 3339.",
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "store": "sluice_7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "hosts": [
+        {
+          "host": "deneb",
+          "signer": "deneb",
+          "signer_key_fingerprint": "SHA256:FLERNAwV33Oo5uEsZVW5xjK2hOWcWg0ZAiBHpvY7/XM",
+          "platforms": [
+            "aarch64-darwin"
+          ],
+          "free_cpu_cores": 6,
+          "free_memory_bytes": 17179869184,
+          "is_draining": false,
+          "unpushable_repositories": [],
+          "last_seen_at": "2026-12-26T09:40:05.000Z"
+        },
+        {
+          "host": "vega",
+          "signer": null,
+          "signer_key_fingerprint": null,
+          "platforms": [
+            "x86_64-linux",
+            "aarch64-linux"
+          ],
+          "free_cpu_cores": 0.5,
+          "free_memory_bytes": 0,
+          "is_draining": true,
+          "unpushable_repositories": [
+            "acme/shop"
+          ],
+          "last_seen_at": "2026-12-26T09:39:58.412Z"
+        }
+      ]
+    },
+    {
+      "store": "sluice_7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "hosts": []
+    }
+  ]
+}

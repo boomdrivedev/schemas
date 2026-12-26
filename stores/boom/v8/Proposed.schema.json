@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A version proposed, with its relationship's equals or sides",
+  "description": "An agent or a person proposed a version of a claim of any kind. A claim of the kind `relationship` names two equals, or an upstream and a downstream side with the roles of each, and the terms that cross it with the context that defines each, in `relationship`. A claim of the kind `example` shows one thing, and may name its picture in `images`. A claim of the kind `context` may hold its `testing_tier` and its `planning_tier`. A claim may supersede one or more accepted claims, each with its reason, in `supersedes`. Where a flume place proposed the version, its entry carries the place's correlation id in `correlation`, one opaque value, apart from its origin. The event carries the body that the entry names first and lists the files that it names first. Its `signed` holds the entry that `shared.schema.json#/$defs/proposed_entry` describes.",
+  "x-permission": "boomdrive.host.report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["signed", "signature", "blobs"],
+  "properties": {
+    "signed": {
+      "$ref": "shared.schema.json#/$defs/signed"
+    },
+    "signature": {
+      "$ref": "shared.schema.json#/$defs/signature"
+    },
+    "blobs": {
+      "$ref": "shared.schema.json#/$defs/blobs"
+    },
+    "files": {
+      "$ref": "shared.schema.json#/$defs/files"
+    }
+  },
+  "examples": [
+    {
+      "signed": "{\"format\":\"boom-entry/1\",\"act\":\"proposed\",\"at\":1766361600,\"rules\":10,\"actor\":{\"agent\":{\"provenance\":\"flume place elaboration--the-shops-contexts, propose stage, session 4b7d20e6\"}},\"correlation\":\"8c1f5a9e3b7d42069e4c7a1b5d8f0e36\",\"claim\":{\"name\":\"checkout-conforms-to-catalogs-prices\",\"kind\":\"relationship\",\"version\":\"4e9b0d7c2a16\",\"base\":null,\"statement\":\"Catalog publishes each price in one way for every context, and checkout charges it as published.\",\"body\":null,\"source\":[\"checkout-charges-the-published-price@7a3c5e1f9b20\"],\"relationship\":{\"pattern\":\"open_host_service\",\"upstream\":{\"context\":\"catalog@2f6a8c0e4b17\",\"roles\":[\"open_host_service\",\"published_language\"]},\"downstream\":{\"context\":\"checkout@51f7d3e8a2c6\",\"roles\":[\"conformist\"]},\"terms\":[{\"term\":\"price@c81d4f6a0e35\",\"context\":\"catalog@2f6a8c0e4b17\"}]}},\"attach\":{\"repositories\":[\"shop\"]}}",
+      "signature": null,
+      "blobs": [],
+      "files": []
+    },
+    {
+      "signed": "{\"format\":\"boom-entry/1\",\"act\":\"proposed\",\"at\":1766361660,\"rules\":10,\"actor\":{\"agent\":{\"provenance\":\"run-8\"}},\"claim\":{\"name\":\"checkout-and-the-shop-kernel-share-money\",\"kind\":\"relationship\",\"version\":\"b05e7d3a9c42\",\"base\":null,\"statement\":\"Checkout and the shop kernel own the words for money and customers together, and change them only together.\",\"body\":null,\"relationship\":{\"pattern\":\"shared_kernel\",\"contexts\":[\"checkout@51f7d3e8a2c6\",\"shop-kernel@0d9e6b3f7a58\"],\"terms\":[{\"term\":\"money@a2f70c5e8d14\",\"context\":\"shop-kernel@0d9e6b3f7a58\"},{\"term\":\"customer@6e1b9d4c3f07\",\"context\":\"shop-kernel@0d9e6b3f7a58\"}]}},\"attach\":{\"repositories\":[\"shop\"]}}",
+      "signature": null,
+      "blobs": [],
+      "files": []
+    },
+    {
+      "signed": "{\"format\":\"boom-entry/1\",\"act\":\"proposed\",\"at\":1766361720,\"rules\":10,\"actor\":{\"agent\":{\"provenance\":\"run-8\"}},\"claim\":{\"name\":\"a-price-is-held-in-cents\",\"kind\":\"decision\",\"version\":\"f3c8a1d6e950\",\"base\":null,\"statement\":\"A price is held as a whole number of cents.\",\"body\":null,\"origin\":[{\"git\":{\"repository\":\"shop\",\"commit\":\"3d9e1a7c5b2f4e6d8a0c1b3e5f7a9d2c4e6b8f01\",\"path\":\"design/prices.md\"}}]},\"attach\":{\"repositories\":[\"shop\"]}}",
+      "signature": null,
+      "blobs": [],
+      "files": []
+    },
+    {
+      "signed": "{\"format\":\"boom-entry/1\",\"act\":\"proposed\",\"at\":1766361780,\"rules\":11,\"actor\":{\"agent\":{\"provenance\":\"run-8\"}},\"claim\":{\"name\":\"a-refund-goes-back-through-payments\",\"kind\":\"example\",\"version\":\"9d40c7e2b815\",\"base\":null,\"statement\":\"How a charge and its refund pass between orders and payments.\",\"body\":\"89161192b1f2c49e5914b5fae2c470ff60cf97d9b6b60593c2018dc3a84577e1\",\"images\":[\"2346383793aba1ba8473e53b24dd530b0417a310b4d2e2710fa362a9a176d92b\"]},\"attach\":{\"repositories\":[\"shop\"]}}",
+      "signature": null,
+      "blobs": [
+        {
+          "fingerprint": "89161192b1f2c49e5914b5fae2c470ff60cf97d9b6b60593c2018dc3a84577e1",
+          "bytes": "YGBgZDIKb3JkZXJzOiBPcmRlcnMKcGF5bWVudHM6IFBheW1lbnRzCm9yZGVycyAtPiBwYXltZW50czogY2hhcmdlCnBheW1lbnRzIC0+IG9yZGVyczogcmVmdW5kCmBgYAo="
+        }
+      ],
+      "files": [
+        {
+          "fingerprint": "2346383793aba1ba8473e53b24dd530b0417a310b4d2e2710fa362a9a176d92b",
+          "size": 4096
+        }
+      ]
+    },
+    {
+      "signed": "{\"format\":\"boom-entry/1\",\"act\":\"proposed\",\"at\":1766361840,\"rules\":11,\"actor\":{\"agent\":{\"provenance\":\"run-8\"}},\"claim\":{\"name\":\"payments\",\"kind\":\"context\",\"version\":\"009eda12381d\",\"base\":null,\"statement\":\"Payments charges a customer's card and refunds it.\",\"body\":null,\"paths\":[\"shop:src/payments/**\"],\"testing_tier\":\"critical\",\"planning_tier\":\"manual\"},\"attach\":{\"repositories\":[\"shop\"]}}",
+      "signature": null,
+      "blobs": [],
+      "files": []
+    },
+    {
+      "signed": "{\"format\":\"boom-entry/1\",\"act\":\"proposed\",\"at\":1766361900,\"rules\":11,\"actor\":{\"agent\":{\"provenance\":\"run-8\"}},\"claim\":{\"name\":\"refund-within-payment\",\"kind\":\"invariant\",\"version\":\"2191cdb625f6\",\"base\":\"5d1c3b2a9f8e\",\"statement\":\"A refund is never more than what is left of its payment.\",\"body\":null,\"supersedes\":[{\"claim\":\"no-refund-over-the-total@c9eb54c4520d\",\"reason\":\"It follows from this one.\"},{\"claim\":\"a-refund-names-its-payment@3f2a9c1d7e4b\",\"reason\":\"The payment bounds the refund, so each refund names it.\"}]},\"attach\":{\"repositories\":[\"shop\"]}}",
+      "signature": null,
+      "blobs": [],
+      "files": []
+    }
+  ]
+}
