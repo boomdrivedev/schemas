@@ -67,9 +67,10 @@
         "not_started",
         "executor_stopped",
         "host_went_silent",
-        "result_refused"
+        "result_refused",
+        "push_failed"
       ],
-      "description": "result_refused: the store took no result, for example since it was too large."
+      "description": "result_refused: the store took no result, for example since it was too large. push_failed: the checks ran and the push did not finish; the command's words are in error_message."
     },
     "error_message": {
       "type": [

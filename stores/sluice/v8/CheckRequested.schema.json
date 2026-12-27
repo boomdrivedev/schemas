@@ -72,6 +72,10 @@
       },
       "description": "What the name stands for at that commit; empty where no name was asked for."
     },
+    "run_again": {
+      "type": "boolean",
+      "description": "True: the check runs again although a pass of it stands, and its result never changes how its key reads."
+    },
     "source_branch": {
       "type": [
         "string",
@@ -107,6 +111,7 @@
         "cli:test-unit",
         "cli:test-seam"
       ],
+      "run_again": false,
       "source_branch": null,
       "launch_id": null,
       "requested_by": "flume"

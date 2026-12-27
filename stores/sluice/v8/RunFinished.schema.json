@@ -193,6 +193,13 @@
       ],
       "description": "The host that has the files, or null when the registry does."
     },
+    "files_pushed": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Whether the run pushed its files; null means that no result of the run names a file."
+    },
     "check_results": {
       "type": "array",
       "items": {
@@ -400,6 +407,7 @@
       "quarantine_list_error_message": null,
       "counts_toward_retry_limit": false,
       "file_host": "studio",
+      "files_pushed": true,
       "check_results": [
         {
           "check": "cli:test",
@@ -459,6 +467,7 @@
       "quarantine_list_error_message": "the store did not answer in 10 s",
       "counts_toward_retry_limit": false,
       "file_host": "studio",
+      "files_pushed": true,
       "check_results": [
         {
           "check": "cli:test",
