@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "What version 9's message shares: a kind as an entry of a host's lock records it.",
+  "$defs": {
+    "held_kind": {
+      "description": "One kind that a host holds, as an entry of its `flume.lock` records it: its identity, its hash, and the label its package declares, or null.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "hash",
+        "label"
+      ],
+      "properties": {
+        "kind": {
+          "description": "A kind by its identity, `<source>/<name>@<version>`: its source and name each one to 64 of ASCII letters, digits, `.`, `_` and `-`, and its version a positive whole number.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]{1,64}/[A-Za-z0-9._-]{1,64}@[1-9][0-9]{0,14}$"
+        },
+        "hash": {
+          "description": "The hash of the kind's package: `sha256:` and 64 lowercase hex digits.",
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "label": {
+          "description": "The kind's label, as its package declares it. Null where the package declares none, where the host holds no package at this hash, and where the label is longer than 64 characters.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 64
+        }
+      }
+    }
+  }
+}
