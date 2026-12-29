@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "description": "A change of the words of a question that the place still waits on, by the question's id: its words now, and when flume read them. A wait keeps its question while it is the same move, and its own words can change, as a failed readiness that fails again at another step.",
+  "description": "A change of the words of a question that the place still waits on, by the question's id: its words now, and when flume read them. A wait keeps its question while it is the same move, and its own words can change, as a failed readiness that fails again at another step. It is for a question with its text alone: a set never changes under its question's id, and a changed set is a new question.",
   "x-permission": "boomdrive.host.report",
   "type": "object",
   "additionalProperties": false,

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$comment": "The definitions that version 10's events share. `<type>_or_none` is `<type>` or null.",
+  "$comment": "The definitions that version 10's events share. A question's set and its answers are word for word as `formats/questions` holds them. `<type>_or_none` is `<type>` or null.",
   "$defs": {
     "account_on": {
       "description": "What changed its account: a stage's work that goes on, or a launch's next start.",
@@ -876,6 +876,532 @@
       "description": "What became of the work: it merged, it runs where the wait asks, it was dropped, it was sent back, its wait closed a circle of waits, or a newer answer replaced the wait.",
       "type": "string",
       "enum": ["merged", "runs", "dropped", "sent_back", "circle", "replaced"]
+    },
+    "set": {
+      "description": "What an agent asks a person at once: one part or more, answered together. A set never changes under its question's id: a changed set is a new question.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "questions"
+      ],
+      "properties": {
+        "questions": {
+          "description": "The set's parts, in the order in which they are asked.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/question"
+          }
+        },
+        "view": {
+          "description": "An artifact of the work, by its name there, such as mockups to pick from. It opens over the parts, and each part that it does not show stands below it.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        }
+      },
+      "examples": [
+        {
+          "questions": [
+            {
+              "id": "who",
+              "text": "Who may give a refund over £500?",
+              "answer": "one",
+              "options": [
+                {
+                  "id": "second",
+                  "label": "A second person",
+                  "detail": "Anyone else on support says yes first.",
+                  "writes": [
+                    {
+                      "claim": "how-a-refund-is-given",
+                      "paragraph": 1,
+                      "words": "Support can refund any order up to £500. Above £500, a second person on support says yes first."
+                    }
+                  ]
+                },
+                {
+                  "id": "lead",
+                  "label": "The team's lead",
+                  "detail": "The lead of support says yes first."
+                }
+              ],
+              "advice": {
+                "option": "second",
+                "why": "A second person is there on each shift, and the lead is not."
+              }
+            }
+          ]
+        },
+        {
+          "questions": [
+            {
+              "id": "days",
+              "text": "In which cases does a refund need a reason?",
+              "answer": "several",
+              "least": 1,
+              "most": 2,
+              "options": [
+                {
+                  "id": "late",
+                  "label": "A late refund",
+                  "detail": "More than 30 days after the order.",
+                  "writes": [
+                    {
+                      "claim": "a-late-refund-has-a-reason",
+                      "context": "refunds",
+                      "paragraph": 1,
+                      "words": "A refund more than 30 days after the order gives its reason."
+                    }
+                  ]
+                },
+                {
+                  "id": "high",
+                  "label": "A high refund",
+                  "detail": "Above £500."
+                },
+                {
+                  "id": "second",
+                  "label": "A second refund",
+                  "detail": "The order had one before."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "questions": [
+            {
+              "id": "limit",
+              "text": "Up to which sum does support refund alone?",
+              "answer": "number",
+              "least": 0,
+              "most": 1000,
+              "unit": "pounds",
+              "start": 500,
+              "writes": [
+                {
+                  "claim": "how-a-refund-is-given",
+                  "paragraph": 1,
+                  "words": "Support can refund any order up to £{number}."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "questions": [
+            {
+              "id": "told",
+              "text": "Is the customer told by mail?",
+              "answer": "one",
+              "options": [
+                {
+                  "id": "yes",
+                  "label": "By mail",
+                  "detail": "The mail goes out with the refund."
+                },
+                {
+                  "id": "no",
+                  "label": "On the page alone",
+                  "detail": "The order's page says it."
+                }
+              ]
+            },
+            {
+              "id": "from",
+              "text": "From which address does the mail come?",
+              "answer": "words",
+              "takes": "email",
+              "suggestions": [
+                {
+                  "text": "help@example.com",
+                  "from": "The footer of the shop's page"
+                }
+              ],
+              "only_if": {
+                "question": "told",
+                "option": "yes"
+              }
+            },
+            {
+              "id": "mail",
+              "text": "What does the mail say?",
+              "answer": "words",
+              "long": true,
+              "draft": "Your refund is on its way.",
+              "optional": true,
+              "only_if": {
+                "question": "told",
+                "option": "yes"
+              }
+            }
+          ]
+        },
+        {
+          "questions": [
+            {
+              "id": "page",
+              "text": "Which of the two pages do you want?",
+              "answer": "one",
+              "options": [
+                {
+                  "id": "a",
+                  "label": "The list",
+                  "detail": "Each refund on one line."
+                },
+                {
+                  "id": "b",
+                  "label": "The cards",
+                  "detail": "Each refund on a card."
+                }
+              ]
+            }
+          ],
+          "view": "refund-pages"
+        },
+        {
+          "questions": [
+            {
+              "text": "What is the street now?"
+            }
+          ]
+        }
+      ]
+    },
+    "question": {
+      "description": "One part of a set. Its text alone is a whole question, answered in words. The writer holds what the form cannot refuse: either each part of a set has an `id`, no two the same, or none has; `answer` and `takes` are each a word of its list, and a misspelled one goes back to who wrote it; `answer` stands beside the fields that belong to it; `least` is not above `most`; and `advice` and `only_if` name an option that is there.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text"
+      ],
+      "properties": {
+        "id": {
+          "description": "The part's name in its set, which its answer and another part's `only_if` name. Either each part of a set has one or none has.",
+          "$ref": "#/$defs/part_id"
+        },
+        "text": {
+          "description": "What is asked, in plain words. A page draws it as text, so a tag shows as it was written.",
+          "type": "string",
+          "minLength": 1
+        },
+        "answer": {
+          "description": "How a person answers the part. A part without it is answered in words.",
+          "$ref": "#/$defs/answer_kind"
+        },
+        "optional": {
+          "description": "True where the part can stay empty.",
+          "type": "boolean"
+        },
+        "options": {
+          "description": "For `one` and `several`, what the person can pick. None is picked beforehand, and the person can always use their own words.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/question_option"
+          }
+        },
+        "least": {
+          "description": "For `several`, the fewest options to pick. For `number`, the lowest number.",
+          "type": "number"
+        },
+        "most": {
+          "description": "For `several`, the most options to pick. For `number`, the highest number.",
+          "type": "number"
+        },
+        "takes": {
+          "description": "For `words`, what they are, in lowercase words joined by `_`: `email`, an email address, `link` or `date`. Any words where it is left out. The list can grow: a reader that does not know the word takes any words and checks nothing. The writer refuses a word that its list lacks, and names it.",
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-z0-9]+(_[a-z0-9]+)*$"
+        },
+        "long": {
+          "description": "For `words`, true where the answer takes more than one line.",
+          "type": "boolean"
+        },
+        "draft": {
+          "description": "For `words`, a text that the person changes. It is no answer until they send it.",
+          "$ref": "#/$defs/question_words"
+        },
+        "suggestions": {
+          "description": "For `words`, texts that the person can take, each with where it was found.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/suggestion"
+          }
+        },
+        "unit": {
+          "description": "For `number`, what is counted, such as `pounds` or `days`.",
+          "$ref": "#/$defs/question_words"
+        },
+        "start": {
+          "description": "For `number`, where the control stands at first. A number that the person did not set is no answer.",
+          "type": "number"
+        },
+        "only_if": {
+          "description": "The part is asked only once this option of another part is picked.",
+          "$ref": "#/$defs/only_if"
+        },
+        "writes": {
+          "description": "For `number`, what the design book holds after the answer. In its words, `{number}` stands where the number goes. The options of `one` and `several` each have their own.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/write"
+          }
+        },
+        "advice": {
+          "description": "The option that the writer would pick, with its reason. It is marked, and never picked beforehand.",
+          "$ref": "#/$defs/advice"
+        }
+      }
+    },
+    "answer_kind": {
+      "description": "How a person answers a part, in lowercase words joined by `_`: `words`, in words, `one`, by one option, `several`, by several, or `number`, by a number. Their own words are always possible. The list can grow: a reader that does not know the word shows the part's text and takes words, and shows each option that the part has as a line with its detail, to read and not to pick. It hides no part of the question for that, also none that waits on an option of this part, and the answer in own words counts. The writer refuses a word that its list lacks, and names it.",
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^[a-z0-9]+(_[a-z0-9]+)*$"
+    },
+    "question_option": {
+      "description": "One thing that the person can pick.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "detail"
+      ],
+      "properties": {
+        "id": {
+          "description": "The option's name in its part, which the answer holds.",
+          "$ref": "#/$defs/part_id"
+        },
+        "label": {
+          "description": "The option in a few words.",
+          "$ref": "#/$defs/question_words"
+        },
+        "detail": {
+          "description": "What picking it means, in one line.",
+          "$ref": "#/$defs/question_words"
+        },
+        "writes": {
+          "description": "What the design book holds once the person picks this. Left out where the words come after the answer.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/write"
+          }
+        }
+      }
+    },
+    "write": {
+      "description": "What one paragraph of a claim says after the answer.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "claim",
+        "paragraph",
+        "words"
+      ],
+      "properties": {
+        "claim": {
+          "description": "The claim, by its name alone.",
+          "type": "string",
+          "maxLength": 200,
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "context": {
+          "description": "The context of a claim that does not exist yet, by its name. Left out where the claim exists.",
+          "type": "string",
+          "maxLength": 200,
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "paragraph": {
+          "description": "The paragraph of the claim that the words replace, or that they are, from 1.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "words": {
+          "description": "The paragraph's words, whole, in Markdown as Boom keeps a claim's body.",
+          "$ref": "#/$defs/question_words"
+        }
+      }
+    },
+    "advice": {
+      "description": "The option that the writer would pick, and why.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "option",
+        "why"
+      ],
+      "properties": {
+        "option": {
+          "description": "The option, by its `id`.",
+          "$ref": "#/$defs/part_id"
+        },
+        "why": {
+          "description": "The reason, in plain words.",
+          "$ref": "#/$defs/question_words"
+        }
+      }
+    },
+    "suggestion": {
+      "description": "A text that the person can take.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text",
+        "from"
+      ],
+      "properties": {
+        "text": {
+          "description": "The text.",
+          "$ref": "#/$defs/question_words"
+        },
+        "from": {
+          "description": "Where it was found.",
+          "$ref": "#/$defs/question_words"
+        }
+      }
+    },
+    "only_if": {
+      "description": "What must be picked before a part is asked.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "question",
+        "option"
+      ],
+      "properties": {
+        "question": {
+          "description": "The other part of the same set, by its `id`.",
+          "$ref": "#/$defs/part_id"
+        },
+        "option": {
+          "description": "The option of that part, by its `id`.",
+          "$ref": "#/$defs/part_id"
+        }
+      }
+    },
+    "part_id": {
+      "description": "A part's or an option's name: lowercase letters `a` to `z` and digits, in words joined by one hyphen, 64 characters at most.",
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "question_words": {
+      "description": "Words for a person to read, as plain text. A page draws them as text, so a tag shows as it was written.",
+      "type": "string",
+      "minLength": 1
+    },
+    "answers": {
+      "description": "A person's answer to a set, whole: what they gave for each part, by the part's `id`. A part with no `id` answers under its place in the set, from 1, so a question with its text alone answers under `1`. A part that they left empty has no entry.",
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/answer"
+      },
+      "examples": [
+        {
+          "who": {
+            "options": [
+              "second"
+            ]
+          }
+        },
+        {
+          "days": {
+            "options": [
+              "late",
+              "high"
+            ],
+            "words": "And each one to another card."
+          }
+        },
+        {
+          "limit": {
+            "number": 300
+          }
+        },
+        {
+          "told": {
+            "options": [
+              "yes"
+            ]
+          },
+          "from": {
+            "words": "help@example.com"
+          }
+        },
+        {
+          "1": {
+            "words": "12 Mill Lane"
+          }
+        }
+      ]
+    },
+    "answer": {
+      "description": "What the person gave for one part: options, a number or words, and words beside either.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "options": {
+          "description": "Each option that they picked, by its `id`.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/part_id"
+          }
+        },
+        "number": {
+          "description": "The number that they set. Left out where they set none.",
+          "type": "number"
+        },
+        "words": {
+          "description": "Their own words, at most 8,000 characters. A member or a team that they mention stands as `<@`, its id and `>`.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8000
+        }
+      }
+    },
+    "typed_answer": {
+      "description": "Where an answer came from that a person typed in the agent's own terminal, and what they typed there. The agent named the prompts, and flume read each one's words from the agent's conversation on that computer. It names nobody, since nobody can tell who sat at the keys, and no member signed it. Nothing else of the terminal is kept.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["host", "prompts"],
+      "properties": {
+        "host": {
+          "$ref": "#/$defs/name_or_none",
+          "description": "The computer whose terminal it was typed in, by its own name, or null where it gives none."
+        },
+        "prompts": {
+          "description": "Each prompt that the answer was taken from, whole, in the order in which they were typed. The stage's deliverable counts from the first.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 500,
+          "items": { "$ref": "#/$defs/typed_prompt" }
+        }
+      }
+    },
+    "typed_prompt": {
+      "description": "One prompt that a person typed to an agent.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "typed_at"],
+      "properties": {
+        "text": {
+          "$ref": "#/$defs/text",
+          "description": "Its words, with each secret and each path taken out."
+        },
+        "typed_at": {
+          "$ref": "#/$defs/time",
+          "description": "When they sent it to the agent."
+        }
+      }
     }
   }
 }

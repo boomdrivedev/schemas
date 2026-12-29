@@ -58,6 +58,14 @@
       "$ref": "shared.schema.json#/$defs/address_or_none",
       "description": "Who answered, or null where the caller gave no name."
     },
+    "answers": {
+      "$ref": "shared.schema.json#/$defs/answers",
+      "description": "The answer to a question that was asked as a set, whole, by each part, as the agent gets it. Each secret and each path is taken out of its words. `answer_text` says it in one text beside it. Left out where the question had its text alone, where somebody answered in one text, as from the command line, or where an older Flume wrote the event. No other event says the answer of an agent that stopped short."
+    },
+    "typed": {
+      "$ref": "shared.schema.json#/$defs/typed_answer",
+      "description": "Where the answer came from, where a person typed it in the agent's own terminal and the agent recorded it. `answered_by` is null then. Left out for every other answer, and where an older Flume wrote the event."
+    },
     "sent_at": {
       "$ref": "shared.schema.json#/$defs/time_or_none",
       "description": "When the answer was sent, or null where that is not known."
@@ -150,6 +158,80 @@
       "answered_by": "ada",
       "sent_at": "2026-12-25T09:29:58Z",
       "deliverable_baseline": null,
+      "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
+      "at": "2026-12-25T09:30:00Z"
+    },
+    {
+      "place_id": "0af7651916cd43dd8448eb211c80319c",
+      "lease": null,
+      "question_id": "019b5404-0011-7a3c-9e21-4f0d6b7c8a91",
+      "run_id": "019b5405-0010-7a3c-9e21-4f0d6b7c8a91",
+      "delivery_method": "message",
+      "end_key": "code/1/ended-short",
+      "answer_text": {
+        "text": "Who may give a refund over £500? A second person. On a weekend, the lead.",
+        "full_text_file": null
+      },
+      "prerequisites": [],
+      "answered_by": "ada",
+      "answers": {
+        "who": {
+          "options": ["second"],
+          "words": "On a weekend, the lead."
+        }
+      },
+      "sent_at": "2026-12-25T09:29:58Z",
+      "deliverable_baseline": null,
+      "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
+      "at": "2026-12-25T09:30:00Z"
+    },
+    {
+      "place_id": "0af7651916cd43dd8448eb211c80319c",
+      "lease": null,
+      "question_id": "019b5404-0011-7a3c-9e21-4f0d6b7c8a91",
+      "run_id": "019b5405-0010-7a3c-9e21-4f0d6b7c8a91",
+      "delivery_method": "message",
+      "end_key": "code/1/ended-short",
+      "answer_text": {
+        "text": "Who may give a refund over £500? A second person. On a weekend it is the lead.",
+        "full_text_file": null
+      },
+      "prerequisites": [],
+      "answered_by": null,
+      "answers": {
+        "who": {
+          "options": ["second"],
+          "words": "On a weekend it is the lead."
+        }
+      },
+      "typed": {
+        "host": "build-host",
+        "prompts": [
+          {
+            "text": {
+              "text": "A second person, I think.",
+              "full_text_file": null
+            },
+            "typed_at": "2026-12-25T09:27:10Z"
+          },
+          {
+            "text": {
+              "text": "On a weekend it is the lead.",
+              "full_text_file": null
+            },
+            "typed_at": "2026-12-25T09:29:40Z"
+          }
+        ]
+      },
+      "sent_at": "2026-12-25T09:29:40Z",
+      "deliverable_baseline": {
+        "run_number": 1,
+        "started_at": "2026-12-25T09:27:10Z",
+        "branch_head": "9b1d2c3e4f5061728394a5b6c7d8e9f001122334",
+        "recorded_item_count": 0,
+        "boom_entry": null,
+        "boom_entry_unread_reason": null
+      },
       "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
       "at": "2026-12-25T09:30:00Z"
     }

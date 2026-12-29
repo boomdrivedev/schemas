@@ -51,6 +51,12 @@
     "error_message": {
       "type": "string",
       "description": "The host's own words."
+    },
+    "reason": {
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^[a-z0-9]+(_[a-z0-9]+)*$",
+      "description": "Which sort of reason it is, in lowercase words joined by `_`: `not_set_up`, the repository sets up no preview; `already_running`, one runs already; `not_merged`, the revision is not merged; `revision_missing` or `branch_missing`, it is not there; `branch_not_managed`, Sluice does not manage the branch; `port_not_listed`, the port is not in the repository's list; or `repository_missing`, the host does not have the repository. Left out where none of them fits, or where an older Sluice wrote the event. The list can grow: a reader that does not know the word shows Sluice's own words, `error_message`, as for an event with no reason. Sluice writes only a word of its own list."
     }
   },
   "examples": [
@@ -64,6 +70,18 @@
       "at": "2026-12-25T09:20:00Z",
       "preview_id": "pv4",
       "error_message": "The host does not have this repository."
+    },
+    {
+      "event_id": "0190b1c2-0062-7c3e-9e21-4f0d6b7c8a91",
+      "repository": "acme/shop",
+      "branch": "main",
+      "branch_has_remote": true,
+      "host": "builder",
+      "cause": "0190b1c2-0061-7c3e-9e21-4f0d6b7c8a91",
+      "at": "2026-12-25T09:20:00Z",
+      "preview_id": "pv5",
+      "error_message": "The host does not have this repository.",
+      "reason": "repository_missing"
     }
   ]
 }

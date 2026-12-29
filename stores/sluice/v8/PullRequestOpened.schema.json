@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Sluice opened a pull request, or took over the one that stood for the branch of the work; `branch` is its base.",
+  "x-permission": "boomdrive.host.report",
+  "x-skippable": true,
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "event_id",
+    "repository",
+    "branch",
+    "branch_has_remote",
+    "host",
+    "cause",
+    "at",
+    "pull_request",
+    "pull_request_url",
+    "source_branch"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "repository": {
+      "type": "string"
+    },
+    "branch": {
+      "type": "string"
+    },
+    "branch_has_remote": {
+      "type": "boolean",
+      "description": "False for a branch that only this computer has."
+    },
+    "host": {
+      "type": "string",
+      "description": "The computer that wrote the event."
+    },
+    "cause": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The request or the event that made Sluice write this one, by its id. Null where neither did, as when a host starts or finds something at the remote."
+    },
+    "at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "pull_request": {
+      "type": "integer",
+      "description": "Its number in the repository.",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "pull_request_url": {
+      "type": "string",
+      "pattern": "^https?://[^\\s?#@]+$",
+      "description": "Where a person opens it, with no user name, query or fragment, since each can hold a token."
+    },
+    "source_branch": {
+      "type": "string",
+      "description": "The branch the work is on."
+    }
+  },
+  "examples": [
+    {
+      "event_id": "0190b1c2-0072-7c3e-9e21-4f0d6b7c8a91",
+      "repository": "acme/shop",
+      "branch": "main",
+      "branch_has_remote": true,
+      "host": "builder",
+      "cause": "0190b1c2-0073-7c3e-9e21-4f0d6b7c8a91",
+      "at": "2026-12-28T09:20:00Z",
+      "pull_request": 88,
+      "pull_request_url": "https://forge.example/acme/shop/pull/88",
+      "source_branch": "bolt/checkout"
+    }
+  ]
+}

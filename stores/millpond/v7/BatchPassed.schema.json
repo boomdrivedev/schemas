@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "A batch that curation sorted",
-  "description": "A curation run wrote a batch of moves. The batch stands once written, and no member is asked. It starts no work: each new intent, each elaboration and each chore waits for a member's yes.",
+  "description": "A curation run wrote a batch of moves. The batch stands once written, and no member is asked. It starts no work: each new intent, each elaboration and each chore waits for a member's yes. A reader whose copy lacks this event stops at it and reads nothing after it.",
   "x-permission": "millpond.curate",
   "type": "object",
   "additionalProperties": false,

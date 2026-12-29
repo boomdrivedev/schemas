@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$comment": "What version 7's one event, a batch of curation's that stands once written, is made of: the batch's name, the host that made the act, when it was made, an intent in Boom by its name, a join or an attach of the batch, curation's words for a new intent, its choice of an elaboration and of that elaboration's kind, an inbox's records by their place, a signal, a chore, a signal that leads to no work, and the rule that a signal matched.",
+  "$comment": "What version 7's one event, a batch of curation's that stands once written, is made of: the batch's name, the host that made the act, when it was made, an intent in Boom by its name, a join or an attach of the batch, curation's words for a new intent, its choice of an elaboration and of that elaboration's kind, an inbox's records by their place, a signal, a chore, a signal that leads to no work, the rule that a signal matched, and a question to a person, word for word as `formats/questions` holds it.",
   "$defs": {
     "batch": {
       "description": "A batch of moves, by its name as weir names it: one character or more, with no `/`.",
@@ -127,6 +127,14 @@
             "$ref": "#/$defs/intent"
           }
         },
+        "claims": {
+          "description": "The accepted claims that the elaboration is about, each `<name>@<version>`, its version 12 lowercase hex digits. Left out where curation names none.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*@[0-9a-f]{12}$"
+          }
+        },
         "why": {
           "description": "Why this kind, in one sentence, as the intent's card shows it.",
           "type": "string",
@@ -138,18 +146,7 @@
           "type": "array",
           "maxItems": 3,
           "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "text"
-            ],
-            "properties": {
-              "text": {
-                "description": "The question in one plain sentence.",
-                "type": "string",
-                "minLength": 1
-              }
-            }
+            "$ref": "#/$defs/curation_question"
           }
         }
       }
@@ -192,18 +189,7 @@
           "type": "array",
           "maxItems": 3,
           "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "text"
-            ],
-            "properties": {
-              "text": {
-                "description": "The question in one plain sentence.",
-                "type": "string",
-                "minLength": 1
-              }
-            }
+            "$ref": "#/$defs/curation_question"
           }
         }
       }
@@ -267,6 +253,184 @@
           "minLength": 1
         }
       }
+    },
+    "curation_question": {
+      "description": "One part of a question of curation's: a `question` with no `advice` and no `writes`, since nothing is worked out yet. Curation's list has three parts at most and no `view`.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text"
+      ],
+      "properties": {
+        "id": {
+          "description": "The part's name in its set, which its answer and another part's `only_if` name. Either each part of a set has one or none has.",
+          "$ref": "#/$defs/part_id"
+        },
+        "text": {
+          "description": "What is asked, in plain words. A page draws it as text, so a tag shows as it was written.",
+          "type": "string",
+          "minLength": 1
+        },
+        "answer": {
+          "description": "How a person answers the part. A part without it is answered in words.",
+          "$ref": "#/$defs/answer_kind"
+        },
+        "optional": {
+          "description": "True where the part can stay empty.",
+          "type": "boolean"
+        },
+        "options": {
+          "description": "For `one` and `several`, what the person can pick. None is picked beforehand, and the person can always use their own words.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/curation_option"
+          }
+        },
+        "least": {
+          "description": "For `several`, the fewest options to pick. For `number`, the lowest number.",
+          "type": "number"
+        },
+        "most": {
+          "description": "For `several`, the most options to pick. For `number`, the highest number.",
+          "type": "number"
+        },
+        "takes": {
+          "description": "For `words`, what they are, in lowercase words joined by `_`: `email`, an email address, `link` or `date`. Any words where it is left out. The list can grow: a reader that does not know the word takes any words and checks nothing. The writer refuses a word that its list lacks, and names it.",
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-z0-9]+(_[a-z0-9]+)*$"
+        },
+        "long": {
+          "description": "For `words`, true where the answer takes more than one line.",
+          "type": "boolean"
+        },
+        "draft": {
+          "description": "For `words`, a text that the person changes. It is no answer until they send it.",
+          "$ref": "#/$defs/question_words"
+        },
+        "suggestions": {
+          "description": "For `words`, texts that the person can take, each with where it was found.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/suggestion"
+          }
+        },
+        "unit": {
+          "description": "For `number`, what is counted, such as `pounds` or `days`.",
+          "$ref": "#/$defs/question_words"
+        },
+        "start": {
+          "description": "For `number`, where the control stands at first. A number that the person did not set is no answer.",
+          "type": "number"
+        },
+        "only_if": {
+          "description": "The part is asked only once this option of another part is picked.",
+          "$ref": "#/$defs/only_if"
+        }
+      },
+      "examples": [
+        {
+          "text": "What is the street now?"
+        },
+        {
+          "id": "cost",
+          "text": "Should the page show what a project costs?",
+          "answer": "one",
+          "options": [
+            {
+              "id": "show",
+              "label": "Show the price",
+              "detail": "From the call on Monday"
+            },
+            {
+              "id": "leave",
+              "label": "Leave the price out",
+              "detail": "From the mail on Tuesday"
+            }
+          ]
+        }
+      ]
+    },
+    "answer_kind": {
+      "description": "How a person answers a part, in lowercase words joined by `_`: `words`, in words, `one`, by one option, `several`, by several, or `number`, by a number. Their own words are always possible. The list can grow: a reader that does not know the word shows the part's text and takes words, and shows each option that the part has as a line with its detail, to read and not to pick. It hides no part of the question for that, also none that waits on an option of this part, and the answer in own words counts. The writer refuses a word that its list lacks, and names it.",
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^[a-z0-9]+(_[a-z0-9]+)*$"
+    },
+    "curation_option": {
+      "description": "One thing that the person can pick in a question of curation's: a `question_option` with no `writes`.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "detail"
+      ],
+      "properties": {
+        "id": {
+          "description": "The option's name in its part, which the answer holds.",
+          "$ref": "#/$defs/part_id"
+        },
+        "label": {
+          "description": "The option in a few words.",
+          "$ref": "#/$defs/question_words"
+        },
+        "detail": {
+          "description": "What picking it means, in one line.",
+          "$ref": "#/$defs/question_words"
+        }
+      }
+    },
+    "suggestion": {
+      "description": "A text that the person can take.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text",
+        "from"
+      ],
+      "properties": {
+        "text": {
+          "description": "The text.",
+          "$ref": "#/$defs/question_words"
+        },
+        "from": {
+          "description": "Where it was found.",
+          "$ref": "#/$defs/question_words"
+        }
+      }
+    },
+    "only_if": {
+      "description": "What must be picked before a part is asked.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "question",
+        "option"
+      ],
+      "properties": {
+        "question": {
+          "description": "The other part of the same set, by its `id`.",
+          "$ref": "#/$defs/part_id"
+        },
+        "option": {
+          "description": "The option of that part, by its `id`.",
+          "$ref": "#/$defs/part_id"
+        }
+      }
+    },
+    "part_id": {
+      "description": "A part's or an option's name: lowercase letters `a` to `z` and digits, in words joined by one hyphen, 64 characters at most.",
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "question_words": {
+      "description": "Words for a person to read, as plain text. A page draws them as text, so a tag shows as it was written.",
+      "type": "string",
+      "minLength": 1
     }
   }
 }

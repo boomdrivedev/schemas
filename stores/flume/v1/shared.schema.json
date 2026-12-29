@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$comment": "The definitions that version 1's events share.",
+  "$comment": "The definitions that version 1's events share. A question's answers are as version 1 of `formats/questions` held them when they came here, and are stable here.",
   "$defs": {
     "place_id": {
       "description": "A place's id in flume's store: the 32 hexadecimal digits of its launch's trace.",
@@ -110,6 +110,82 @@
           }
         }
       ]
+    },
+    "part_id": {
+      "description": "A part's or an option's name: lowercase letters `a` to `z` and digits, in words joined by one hyphen, 64 characters at most.",
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "answers": {
+      "description": "A person's answer to a set, whole: what they gave for each part, by the part's `id`. A part with no `id` answers under its place in the set, from 1, so a question with its text alone answers under `1`. A part that they left empty has no entry.",
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/answer"
+      },
+      "examples": [
+        {
+          "who": {
+            "options": [
+              "second"
+            ]
+          }
+        },
+        {
+          "days": {
+            "options": [
+              "late",
+              "high"
+            ],
+            "words": "And each one to another card."
+          }
+        },
+        {
+          "limit": {
+            "number": 300
+          }
+        },
+        {
+          "told": {
+            "options": [
+              "yes"
+            ]
+          },
+          "from": {
+            "words": "help@example.com"
+          }
+        },
+        {
+          "1": {
+            "words": "12 Mill Lane"
+          }
+        }
+      ]
+    },
+    "answer": {
+      "description": "What the person gave for one part: options, a number or words, and words beside either.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "options": {
+          "description": "Each option that they picked, by its `id`.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/part_id"
+          }
+        },
+        "number": {
+          "description": "The number that they set. Left out where they set none.",
+          "type": "number"
+        },
+        "words": {
+          "description": "Their own words, at most 8,000 characters. A member or a team that they mention stands as `<@`, its id and `>`.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8000
+        }
+      }
     }
   }
 }

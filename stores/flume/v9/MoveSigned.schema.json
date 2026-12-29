@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "description": "A member's claim of their move on a place's question: the move's id, its place, its question and the member, with the envelope they signed, a DSSE envelope of an in-toto statement of the move, its drive and the question's words as the member read them, signed by one touch of their passkey in timber-claim. The store's own method writes it after the v1.MoveMade it names, in the same push, once the Account's ledger took the signature as the member's. flume does nothing of it: it does the move from its v1.MoveMade.",
+  "description": "A member's claim of their move on a place's question: the move's id, its place, its question and the member, with the envelope they signed, a DSSE envelope of an in-toto statement of the move, its drive and the SHA-256 of the question as the member read it, signed by one touch of their passkey in timber-claim. The digest is that of the question's words, or, where it was asked as a set, of the set in RFC 8785's canonical JSON, whatever the move. The store's own method writes it after the v1.MoveMade it names, in the same push, once the Account's ledger took the signature as the member's. flume does nothing of it: it does the move from its v1.MoveMade.",
   "x-permission": "boomdrive.rail.answer",
   "type": "object",
   "additionalProperties": false,

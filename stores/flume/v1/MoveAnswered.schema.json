@@ -19,7 +19,7 @@
       "type": "boolean"
     },
     "words": {
-      "description": "What flume says of the move: why it did not do it, or, for a move done, what the act refused after it took the move; or null.",
+      "description": "What flume says of the move: why it did not do it, as where its `answers` do not fit the question's set, or, for a move done, what the act refused after it took the move; or null.",
       "type": ["string", "null"],
       "maxLength": 8000
     },
@@ -48,7 +48,7 @@
       "lease": null,
       "done": false,
       "words": "the question takes no move now, so it takes no retry",
-      "host": "deneb",
+      "host": "build-host",
       "at": "2026-11-30T09:31:02Z"
     }
   ]

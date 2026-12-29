@@ -22,10 +22,14 @@
       "$ref": "shared.schema.json#/$defs/move"
     },
     "words": {
-      "description": "The answer's or the hold's words; null for a retry and a drop.",
+      "description": "The answer's or the hold's words; null for a retry, for a drop and for an answer that gives `answers`, so that the answer is said once. Flume then writes the one text of the answer itself, from the question's set and `answers`, and so does the page where it shows the answer.",
       "type": ["string", "null"],
       "minLength": 1,
       "maxLength": 8000
+    },
+    "answers": {
+      "$ref": "shared.schema.json#/$defs/answers",
+      "description": "The answer to a question that was asked as a set, the `question_set` of its `v10.QuestionAsked`, whole, by each part. Left out for each other move, for a question with its text alone, and where the member answered in one text, which `words` then holds. All of it fits the claim that the member signs, whose payload `v9.MoveSigned` limits. Flume holds it to the question's set: each part and each option is there; each part that is asked and is not `optional` has an answer; a part whose `only_if` is not picked has none; a number is within `least` and `most`, and so is the count of the options picked of `several`; `one` takes one option; no option stands twice; and an entry holds an option, a number or words. Own words alone answer any part. Where one of these fails, `v1.MoveAnswered` has `done` false and says why in its words."
     },
     "by": {
       "description": "The member's id.",
@@ -83,6 +87,22 @@
       "words": null,
       "by": "member-2b9c",
       "made_at": "2026-11-30T09:33:00Z"
+    },
+    {
+      "id": "019b5406-0010-7a3c-9e21-4f0d6b7c8a91",
+      "place": "0af7651916cd43dd8448eb211c80319c",
+      "lease": null,
+      "question": "019b5404-0011-7a3c-9e21-4f0d6b7c8a91",
+      "move": "answer",
+      "words": null,
+      "answers": {
+        "who": {
+          "options": ["second"],
+          "words": "On a weekend, the lead."
+        }
+      },
+      "by": "member-7f3a",
+      "made_at": "2026-12-25T09:29:58Z"
     }
   ]
 }

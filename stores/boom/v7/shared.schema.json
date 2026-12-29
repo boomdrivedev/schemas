@@ -220,6 +220,12 @@
           "type": "string",
           "enum": ["accept", "reject", "split"]
         },
+        "starts": {
+          "description": "The digest of what the yes starts: the SHA-256, 64 lowercase hexadecimal characters, of the RFC 8785 canonical JSON, in UTF-8, of one object. It holds `intent`, the intent's version, `<name>@<version>`; `kind`, the kind that runs, with its source and its version, such as `boomdrive/research@4`; and `repository`, `<owner>/<name>`. Where the person was asked questions with it, it also holds `questions`, the SHA-256, written the same way, of the canonical JSON of their `set`, and `answers`, their `answers`, both as version 1 of `formats/questions` gives them. Left out where the answer starts nothing. A reader takes no notice of it beside another answer than `accept`. For example, `{\"answers\":{\"who\":{\"options\":[\"second-person\"]}},\"intent\":\"checkout-in-under-a-minute@7c41d0e2a9b3\",\"kind\":\"boomdrive/research@4\",\"questions\":\"3f1c5b0e9a7d42c8b6e4f0a1d2c3958776655443322110ffeeddccbbaa998877\",\"repository\":\"acme/shop\"}` gives `baf505108f58ee4505beb6b9da6100ded9ef878fa017973a8d04e4c9361fb4ad`.",
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "examples": ["baf505108f58ee4505beb6b9da6100ded9ef878fa017973a8d04e4c9361fb4ad"]
+        },
         "into": {
           "description": "The two intents that replace the one it splits, each a first version whose `split_from` names the version answered, in the order given; only with `answer` `split`.",
           "type": "array",
