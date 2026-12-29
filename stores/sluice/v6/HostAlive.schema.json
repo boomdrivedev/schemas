@@ -35,8 +35,8 @@
   "examples": [
     {
       "repository": "o/r",
-      "host": "deneb",
-      "signer": "deneb",
+      "host": "studio",
+      "signer": "studio",
       "system": "aarch64-darwin",
       "systems": ["aarch64-darwin"],
       "held": 1,
@@ -45,7 +45,7 @@
     },
     {
       "repository": "acme/shop",
-      "host": "vega",
+      "host": "build-1",
       "held": 0,
       "bound": 2,
       "at": "2026-12-12T09:40:07+01:00"

@@ -63,8 +63,8 @@
           "channel": "stable",
           "repositories": [
             {
-              "name": "madswan/web",
-              "packages": ["pkg:github/madswan/web"]
+              "name": "acme/web",
+              "packages": ["pkg:github/acme/web"]
             }
           ]
         }

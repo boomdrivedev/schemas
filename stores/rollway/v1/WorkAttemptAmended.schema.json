@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "An attempt at a unit amended",
+  "description": "An amendment of a unit whose work has started: newer versions of one claim or more caused it, and it gives the unit's agent the unit's new words and what to change, while the unit's work goes on in its bolt. It names the attempt by its launch, and no place, so it finds the work also before a host has it. Work that has not started takes the newer version with no such event. A split or a cancel of a unit is a change of the plan, and never this event. An attempt's amendments are in the store's order, and each names the one before it in `follows`. The store takes each one, also one written twice or of work that has ended.",
+  "x-permission": "rollway.run",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "unit",
+    "launch",
+    "host",
+    "amendment",
+    "at"
+  ],
+  "properties": {
+    "unit": {
+      "description": "The unit.",
+      "$ref": "shared.schema.json#/$defs/id"
+    },
+    "launch": {
+      "description": "The launch that runs it, which the attempt's `WorkAttemptStarted` names.",
+      "$ref": "shared.schema.json#/$defs/launch_id"
+    },
+    "host": {
+      "description": "The computer that writes this event, by its id as the cloud names it, `hst-` and 32 hexadecimal digits in lower case, and never by its name, which two computers can share and anybody can change. It is null on a drive with no account, where a computer has no such id. The cloud's store takes the event only from the computer that it names, and refuses null. The store does not check the amendment's `made_by`, so a reader compares this computer with the one that ran that planning run.",
+      "type": ["string", "null"],
+      "pattern": "^hst-[0-9a-f]{32}$"
+    },
+    "amendment": {
+      "description": "The amendment, whole.",
+      "$ref": "shared.schema.json#/$defs/unit_amendment"
+    },
+    "at": {
+      "description": "When it was amended.",
+      "$ref": "shared.schema.json#/$defs/time"
+    }
+  },
+  "examples": [
+    {
+      "unit": "554bbe2532433dc4b4c79ab0d4fa6780",
+      "launch": "lch-7034704878bf24b504bbad616e392bb4",
+      "host": "hst-0123456789abcdef0123456789abcdef",
+      "amendment": {
+        "id": "6e1b9d3f5a7c4e2b8d0f6a1c3e5b7d92",
+        "follows": null,
+        "made_by": "4bf92f3577b34da6a3ce929d0e0e4736",
+        "claims": [
+          {
+            "claim": "an-exported-order-has-one-row-for-each-line@5f6a7b8c9d0e",
+            "replaces": "an-exported-order-has-one-row-for-each-line@0c1d2e3f4a5b"
+          }
+        ],
+        "words": "Write each order as one row for each line, and give each row the currency of its order.",
+        "change": "Add the column `currency` after the price. Leave the other columns as they are."
+      },
+      "at": "2026-12-24T09:20:00Z"
+    },
+    {
+      "unit": "554bbe2532433dc4b4c79ab0d4fa6780",
+      "launch": "lch-7034704878bf24b504bbad616e392bb4",
+      "host": "hst-0123456789abcdef0123456789abcdef",
+      "amendment": {
+        "id": "b4d8f2a6c0e39517d3f7a1b5c9e02468",
+        "follows": "6e1b9d3f5a7c4e2b8d0f6a1c3e5b7d92",
+        "made_by": "4bf92f3577b34da6a3ce929d0e0e4736",
+        "claims": [
+          {
+            "claim": "an-export-writes-each-time-in-utc@2b3c4d5e6f70",
+            "replaces": "an-export-writes-each-time-in-utc@91a2b3c4d5e6"
+          },
+          {
+            "claim": "an-exported-order-has-one-row-for-each-line@8e9f0a1b2c3d",
+            "replaces": "an-exported-order-has-one-row-for-each-line@5f6a7b8c9d0e"
+          }
+        ],
+        "words": "Write each order as one row for each line, give each row the currency of its order, and write each time in UTC. Leave out an order that has no line.",
+        "change": "Write the time of each order in UTC, with a `Z` at its end. Leave out an order that has no line."
+      },
+      "at": "2026-12-24T09:30:00Z"
+    }
+  ]
+}

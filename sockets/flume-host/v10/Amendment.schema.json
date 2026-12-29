@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "An amendment for a place that the host runs, whole. The cloud sends it to the host that runs the place, one amendment to a message. The host answers it with `v10.AmendmentAnswered`, by the amendment's id, and answers an amendment sent again in the same way.",
+  "x-permission": "boomdrive.account.write",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "drive",
+    "place",
+    "amendment"
+  ],
+  "properties": {
+    "drive": {
+      "description": "The drive's id, as version 3 gives it.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "place": {
+      "description": "The place's id in flume's store: 32 lowercase hexadecimal digits.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "amendment": {
+      "description": "The amendment, whole.",
+      "$ref": "shared.schema.json#/$defs/unit_amendment"
+    }
+  },
+  "examples": [
+    {
+      "drive": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "place": "0af7651916cd43dd8448eb211c80319c",
+      "amendment": {
+        "id": "6e1b9d3f5a7c4e2b8d0f6a1c3e5b7d92",
+        "follows": null,
+        "made_by": "4bf92f3577b34da6a3ce929d0e0e4736",
+        "claims": [
+          {
+            "claim": "an-exported-order-has-one-row-for-each-line@5f6a7b8c9d0e",
+            "replaces": "an-exported-order-has-one-row-for-each-line@0c1d2e3f4a5b"
+          }
+        ],
+        "words": "Write each order as one row for each line, and give each row the currency of its order.",
+        "change": "Add the column `currency` after the price. Leave the other columns as they are."
+      }
+    },
+    {
+      "drive": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "place": "0af7651916cd43dd8448eb211c80319c",
+      "amendment": {
+        "id": "b4d8f2a6c0e39517d3f7a1b5c9e02468",
+        "follows": "6e1b9d3f5a7c4e2b8d0f6a1c3e5b7d92",
+        "made_by": "4bf92f3577b34da6a3ce929d0e0e4736",
+        "claims": [
+          {
+            "claim": "an-export-writes-each-time-in-utc@2b3c4d5e6f70",
+            "replaces": "an-export-writes-each-time-in-utc@91a2b3c4d5e6"
+          },
+          {
+            "claim": "an-exported-order-has-one-row-for-each-line@8e9f0a1b2c3d",
+            "replaces": "an-exported-order-has-one-row-for-each-line@5f6a7b8c9d0e"
+          }
+        ],
+        "words": "Write each order as one row for each line, give each row the currency of its order, and write each time in UTC. Leave out an order that has no line.",
+        "change": "Write the time of each order in UTC, with a `Z` at its end. Leave out an order that has no line."
+      }
+    }
+  ]
+}

@@ -42,7 +42,7 @@
   "examples": [
     {
       "batch": "2026-12-18-d",
-      "host": "deneb",
+      "host": "build-1",
       "at": "2026-12-18T13:00:00Z",
       "answer_hash": "084e990a49ba65e622926853785e0ed05c63fc7fbf798a26e8242b5ee3d7ce9f",
       "joins": [],
@@ -60,7 +60,7 @@
     },
     {
       "batch": "2026-12-18-e",
-      "host": "deneb",
+      "host": "build-1",
       "at": "2026-12-18T13:05:00Z",
       "answer_hash": "ad1a64057f9ab34fecfe3f4ee78660bb0316dbda9370581ffbeb1e8bddf3d598",
       "joins": [

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$comment": "What Rollway's events share: the id Rollway gives each of its objects, a repository, flume's place, a record of Boom's, a kind, a name, words, points, a revision, a branch, a time, a member, an answer, an approver's signature and that of an act that a member signs whole, why a proposal is due, a bolt and a unit as a proposal names them, a unit as the yes makes it, a change to a waiting proposal, one part of a proposal, the number of an event of flume's store, a bolt's promotion policy and where its owner came from, how far a planning run read Boom's store, an entry of the account's ledger, an open unit of a bolt left with no owner, a launch of the plan, a unit or a bolt, an attempt, a request to merge with its number and how it stands, a drive, how far a signer had read, and the hash of a proposal, of a part, of work, of a bolt and of an elaboration.",
+  "$comment": "What Rollway's events share: the id Rollway gives each of its objects, a repository, flume's place, a record of Boom's, a kind, a name, words, points, a revision, a branch, a time, a member, an answer, an approver's signature and that of an act that a member signs whole, why a proposal is due, a bolt and a unit as a proposal names them, a unit as the yes makes it, a change to a waiting proposal, one part of a proposal, the number of an event of flume's store, a bolt's promotion policy and where its owner came from, how far a planning run read Boom's store, an entry of the account's ledger, an open unit of a bolt left with no owner, a launch of the plan, a unit or a bolt, an attempt, an amendment of work that has started, a request to merge with its number and how it stands, a drive, how far a signer had read, and the hash of a proposal, of a part, of work, of a bolt and of an elaboration.",
   "$defs": {
     "id": {
       "description": "The id Rollway gives a proposal, a bolt, a unit or an elaboration: 32 lowercase hexadecimal digits, made at random by the host that makes the object.",
@@ -480,6 +480,66 @@
       "type": "string",
       "pattern": "^[0-9a-f]{64}$",
       "examples": ["6f66cf9297a65b1b0a5a4f30fe71794b40e629956b7429b6b80664e4ab08bc55"]
+    },
+    "unit_amendment": {
+      "description": "An amendment to a unit whose work has started, whole: its id, the amendment of the same attempt that it follows, the planning run that made it or none, each claim that caused it with the version that this replaced, the unit's new words, and what to change. A claim's difference is between its two versions, whose words Boom keeps. What approves an amendment is the person's signed accept of each claim's newer version, so it carries no signature of its own.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "follows", "made_by", "claims", "words", "change"],
+      "properties": {
+        "id": {
+          "description": "The amendment's id: 32 lowercase hexadecimal digits, made at random by the host that makes the amendment, and the same wherever the amendment is held.",
+          "type": "string",
+          "pattern": "^[0-9a-f]{32}$"
+        },
+        "follows": {
+          "description": "The amendment before it for the same attempt, by its id, or null for the attempt's first. Of two that follow the same one, the first in the store's order goes on.",
+          "type": ["string", "null"],
+          "pattern": "^[0-9a-f]{32}$"
+        },
+        "made_by": {
+          "description": "The place of the planning run that made it, by its id in flume's store: the 32 lowercase hexadecimal digits of its launch's trace. It is null where a person at the computer gave the amendment through flume's own command, and the drive's broker refuses such a one.",
+          "type": ["string", "null"],
+          "pattern": "^[0-9a-f]{32}$"
+        },
+        "claims": {
+          "description": "Each claim whose newer version caused the amendment, with the version that the unit rested on: at least one.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "description": "A claim's newer version and the version that it replaced, directly or through the versions between.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["claim", "replaces"],
+            "properties": {
+              "claim": {
+                "description": "The claim's newest version in force: its name in kebab case, `@` and its version, 12 lowercase hexadecimal digits.",
+                "type": "string",
+                "maxLength": 300,
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*@[0-9a-f]{12}$"
+              },
+              "replaces": {
+                "description": "The version that the unit rests on, by the plan or by the amendments handed over before this one, written as `claim` is.",
+                "type": "string",
+                "maxLength": 300,
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*@[0-9a-f]{12}$"
+              }
+            }
+          }
+        },
+        "words": {
+          "description": "The unit's new words, whole, in place of the words it had.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8000
+        },
+        "change": {
+          "description": "What to change in the work, in words for the unit's agent.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8000
+        }
+      }
     }
   }
 }

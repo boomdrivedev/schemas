@@ -45,7 +45,7 @@
   "examples": [
     {
       "proposal": "5d2c8e1f0a9b4c3d7e6f1a2b3c4d5e6f",
-      "repositories": ["boomdrivedev/boomdrive-cloud", "boomdrivedev/timber"],
+      "repositories": ["acme/site", "boomdrivedev/timber"],
       "place": "0af7651916cd43dd8448eb211c80319c",
       "point": 41,
       "reasons": [
@@ -55,7 +55,7 @@
       "bolts": [
         {
           "bolt": "8a1f3c5e7b9d2f4a6c8e0b1d3f5a7c9e",
-          "repository": "boomdrivedev/boomdrive-cloud",
+          "repository": "acme/site",
           "name": "a-member-signs-with-a-passkey",
           "goal": "Every act a member signs is signed with their passkey.",
           "new": true
@@ -72,7 +72,7 @@
         {
           "does": "add",
           "id": "c3e5a7b9d1f2a4c6e8b0d2f4a6c8e1b3",
-          "repository": "boomdrivedev/boomdrive-cloud",
+          "repository": "acme/site",
           "bolt": "8a1f3c5e7b9d2f4a6c8e0b1d3f5a7c9e",
           "name": "the-page-signs-accept-with-the-passkey",
           "kind": "change",
@@ -84,7 +84,7 @@
         {
           "does": "add",
           "id": "9f1e2d3c4b5a69788796a5b4c3d2e1f0",
-          "repository": "boomdrivedev/boomdrive-cloud",
+          "repository": "acme/site",
           "bolt": "8a1f3c5e7b9d2f4a6c8e0b1d3f5a7c9e",
           "name": "send-back-and-drop-sign-the-same-way",
           "kind": "change",

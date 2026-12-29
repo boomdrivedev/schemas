@@ -60,15 +60,15 @@
       "act": "BoltMoved",
       "drive": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "bolt": "7c9e0b2d4f6a8c1e3b5d7f9a0c2e4b6d",
-      "bolt_hash": "717b3b4d8e68c610c6796fc93e8397375f7e00bf218b6cbdf2c0669977a60e53",
+      "bolt_hash": "48ff2762e258595872eba076c781d5a8a393d94c68d859b1c7b6d8d14d4579fa",
       "after": null,
       "place": null,
       "read_up_to": {
         "number": 6,
         "head": "b69fa80c8acd7e16ea473a69b42a06d70b5bfba6175af7d025b18bd85cf3e78d"
       },
-      "signers_last_act": "4e4002c7c07abd6ab97495f49914d7f4045d51aebdf730debdc1ce9c84dce9ed",
-      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg16wvpfZPiDdJrhQ0z4G+i2L5PM\nwS+ytCyYqpetFtXPYAAAAHcm9sbHdheQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQy\nNTUxOQAAAEALunIn9RlH+NKZaEA76zA0QtoHT7LYxLXq4GYzsggqt8gYatkgefZbl+68ru\nD3R6VtAKm5UC49G//gKA6T42sO\n-----END SSH SIGNATURE-----\n",
+      "signers_last_act": "e9bd224db09f1a057881064425837df0b9298fcd448ae2e6385645cfdf5d06ac",
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAguSezpA5uuLWMPL6tqmrtp9Y8Mp\nzotAN3VOLu28M22f4AAAAHcm9sbHdheQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQy\nNTUxOQAAAEAXes/h7OyVnUWp/ocUMl/YHhYkLQgefm/MabMrndizYiJk2XlkxyFkerY9NM\nBFxo7O2qPsm2PRQtobysJkh4sM\n-----END SSH SIGNATURE-----\n",
       "at": "2026-12-10T11:10:00Z"
     },
     {
@@ -76,7 +76,7 @@
       "act": "BoltMoved",
       "drive": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "bolt": "8a1f3c5e7b9d2f4a6c8e0b1d3f5a7c9e",
-      "bolt_hash": "8439fc77a4702b6c79fb87c4af36f2ccd2b4d4f6d8d7a786b1d72af144eb8fbf",
+      "bolt_hash": "b28e5c560279253111ccbbacef9b3dd455b355c42654c327c48427e96b9c473b",
       "after": "7c9e0b2d4f6a8c1e3b5d7f9a0c2e4b6d",
       "place": "4bf92f3577b34da6a3ce929d0e0e4736",
       "read_up_to": {

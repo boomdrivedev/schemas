@@ -75,7 +75,7 @@
       "batch": "2026-12-18-a",
       "question": "01a28861-2e80-7c3e-9a41-5d8f2b6e0c17",
       "replaces": null,
-      "host": "deneb",
+      "host": "build-1",
       "at": "2026-12-18T09:00:00Z",
       "joins": [
         {
@@ -113,7 +113,7 @@
       "batch": "2026-12-18-b",
       "question": "01a28861-2e80-7c3e-9a41-5d8f2b6e0c17",
       "replaces": "2026-12-18-a",
-      "host": "deneb",
+      "host": "build-1",
       "at": "2026-12-18T11:00:00Z",
       "joins": [
         {

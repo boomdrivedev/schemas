@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$comment": "What millpond's events share: the host that made the act, when it was made, an inbox's records by their place, an adapter, a capture's key, a rule's window by its name, a rule's name and kind, a send's number, a priority's level, and a place's repository, brief and parameters; an offer's delivery, the member who offered it and their words for the offer; and, for each act on a batch, the batch's name, a member's id, an intent in Boom by its name, a join or an attach of the batch, curation's words for a new intent, its choice of an elaboration, proposed or passed, and of that elaboration's kind, a signal, a chore, a signal that leads to no work, the rule that a signal matched, the question that a proposal asks, a question to a person, word for word as `formats/questions` holds it, and the hash of a member's signed answer in Boom.",
+  "$comment": "What millpond's events share: the host that made the act, when it was made, an inbox's records by their place, an adapter, a capture's key, a rule's window by its name, a rule's name and kind, a send's number, a priority's level, and a place's repository, brief and parameters; an offer's delivery, the member who offered it and their words for the offer; and, for each act on a batch, the batch's name, a member's id, an intent in Boom by its name, a join or an attach of the batch, curation's words for a new intent, its choice of an elaboration, proposed or passed, and of that elaboration's kind, a signal, a chore, a signal that leads to no work, the rule that a signal matched, the question that a proposal asks, a question to a person, word for word as `formats/questions` holds it, the hash of a member's signed answer in Boom, and how far the signer of the settings had read this store.",
   "$defs": {
     "host": {
       "description": "The host that made the act, by its name as the host's configuration gives it, else its short hostname.",
@@ -543,6 +543,28 @@
       "description": "Words for a person to read, as plain text. A page draws them as text, so a tag shows as it was written.",
       "type": "string",
       "minLength": 1
+    },
+    "read_up_to": {
+      "description": "How far the signer had read this store when they signed: the number of the newest event they had read, and the head of the store's hash tree there.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "number",
+        "head"
+      ],
+      "properties": {
+        "number": {
+          "description": "The number of the newest event of the store that the signer had read, or 0 for an empty log.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "head": {
+          "description": "The root of the store's hash tree over the events up to that number: 64 lowercase hexadecimal digits.",
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
     }
   }
 }

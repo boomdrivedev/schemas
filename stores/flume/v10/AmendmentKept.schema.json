@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "An amendment that flume keeps with a place whose work has started, whole. A place's amendments are in the store's order, the order in which they came. An amendment that flume refuses is not kept, and has no event.",
+  "x-permission": "boomdrive.host.report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "place_id",
+    "lease",
+    "amendment",
+    "cause",
+    "at"
+  ],
+  "properties": {
+    "place_id": {
+      "$ref": "shared.schema.json#/$defs/place_id",
+      "description": "The place, by its id in flume's store."
+    },
+    "lease": {
+      "$ref": "shared.schema.json#/$defs/lease_or_none",
+      "description": "The launch and the number of the lease that the place runs under, or null for a place that no lease gave."
+    },
+    "amendment": {
+      "description": "The amendment that the place keeps, whole.",
+      "$ref": "shared.schema.json#/$defs/unit_amendment"
+    },
+    "cause": {
+      "$ref": "shared.schema.json#/$defs/cause_id",
+      "description": "The id of what caused the event: a request, an act, another event, or a turn of flume's own."
+    },
+    "at": {
+      "$ref": "shared.schema.json#/$defs/time",
+      "description": "When it happened."
+    }
+  },
+  "examples": [
+    {
+      "place_id": "0af7651916cd43dd8448eb211c80319c",
+      "lease": {
+        "launch_id": "lch-7034704878bf24b504bbad616e392bb4",
+        "lease_number": 1
+      },
+      "amendment": {
+        "id": "6e1b9d3f5a7c4e2b8d0f6a1c3e5b7d92",
+        "follows": null,
+        "made_by": "4bf92f3577b34da6a3ce929d0e0e4736",
+        "claims": [
+          {
+            "claim": "an-exported-order-has-one-row-for-each-line@5f6a7b8c9d0e",
+            "replaces": "an-exported-order-has-one-row-for-each-line@0c1d2e3f4a5b"
+          }
+        ],
+        "words": "Write each order as one row for each line, and give each row the currency of its order.",
+        "change": "Add the column `currency` after the price. Leave the other columns as they are."
+      },
+      "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
+      "at": "2026-12-24T09:20:05Z"
+    },
+    {
+      "place_id": "0af7651916cd43dd8448eb211c80319c",
+      "lease": null,
+      "amendment": {
+        "id": "b4d8f2a6c0e39517d3f7a1b5c9e02468",
+        "follows": "6e1b9d3f5a7c4e2b8d0f6a1c3e5b7d92",
+        "made_by": "4bf92f3577b34da6a3ce929d0e0e4736",
+        "claims": [
+          {
+            "claim": "an-export-writes-each-time-in-utc@2b3c4d5e6f70",
+            "replaces": "an-export-writes-each-time-in-utc@91a2b3c4d5e6"
+          },
+          {
+            "claim": "an-exported-order-has-one-row-for-each-line@8e9f0a1b2c3d",
+            "replaces": "an-exported-order-has-one-row-for-each-line@5f6a7b8c9d0e"
+          }
+        ],
+        "words": "Write each order as one row for each line, give each row the currency of its order, and write each time in UTC. Leave out an order that has no line.",
+        "change": "Write the time of each order in UTC, with a `Z` at its end. Leave out an order that has no line."
+      },
+      "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
+      "at": "2026-12-24T09:30:05Z"
+    }
+  ]
+}

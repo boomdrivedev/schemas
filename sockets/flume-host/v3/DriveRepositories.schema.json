@@ -21,7 +21,7 @@
   "examples": [
     {
       "drive": "drv-a",
-      "repositories": ["madswan/atlas", "madswan/tools"]
+      "repositories": ["acme/atlas", "acme/tools"]
     },
     {
       "drive": "drv-b",

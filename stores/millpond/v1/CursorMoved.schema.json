@@ -25,13 +25,13 @@
     {
       "adapter": "releases",
       "cursor": "2026-11-19T10:00:00Z",
-      "host": "vega",
+      "host": "build-2",
       "at": "2026-11-19T10:05:00Z"
     },
     {
       "adapter": "releases",
       "cursor": "page=3&since=2026-11-20",
-      "host": "deneb",
+      "host": "build-1",
       "at": "2026-11-20T10:05:00Z"
     }
   ]

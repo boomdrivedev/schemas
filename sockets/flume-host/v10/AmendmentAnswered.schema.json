@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "The host's answer to an amendment, by the amendment's id: the host keeps it with the place, refuses it because the place's work landed or ended, or doesn't keep it, for another reason. An answer of `kept` says that flume holds the amendment, and never that an agent has it.",
+  "x-permission": "boomdrive.host.report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "drive",
+    "place",
+    "amendment_id",
+    "answer",
+    "at"
+  ],
+  "properties": {
+    "drive": {
+      "description": "The drive's id, as version 3 gives it.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "place": {
+      "description": "The place's id in flume's store: 32 lowercase hexadecimal digits.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "amendment_id": {
+      "description": "The amendment, by its id.",
+      "$ref": "shared.schema.json#/$defs/amendment_id"
+    },
+    "answer": {
+      "$ref": "shared.schema.json#/$defs/amendment_answer"
+    },
+    "at": {
+      "description": "When the host answered. Its answer is what held then.",
+      "$ref": "shared.schema.json#/$defs/time"
+    }
+  },
+  "examples": [
+    {
+      "drive": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "place": "0af7651916cd43dd8448eb211c80319c",
+      "amendment_id": "6e1b9d3f5a7c4e2b8d0f6a1c3e5b7d92",
+      "answer": {
+        "answer": "kept",
+        "queued": false
+      },
+      "at": "2026-12-24T09:20:05Z"
+    },
+    {
+      "drive": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "place": "0af7651916cd43dd8448eb211c80319c",
+      "amendment_id": "6e1b9d3f5a7c4e2b8d0f6a1c3e5b7d92",
+      "answer": {
+        "answer": "kept",
+        "queued": true
+      },
+      "at": "2026-12-24T09:20:05Z"
+    },
+    {
+      "drive": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "place": "0af7651916cd43dd8448eb211c80319c",
+      "amendment_id": "6e1b9d3f5a7c4e2b8d0f6a1c3e5b7d92",
+      "answer": {
+        "answer": "refused",
+        "reason": "landed"
+      },
+      "at": "2026-12-24T09:20:05Z"
+    },
+    {
+      "drive": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "place": "0af7651916cd43dd8448eb211c80319c",
+      "amendment_id": "6e1b9d3f5a7c4e2b8d0f6a1c3e5b7d92",
+      "answer": {
+        "answer": "refused",
+        "reason": "ended"
+      },
+      "at": "2026-12-24T09:20:05Z"
+    },
+    {
+      "drive": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "place": "0af7651916cd43dd8448eb211c80319c",
+      "amendment_id": "6e1b9d3f5a7c4e2b8d0f6a1c3e5b7d92",
+      "answer": {
+        "answer": "not_kept",
+        "reason": "secret_in_words"
+      },
+      "at": "2026-12-24T09:20:05Z"
+    }
+  ]
+}

@@ -41,12 +41,12 @@
       "send": 1,
       "branch": "main",
       "revision": "abc1234",
-      "host": "deneb",
+      "host": "build-1",
       "at": "2026-11-19T11:00:00Z",
       "records": [
         {
           "place": "inbox/items/family-20261119T101000Z/sends.rec",
-          "text": "format: weir-send/1\nitem: family-20261119T101000Z\ntarget: place:boomdrive-update:family-20261119T101000Z--1:~/Code/boomdrive\nsent_at: 2026-11-19T10:10:31Z\noutcome: landing main abc1234\n"
+          "text": "format: weir-send/1\nitem: family-20261119T101000Z\ntarget: place:boomdrive-update:family-20261119T101000Z--1:~/shop\nsent_at: 2026-11-19T10:10:31Z\noutcome: landing main abc1234\n"
         }
       ]
     }

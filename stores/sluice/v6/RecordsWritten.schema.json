@@ -83,7 +83,7 @@
                     "place": "sluice/try/main/4",
                     "run": "sluice/try/main/4",
                     "opened": "2026-12-12T09:20:00Z",
-                    "claim": { "by": "deneb", "at": "2026-12-12T09:20:03Z" },
+                    "claim": { "by": "studio", "at": "2026-12-12T09:20:03Z" },
                     "running": "2026-12-12T09:20:05Z",
                     "ended": {
                       "at": "2026-12-12T09:26:52Z",
@@ -128,7 +128,7 @@
               "ran": 41,
               "replayed": 112
             },
-            "lead": "deneb",
+            "lead": "studio",
             "landed": "1405df66cbe219b0bf6355bc3d60361a8376b6b4",
             "kept": "2026-12-12T09:26:53Z"
           }
@@ -140,7 +140,7 @@
             "id": 8,
             "branch": "main",
             "head": "037546b5369c7d4c7df15be057fc7f799a7a65d2",
-            "from": { "agent": "claude", "worktree": "change/unit-8", "host": "deneb" },
+            "from": { "agent": "claude", "worktree": "change/unit-8", "host": "studio" },
             "submitted": "2026-12-12T09:00:00Z",
             "after": [7],
             "priority": 0,
@@ -164,13 +164,13 @@
                 "flaky": {
                   "here": "pass",
                   "at": "2026-12-12T09:25:10Z",
-                  "host": "deneb",
+                  "host": "studio",
                   "other": {
                     "outcome": "fail",
                     "at": "2026-12-11T17:02:44Z",
                     "branch": "main",
                     "combination": "a625406f6977d45c1391b078f4d3656e0b75bfcb",
-                    "host": "vega"
+                    "host": "build-1"
                   }
                 },
                 "system": "aarch64-darwin"
@@ -193,7 +193,7 @@
             "task": "control-plane:test",
             "hash": "6de6b709f3a1c2d4",
             "outcome": "fail",
-            "host": "deneb"
+            "host": "studio"
           }
         },
         {
@@ -295,7 +295,7 @@
             "id": 9,
             "branch": "main",
             "head": "e8eb24662a582a023488c78cdff31c5e9214ef56",
-            "from": { "agent": "claude", "worktree": "change/unit-9", "host": "deneb" },
+            "from": { "agent": "claude", "worktree": "change/unit-9", "host": "studio" },
             "submitted": "2026-12-12T09:30:00Z",
             "after": [],
             "priority": 0,
@@ -341,7 +341,7 @@
             "landing": null,
             "release": [],
             "outbox": [],
-            "lead": "vega",
+            "lead": "build-1",
             "kept": "2026-12-12T08:00:00Z"
           }
         },
@@ -356,7 +356,7 @@
         }
       ],
       "append": [
-        { "log": "log", "at": "2026-12-12T08:00:00Z", "line": { "event": "took", "by": "vega" } }
+        { "log": "log", "at": "2026-12-12T08:00:00Z", "line": { "event": "took", "by": "build-1" } }
       ],
       "remove": [],
       "written_at": "2026-12-12T08:00:00Z"
@@ -393,14 +393,14 @@
                     "place": "sluice/try/main/5",
                     "run": "sluice/try/main/5",
                     "opened": "2026-12-12T09:40:00Z",
-                    "claim": { "by": "deneb", "at": "2026-12-12T09:40:01Z" },
+                    "claim": { "by": "studio", "at": "2026-12-12T09:40:01Z" },
                     "running": "2026-12-12T09:40:02Z"
                   },
                   {
                     "system": "x86_64-linux",
                     "checks": ["ui:test"],
                     "state": "open",
-                    "declined": { "vega": "no container engine answers" },
+                    "declined": { "build-1": "no container engine answers" },
                     "opened": "2026-12-12T09:40:00Z"
                   }
                 ],
@@ -413,10 +413,10 @@
             "landing": null,
             "release": [],
             "outbox": [],
-            "lead": "deneb",
+            "lead": "studio",
             "landed": "1405df66cbe219b0bf6355bc3d60361a8376b6b4",
             "copies": {
-              "vega": {
+              "build-1": {
                 "at": null,
                 "lacks": "1405df66cbe219b0bf6355bc3d60361a8376b6b4",
                 "why": "the host has no copy",
@@ -425,7 +425,7 @@
             },
             "refused_writes": [
               {
-                "host": "deneb",
+                "host": "studio",
                 "ref": "refs/heads/main",
                 "command": "git push origin <revision>:refs/heads/main",
                 "times": 1,
@@ -437,7 +437,7 @@
             ],
             "proof_missing": [
               {
-                "host": "vega",
+                "host": "build-1",
                 "why": "no record of the task",
                 "since": "2026-12-12T09:39:59Z",
                 "runs": 1
@@ -445,7 +445,7 @@
             ],
             "start_failures": [
               {
-                "host": "rigel",
+                "host": "build-2",
                 "step": "executor",
                 "words": "the supervisor could not start",
                 "since": "2026-12-12T09:39:59Z",
@@ -462,7 +462,7 @@
             "id": 11,
             "branch": "main",
             "head": "f0d03c8247b2dacdf0377079474f0679361027bf",
-            "from": { "agent": "ada", "worktree": "pull/41", "head": "fix/totals", "host": "vega" },
+            "from": { "agent": "ada", "worktree": "pull/41", "head": "fix/totals", "host": "build-1" },
             "submitted": "2026-12-12T09:00:00Z",
             "after": [],
             "priority": 1,
@@ -473,7 +473,7 @@
               "with": [
                 {
                   "id": 9,
-                  "from": { "agent": "claude", "worktree": "change/unit-9", "host": "deneb" }
+                  "from": { "agent": "claude", "worktree": "change/unit-9", "host": "studio" }
                 }
               ]
             },
@@ -509,7 +509,7 @@
             "from": "5e142a4b65ebbac7b40a627cac14f4f7f049340c",
             "to": null,
             "by": "git push origin <revision>:refs/heads/main",
-            "host": "deneb"
+            "host": "studio"
           }
         },
         {
@@ -517,7 +517,7 @@
           "at": "2026-12-12T09:39:59Z",
           "line": {
             "event": "read-refused",
-            "host": "deneb",
+            "host": "studio",
             "remote": "origin",
             "asked": "refs/pull/*",
             "said": "403 rate limited",
@@ -527,14 +527,14 @@
         {
           "log": "log",
           "at": "2026-12-12T09:39:59Z",
-          "line": { "event": "proof-missing", "host": "vega", "why": "no record of the task" }
+          "line": { "event": "proof-missing", "host": "build-1", "why": "no record of the task" }
         },
         {
           "log": "log",
           "at": "2026-12-12T09:39:59Z",
           "line": {
             "event": "start-failed",
-            "host": "rigel",
+            "host": "build-2",
             "step": "executor",
             "words": "the supervisor could not start"
           }
@@ -544,7 +544,7 @@
           "at": "2026-12-12T09:40:00Z",
           "line": {
             "event": "copy-behind",
-            "host": "vega",
+            "host": "build-1",
             "copy": null,
             "lacks": "1405df66cbe219b0bf6355bc3d60361a8376b6b4",
             "why": "the host has no copy"
@@ -587,7 +587,7 @@
             "event": "declined",
             "combination": "8dc29fc58c0bd99068c2e5c752aa61521d4f11ce",
             "system": "x86_64-linux",
-            "host": "vega",
+            "host": "build-1",
             "why": "no container engine answers"
           }
         },
@@ -598,7 +598,7 @@
             "event": "claimed",
             "combination": "8dc29fc58c0bd99068c2e5c752aa61521d4f11ce",
             "system": "aarch64-darwin",
-            "host": "deneb"
+            "host": "studio"
           }
         },
         {
@@ -627,7 +627,7 @@
           "at": "2026-12-12T09:50:00Z",
           "line": {
             "event": "read-again",
-            "host": "deneb",
+            "host": "studio",
             "remote": "origin",
             "since": "2026-12-12T09:39:59Z",
             "stood": 601,
@@ -640,7 +640,7 @@
           "at": "2026-12-12T09:50:00Z",
           "line": {
             "event": "proof-kept",
-            "host": "vega",
+            "host": "build-1",
             "why": "no record of the task",
             "since": "2026-12-12T09:39:59Z",
             "stood": 601,
@@ -652,7 +652,7 @@
           "at": "2026-12-12T09:50:00Z",
           "line": {
             "event": "started-again",
-            "host": "rigel",
+            "host": "build-2",
             "step": "executor",
             "since": "2026-12-12T09:39:59Z",
             "stood": 601,
@@ -664,7 +664,7 @@
           "at": "2026-12-12T09:50:00Z",
           "line": {
             "event": "copy-levelled",
-            "host": "vega",
+            "host": "build-1",
             "copy": "1405df66cbe219b0bf6355bc3d60361a8376b6b4"
           }
         },
@@ -673,7 +673,7 @@
           "at": "2026-12-12T09:50:00Z",
           "line": {
             "event": "protected-ended",
-            "host": "deneb",
+            "host": "studio",
             "ref": "refs/heads/main",
             "command": "git push origin <revision>:refs/heads/main",
             "times": 3,
@@ -687,7 +687,7 @@
           "line": {
             "event": "lapsed",
             "combination": "8dc29fc58c0bd99068c2e5c752aa61521d4f11ce",
-            "host": "rigel"
+            "host": "build-2"
           }
         },
         {
@@ -722,7 +722,7 @@
             "event": "uncounted",
             "combination": "8dc29fc58c0bd99068c2e5c752aa61521d4f11ce",
             "tasks": ["control-plane:test"],
-            "host": "rigel"
+            "host": "build-2"
           }
         },
         {
@@ -787,7 +787,7 @@
               "ran": 41,
               "replayed": 112
             },
-            "lead": "deneb",
+            "lead": "studio",
             "landed": "1405df66cbe219b0bf6355bc3d60361a8376b6b4"
           }
         }
@@ -820,7 +820,7 @@
             "id": 9,
             "branch": "main",
             "head": "e8eb24662a582a023488c78cdff31c5e9214ef56",
-            "from": { "agent": "claude", "worktree": "change/unit-9", "host": "deneb" },
+            "from": { "agent": "claude", "worktree": "change/unit-9", "host": "studio" },
             "submitted": "2026-12-12T09:00:00Z",
             "after": [],
             "priority": 0,
@@ -845,7 +845,7 @@
             "id": 10,
             "branch": "main",
             "head": "9b556ba2d383eddfc97c009c8553b53c1fa85858",
-            "from": { "agent": "claude", "worktree": "change/unit-10", "host": "deneb" },
+            "from": { "agent": "claude", "worktree": "change/unit-10", "host": "studio" },
             "submitted": "2026-12-12T09:00:00Z",
             "after": [9],
             "priority": 0,
@@ -943,10 +943,10 @@
                 "tries": 3,
                 "at": "2026-12-12T10:59:00Z",
                 "stopped": true,
-                "host": "vega"
+                "host": "build-1"
               }
             ],
-            "lead": "vega",
+            "lead": "build-1",
             "landed": "1405df66cbe219b0bf6355bc3d60361a8376b6b4",
             "held": {
               "read": "5e142a4b65ebbac7b40a627cac14f4f7f049340c",
@@ -1021,7 +1021,7 @@
             "id": 11,
             "branch": "main",
             "head": "f0d03c8247b2dacdf0377079474f0679361027bf",
-            "from": { "agent": "ada", "worktree": "pull/41", "head": "fix/totals", "host": "vega" },
+            "from": { "agent": "ada", "worktree": "pull/41", "head": "fix/totals", "host": "build-1" },
             "submitted": "2026-12-12T09:00:00Z",
             "after": [],
             "priority": 0,
@@ -1037,7 +1037,7 @@
             "id": 12,
             "branch": "main",
             "head": "f6332115f437cf1bbb28b5bdadfd85d69a66bd6f",
-            "from": { "agent": "claude", "worktree": "change/unit-12", "host": "deneb" },
+            "from": { "agent": "claude", "worktree": "change/unit-12", "host": "studio" },
             "submitted": "2026-12-12T09:00:00Z",
             "after": [7],
             "priority": 2,
@@ -1190,7 +1190,7 @@
             "at": "origin",
             "chosen_at": "5e142a4b65ebbac7b40a627cac14f4f7f049340c",
             "state": "open",
-            "came_from": { "home": "here", "host": "deneb", "carried": { "12": 12 } }
+            "came_from": { "home": "here", "host": "studio", "carried": { "12": 12 } }
           }
         },
         {
@@ -1200,7 +1200,7 @@
             "id": 12,
             "branch": "main",
             "head": "f6332115f437cf1bbb28b5bdadfd85d69a66bd6f",
-            "from": { "agent": "claude", "worktree": "change/unit-12", "host": "deneb" },
+            "from": { "agent": "claude", "worktree": "change/unit-12", "host": "studio" },
             "submitted": "2026-12-12T09:00:00Z",
             "after": [],
             "priority": 2,

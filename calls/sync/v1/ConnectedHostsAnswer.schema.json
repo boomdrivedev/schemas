@@ -69,9 +69,9 @@
       "store": "sluice_7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "hosts": [
         {
-          "host": "deneb",
-          "signer": "deneb",
-          "signer_key_fingerprint": "SHA256:FLERNAwV33Oo5uEsZVW5xjK2hOWcWg0ZAiBHpvY7/XM",
+          "host": "studio",
+          "signer": "studio",
+          "signer_key_fingerprint": "SHA256:5CZUXDwrua2yddzHY9CrSo7Oh8WquvcgeejH/inZ4c8",
           "platforms": [
             "aarch64-darwin"
           ],
@@ -82,7 +82,7 @@
           "last_seen_at": "2026-12-26T09:40:05.000Z"
         },
         {
-          "host": "vega",
+          "host": "build-1",
           "signer": null,
           "signer_key_fingerprint": null,
           "platforms": [

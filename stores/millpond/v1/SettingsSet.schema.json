@@ -1,15 +1,69 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "The settings set",
-  "description": "A person recorded the inbox's settings whole; the newest stands.",
+  "description": "A drive's owner recorded the inbox's settings whole; the newest stands. It is a signed act of the form `millpond-act/1`: the owner signs every field of it but `signature`. The signature covers the drive, the text, the settings that this act replaces, how far the owner had read the store and their act before this one, so an old signature saves nothing again. The store refuses an act whose `replaces` is not its newest settings, whose head is not its own at that number, or whose `signers_last_act` is not the signer's newest. A drive with no account takes the settings with no signature.",
   "x-permission": "millpond.settings",
   "type": "object",
   "additionalProperties": false,
-  "required": ["text", "host", "at"],
+  "required": [
+    "format",
+    "act",
+    "drive",
+    "text",
+    "replaces",
+    "read_up_to",
+    "signers_last_act",
+    "signature",
+    "host",
+    "at"
+  ],
   "properties": {
+    "format": {
+      "description": "The form of the signed act, with its version.",
+      "const": "millpond-act/1"
+    },
+    "act": {
+      "description": "Which act it is: the event's name without its version, so that the bytes of one act are never those of another.",
+      "const": "SettingsSet"
+    },
+    "drive": {
+      "description": "The drive whose inbox the settings are for, by its id, or `local` where the store is a host's own. So an act of one drive is none in another.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
     "text": {
       "description": "The settings' text whole, as recorded.",
       "type": "string"
+    },
+    "replaces": {
+      "description": "The settings that this act replaces, by the id of their `v1.SettingsSet`: the SHA-256 of the RFC 8785 canonical JSON of its arguments without `signature`, in 64 lowercase hexadecimal digits, or null for the store's first. An unsigned act has an id too.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "read_up_to": {
+      "$ref": "shared.schema.json#/$defs/read_up_to"
+    },
+    "signers_last_act": {
+      "description": "The id of the signer's act before this one in this store, by any key of the same member, made as `replaces` makes one, or null for their first and where nobody signs.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "signature": {
+      "description": "The owner's signature: an armored SSH signature in the namespace `millpond`, by the owner's passkey itself in OpenSSH's `webauthn-sk` form or by a security key, each a key that the ledger holds for them, over the RFC 8785 canonical JSON of the event's arguments without `signature`. It is null only where the drive has no account.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 4000,
+      "pattern": "^-----BEGIN SSH SIGNATURE-----\n[A-Za-z0-9+/=\n]+\n-----END SSH SIGNATURE-----\n?$"
     },
     "host": {
       "$ref": "shared.schema.json#/$defs/host"
@@ -20,8 +74,48 @@
   },
   "examples": [
     {
+      "format": "millpond-act/1",
+      "act": "SettingsSet",
+      "drive": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "text": "limit = 4096\n",
-      "host": "deneb",
+      "replaces": null,
+      "read_up_to": {
+        "number": 0,
+        "head": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "signers_last_act": null,
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAEoAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgvjUbuQ\nMqBYINrHT/Boci9BVFFtCQ8r/ej17+BUnUFzMAAAAEc3NoOgAAAAhtaWxscG9uZAAAAAAA\nAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcGVuc3NoLmNvbQAAAEAGL5ubp/\n1QDpA13XmS/X/0URwbLlqS8kfuVrxOPQCve5URa6FSRsA8PUfIXcVpQ8Vvx9PbuPAlpyrh\n50W5W9QBAQAAAAE=\n-----END SSH SIGNATURE-----\n",
+      "host": "build-1",
+      "at": "2026-11-19T09:00:00Z"
+    },
+    {
+      "format": "millpond-act/1",
+      "act": "SettingsSet",
+      "drive": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "text": "limit = 8192\n",
+      "replaces": "925c1de2d70210cb2921a5ec69bd66cd98352e6b712f109cc3d38819400929bf",
+      "read_up_to": {
+        "number": 7,
+        "head": "80c2741567e2aa05f418a078c908858dd7c9b64e6245339d3b6c636d4770c705"
+      },
+      "signers_last_act": "925c1de2d70210cb2921a5ec69bd66cd98352e6b712f109cc3d38819400929bf",
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAEoAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAgvjUbuQ\nMqBYINrHT/Boci9BVFFtCQ8r/ej17+BUnUFzMAAAAEc3NoOgAAAAhtaWxscG9uZAAAAAAA\nAAAGc2hhNTEyAAAAZwAAABpzay1zc2gtZWQyNTUxOUBvcGVuc3NoLmNvbQAAAEDXDXGtZF\nhqbpO/bYQXFmPLeO9cv3i6Syh8gyguY6veVMzWOKoPIJW+Ci9l1vcmhg0kCAP4ch1rf5uF\nqeHEkwcAAQAAAAE=\n-----END SSH SIGNATURE-----\n",
+      "host": "build-2",
+      "at": "2026-11-20T09:00:00Z"
+    },
+    {
+      "format": "millpond-act/1",
+      "act": "SettingsSet",
+      "drive": "local",
+      "text": "limit = 4096\n",
+      "replaces": null,
+      "read_up_to": {
+        "number": 0,
+        "head": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "signers_last_act": null,
+      "signature": null,
+      "host": "build-1",
       "at": "2026-11-19T09:00:00Z"
     }
   ]

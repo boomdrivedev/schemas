@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Whether the computer gives an amendment to the agents of a running unit. `flume host` sends it only where a `v4.Spoken` of its connection named 10: once at each such connection, and again at each change, each time under a new id. The cloud sends `v10.Amendment` only to a computer whose connection sent true, so an amendment for any other waits.",
+  "x-permission": "boomdrive.host.report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "takes"
+  ],
+  "properties": {
+    "takes": {
+      "description": "Whether the computer answers `v10.Amendment`.",
+      "type": "boolean"
+    }
+  },
+  "examples": [
+    {
+      "takes": true
+    },
+    {
+      "takes": false
+    }
+  ]
+}

@@ -161,7 +161,7 @@
   },
   "examples": [
     {
-      "repository": "madswan/atlas",
+      "repository": "acme/atlas",
       "channel": "beta",
       "components": [
         {
@@ -229,6 +229,6 @@
         }
       ]
     },
-    { "repository": "madswan/atlas", "channel": "edge", "components": [], "policy_records": [] }
+    { "repository": "acme/atlas", "channel": "edge", "components": [], "policy_records": [] }
   ]
 }

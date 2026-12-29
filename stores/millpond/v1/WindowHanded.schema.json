@@ -80,12 +80,12 @@
       "priority": { "level": "low", "number": 10 },
       "places": [
         {
-          "repository": "madswan/atlas",
+          "repository": "acme/atlas",
           "brief": "## zod v3.23.9\n\n- Fix a type error in z.object\n",
           "parameters": "{\"rule\":\"point-releases\",\"updates\":[{\"dependency\":\"pkg:npm/zod\",\"from\":\"3.23.8\",\"to\":\"3.23.9\",\"level\":\"patch\",\"move\":\"npm install zod@3.23.9\"}]}"
         }
       ],
-      "host": "deneb",
+      "host": "build-1",
       "at": "2026-11-12T14:30:00Z",
       "records": [
         {
@@ -105,12 +105,12 @@
       "priority": { "level": "normal", "number": 20 },
       "places": [
         {
-          "repository": "madswan/atlas",
+          "repository": "acme/atlas",
           "brief": "## vite v6.0.0\n\n- Drop Node 18\n",
           "parameters": "{\"rule\":\"majors\",\"updates\":[{\"dependency\":\"pkg:npm/vite\",\"from\":\"5.4.11\",\"to\":\"6.0.0\",\"level\":\"major\",\"move\":\"npm install vite@6.0.0\"}]}"
         }
       ],
-      "host": "vega",
+      "host": "build-2",
       "at": "2026-11-09T09:00:00Z",
       "records": [
         {

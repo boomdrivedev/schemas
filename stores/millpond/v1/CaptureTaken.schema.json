@@ -91,7 +91,7 @@
   "examples": [
     {
       "key": "release/npm/zod/3.23.10",
-      "host": "deneb",
+      "host": "build-1",
       "at": "2026-12-14T09:05:00Z",
       "adapter": null,
       "join": null,
@@ -104,7 +104,7 @@
       "records": [
         {
           "place": "inbox/captures/release/npm/zod/3.23.10/capture.rec",
-          "text": "format: weir-capture/2\nkey: release/npm/zod/3.23.10\nsource: release\nevent_at: 2026-12-14T08:30:00Z\ntitle: zod 3.23.10\nurl: https://www.npmjs.com/package/zod/v/3.23.10\ncame_in: intake\nmachine: deneb\ntaken_at: 2026-12-14T09:05:00Z\nunread: no\nsoak: 2026-12-14T09:00:00Z \"production\"\nfact: identity \"pkg:npm/zod\"\nfact: level \"patch\"\nfact: version \"3.23.10\"\n"
+          "text": "format: weir-capture/2\nkey: release/npm/zod/3.23.10\nsource: release\nevent_at: 2026-12-14T08:30:00Z\ntitle: zod 3.23.10\nurl: https://www.npmjs.com/package/zod/v/3.23.10\ncame_in: intake\nmachine: build-1\ntaken_at: 2026-12-14T09:05:00Z\nunread: no\nsoak: 2026-12-14T09:00:00Z \"production\"\nfact: identity \"pkg:npm/zod\"\nfact: level \"patch\"\nfact: version \"3.23.10\"\n"
         },
         {
           "place": "inbox/captures/release/npm/zod/3.23.10/signals.rec",
@@ -114,7 +114,7 @@
     },
     {
       "key": "release/npm/zod/3.23.10/point-releases/20261214T090000Z",
-      "host": "deneb",
+      "host": "build-1",
       "at": "2026-12-15T09:01:00Z",
       "adapter": "releases",
       "join": {
@@ -130,7 +130,7 @@
       "records": [
         {
           "place": "inbox/captures/release/npm/zod/3.23.10/point-releases/20261214T090000Z/capture.rec",
-          "text": "format: weir-capture/2\nkey: release/npm/zod/3.23.10/point-releases/20261214T090000Z\nsource: release\nevent_at: 2026-12-14T08:30:00Z\ntitle: zod 3.23.10\nurl: https://www.npmjs.com/package/zod/v/3.23.10\ncame_in: run:releases\nmachine: deneb\ntaken_at: 2026-12-15T09:01:00Z\nunread: no\nwait_rule: point-releases\nwait_signal: release/npm/zod/3.23.10#1\nsoak: 2026-12-14T09:00:00Z \"production\"\nfact: identity \"pkg:npm/zod\"\nfact: level \"patch\"\nfact: version \"3.23.10\"\n"
+          "text": "format: weir-capture/2\nkey: release/npm/zod/3.23.10/point-releases/20261214T090000Z\nsource: release\nevent_at: 2026-12-14T08:30:00Z\ntitle: zod 3.23.10\nurl: https://www.npmjs.com/package/zod/v/3.23.10\ncame_in: run:releases\nmachine: build-1\ntaken_at: 2026-12-15T09:01:00Z\nunread: no\nwait_rule: point-releases\nwait_signal: release/npm/zod/3.23.10#1\nsoak: 2026-12-14T09:00:00Z \"production\"\nfact: identity \"pkg:npm/zod\"\nfact: level \"patch\"\nfact: version \"3.23.10\"\n"
         },
         {
           "place": "inbox/items/point-releases-20261215T090100Z/item.rec",

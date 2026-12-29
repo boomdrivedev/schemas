@@ -50,7 +50,7 @@
       "lease": null,
       "name": "store-drives",
       "kind": "flume/fix@2",
-      "repository": "madswan/atlas",
+      "repository": "acme/atlas",
       "branch": "fix/store-drives",
       "base": "main",
       "launched_at": "2026-11-30T09:15:00Z"
@@ -62,7 +62,7 @@
         "number": 1
       },
       "name": "keeps-a-store",
-      "kind": "madswan/change@5",
+      "kind": "acme/change@5",
       "repository": null,
       "branch": "change/keeps-a-store",
       "base": "bolt/stores",

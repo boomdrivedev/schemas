@@ -41,9 +41,9 @@
   },
   "examples": [
     {
-      "host": "deneb",
-      "signer": "deneb",
-      "signer_key_fingerprint": "SHA256:FLERNAwV33Oo5uEsZVW5xjK2hOWcWg0ZAiBHpvY7/XM",
+      "host": "studio",
+      "signer": "studio",
+      "signer_key_fingerprint": "SHA256:5CZUXDwrua2yddzHY9CrSo7Oh8WquvcgeejH/inZ4c8",
       "platforms": [
         "aarch64-darwin"
       ],
@@ -53,7 +53,7 @@
       "unpushable_repositories": []
     },
     {
-      "host": "vega",
+      "host": "build-1",
       "signer": null,
       "signer_key_fingerprint": null,
       "platforms": [
@@ -68,9 +68,9 @@
       ]
     },
     {
-      "host": "altair",
-      "signer": "altair",
-      "signer_key_fingerprint": "SHA256:2iO3koGaTXNpslvwugvxfEQjp1S0OAngwT0Q0+HqjGo",
+      "host": "build-2",
+      "signer": "build-2",
+      "signer_key_fingerprint": "SHA256:wADNwf9Xbg4PZtoHEpSr9tka9GaY8fffJNgSppX+sEQ",
       "platforms": [
         "x86_64-linux"
       ],

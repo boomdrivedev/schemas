@@ -43,7 +43,7 @@
       "lease": 1,
       "host": "hst-0123456789abcdef0123456789abcdef",
       "lack": "repository",
-      "words": "this host keeps no clone of madswan/atlas",
+      "words": "this host keeps no clone of acme/atlas",
       "at": "2026-12-11T09:16:00Z"
     },
     {

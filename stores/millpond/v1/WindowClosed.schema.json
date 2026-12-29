@@ -30,7 +30,7 @@
     {
       "window": "family-20261119T101000Z",
       "rule": "family",
-      "host": "deneb",
+      "host": "build-1",
       "at": "2026-11-19T10:10:30Z",
       "records": [
         {

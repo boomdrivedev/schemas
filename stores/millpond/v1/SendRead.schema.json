@@ -44,8 +44,8 @@
   "examples": [
     {
       "entry": 42,
-      "person": "chuck",
-      "host": "deneb",
+      "person": "ada",
+      "host": "build-1",
       "at": "2026-12-09T12:00:00Z",
       "keys": ["note/capture-design/3f0c2a9b71de"],
       "left": ["9a7e5c3b1d20"]

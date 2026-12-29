@@ -47,7 +47,7 @@
       "drive": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "unit": {
         "id": "5a7c9e1b3d5f7a9c0e2b4d6f8a1c3e5b",
-        "repository": "boomdrivedev/boomdrive-cloud",
+        "repository": "acme/site",
         "bolt": "8a1f3c5e7b9d2f4a6c8e0b1d3f5a7c9e",
         "name": "the-page-shows-who-signed",
         "kind": "change",
@@ -56,13 +56,13 @@
         "claims": ["a-member-signs-every-act-with-a-passkey@0c1d2e3f4a5b"],
         "waits": ["c3e5a7b9d1f2a4c6e8b0d2f4a6c8e1b3"]
       },
-      "bolt_hash": "8439fc77a4702b6c79fb87c4af36f2ccd2b4d4f6d8d7a786b1d72af144eb8fbf",
+      "bolt_hash": "b28e5c560279253111ccbbacef9b3dd455b355c42654c327c48427e96b9c473b",
       "read_up_to": {
         "number": 5,
         "head": "4a8a6a317a7d9f89d796453e97da71e7a0308e1521035945d0ea6169a694a37a"
       },
-      "signers_last_act": "32dfd198cb5ea3ae514b95106da59e8dd7df00f094fac73d7b5a29b61188a94a",
-      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg16wvpfZPiDdJrhQ0z4G+i2L5PM\nwS+ytCyYqpetFtXPYAAAAHcm9sbHdheQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQy\nNTUxOQAAAEBJBtDqT3hgl4Ykz4DwjtMiMqqhaaadaBz0tr2P6QbHtD7gSXRy8NIDpbwF7+\nYPT0TBn89EpRm1zI/GgU1vBRkM\n-----END SSH SIGNATURE-----\n",
+      "signers_last_act": "f1c174cadfde8c45f016d7c3e61bd25555a86918090c2a7aaf4d01dbb9a50b35",
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAguSezpA5uuLWMPL6tqmrtp9Y8Mp\nzotAN3VOLu28M22f4AAAAHcm9sbHdheQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQy\nNTUxOQAAAEBIcGzhLw+6tGqrRbdX/uUCABP5Y8txafiNf4MdgZ4tigYr3NG2rRbZWTzXuJ\n8ebD/QqILYz38tS1PuxaXwdk0I\n-----END SSH SIGNATURE-----\n",
       "at": "2026-12-10T11:00:00Z"
     }
   ]

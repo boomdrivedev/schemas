@@ -28,12 +28,12 @@
   "examples": [
     {
       "keys": ["release/github/boomdrivedev/sluice/0.97.0"],
-      "host": "deneb",
+      "host": "build-1",
       "at": "2026-11-19T10:03:00Z",
       "records": [
         {
           "place": "inbox/captures/release/github/boomdrivedev/sluice/0.97.0/capture.rec",
-          "text": "key: release/github/boomdrivedev/sluice/0.97.0\nsource: release\nevent_at: 2026-11-19T09:58:00Z\ntaken_at: 2026-11-19T10:03:00Z\ntaken_by: deneb\n"
+          "text": "key: release/github/boomdrivedev/sluice/0.97.0\nsource: release\nevent_at: 2026-11-19T09:58:00Z\ntaken_at: 2026-11-19T10:03:00Z\ntaken_by: build-1\n"
         },
         {
           "place": "inbox/captures/release/github/boomdrivedev/sluice/0.97.0/signals.rec",

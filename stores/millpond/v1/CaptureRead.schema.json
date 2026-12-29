@@ -25,7 +25,7 @@
   "examples": [
     {
       "key": "meeting/wispr/8f2c41d9",
-      "host": "deneb",
+      "host": "build-1",
       "at": "2026-12-11T17:20:00Z",
       "records": [
         {
@@ -36,7 +36,7 @@
     },
     {
       "key": "meeting/wispr/b71e0a35",
-      "host": "vega",
+      "host": "build-2",
       "at": "2026-12-11T18:05:00Z",
       "records": [
         {
