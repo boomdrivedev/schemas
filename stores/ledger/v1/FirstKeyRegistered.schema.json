@@ -1,11 +1,17 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "A first key registered",
-  "description": "A member's first key in the account's ledger, which the ledger's object writes at the member's own sign-in and no client pushes: the member, the passkey's credential, its key in OpenSSH's form, when the sign-in that vouches for it was made, and when it was written. It opens the member's chain of key events.",
+  "title": "A member's first key registered",
+  "description": "A member's first key in the account's ledger, which the ledger's object writes and no client pushes: the member, the passkey's credential, its key in OpenSSH's form, what vouches for it, and when it was written. It opens the member's chain of key events. `vouchedBy` says what stands for the key. Where it is `sign_in`, the member's sign-in vouches for the key, and the ledger's object writes it only within ten minutes of that sign-in. Where it is `passkey`, the passkey stands for the member in another of their ledgers and signed this one at their first visit to the account, whatever the age of the sign-in: the signature is in `timber-key`, over a message of the domain's digest and the member, so every copy checks it again.",
   "x-permission": "boomdrive.read",
   "type": "object",
   "additionalProperties": false,
-  "required": ["member", "credential", "key", "signedIn", "at"],
+  "required": [
+    "member",
+    "credential",
+    "key",
+    "vouchedBy",
+    "at"
+  ],
   "properties": {
     "member": {
       "description": "The member whose first key it is, who asked for it.",
@@ -17,12 +23,11 @@
     },
     "key": {
       "description": "The passkey's public key in OpenSSH's form, its application the relying party that made it.",
-      "$ref": "shared.schema.json#/$defs/key"
+      "$ref": "shared.schema.json#/$defs/passkey_key"
     },
-    "signedIn": {
-      "description": "When the member's sign-in that vouches for the key was made: the key's proof.",
-      "type": "string",
-      "format": "date-time"
+    "vouchedBy": {
+      "description": "What vouches for the key: the member's sign-in, or the passkey's own signature.",
+      "$ref": "shared.schema.json#/$defs/voucher"
     },
     "at": {
       "description": "When the first key was written.",
@@ -35,15 +40,43 @@
       "member": "mbr-3f2b8c1e-5d4a-4e6b-9c7d-8a1f2e3d4c5b",
       "credential": "Xq9VWm1QfE3dJ2rT8uYbNg",
       "key": "sk-ecdsa-sha2-nistp256@openssh.com AAAAInNrLWVjZHNhLXNoYTItbmlzdHAyNTZAb3BlbnNzaC5jb20AAAAIbmlzdHAyNTYAAABBBGsX0fLhLEJH+Lzm5WOkQPJ3A32BLeszoPShOUXYmMKWT+NC4v4af5uO5+tKfA+eFivOM1drMV7Oy7ZAaDe/UfUAAAARYXBwLmJvb21kcml2ZS5kZXY=",
-      "signedIn": "2026-12-12T09:28:00Z",
+      "vouchedBy": {
+        "is": "sign_in",
+        "signedIn": "2026-12-12T09:28:00Z"
+      },
       "at": "2026-12-12T09:30:00Z"
     },
     {
       "member": "mbr-9a7e6d5c-4b3a-4f2e-8d1c-0b9a8f7e6d5c",
       "credential": "pL4kR7sT2vW9xY1zA3bC5dE6fG8hJ0kM",
       "key": "sk-ecdsa-sha2-nistp256@openssh.com AAAAInNrLWVjZHNhLXNoYTItbmlzdHAyNTZAb3BlbnNzaC5jb20AAAAIbmlzdHAyNTYAAABBBB76xlvwexoemgRqmosX4BT/68+Y6RHaYl8TgdyhRQz77HIS64YdpG4arlrwwyuwO7T9Z8RcjrxPjzeDss8SwlwAAAARYXBwLmJvb21kcml2ZS5kZXY=",
-      "signedIn": "2026-12-12T10:05:00Z",
+      "vouchedBy": {
+        "is": "sign_in",
+        "signedIn": "2026-12-12T10:05:00Z"
+      },
       "at": "2026-12-12T10:06:30Z"
+    },
+    {
+      "member": "mbr-2c4e6a8b-1d3f-4a5b-8c7d-9e0f1a2b3c4d",
+      "credential": "FOuyfqjh0Yx0Oce6jKRkrA",
+      "key": "sk-ecdsa-sha2-nistp256@openssh.com AAAAInNrLWVjZHNhLXNoYTItbmlzdHAyNTZAb3BlbnNzaC5jb20AAAAIbmlzdHAyNTYAAABBBEPylJdOgbUmzYZfjBG1YFo7m1W3qQV174rH2MvhXBem6APaIeojNSWG/G1ENLfuzefoxIqaFZ6ANPFX0kQgjlgAAAARYXBwLmJvb21kcml2ZS5kZXY=",
+      "vouchedBy": {
+        "is": "passkey",
+        "signedIn": "2026-12-12T11:02:00Z",
+        "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAIwAAAAic2stZWNkc2Etc2hhMi1uaXN0cDI1NkBvcGVuc3NoLmNvbQ\nAAAAhuaXN0cDI1NgAAAEEEQ/KUl06BtSbNhl+MEbVgWjubVbepBXXvisfYy+FcF6boA9oh\n6iM1JYb8bUQ0t+7N5+jEipoVnoA08VfSRCCOWAAAABFhcHAuYm9vbWRyaXZlLmRldgAAAA\np0aW1iZXIta2V5AAAAAAAAAAZzaGE1MTIAAAGMAAAAK3dlYmF1dGhuLXNrLWVjZHNhLXNo\nYTItbmlzdHAyNTZAb3BlbnNzaC5jb20AAABIAAAAIH67TgVWJtwfEF7wyBbYWk++3C+2GX\nKWWkg42myVFHdNAAAAIG2qvYWclV3NYEs5In3IU84nwOhd6NUX9+G9bbej5sovBQAAAAAA\nAAAZaHR0cHM6Ly9hcHAuYm9vbWRyaXZlLmRldgAAAOd7InR5cGUiOiJ3ZWJhdXRobi5nZX\nQiLCJjaGFsbGVuZ2UiOiJVMU5JVTBsSEFBQUFDblJwYldKbGNpMXJaWGtBQUFBQUFBQUFC\nbk5vWVRVeE1nQUFBRUFJN0FyWjJITUxTVHl1aDlqb3hCVWNRZGFQXzM0NTliNnZXUmY5bG\nJ3TTNrTzVyQVNhR0ZkTVhoQ01KdUZrcXE0VTZFYXJPRkF3SlgzZHVkQlg3MExHIiwib3Jp\nZ2luIjoiaHR0cHM6Ly9hcHAuYm9vbWRyaXZlLmRldiIsImNyb3NzT3JpZ2luIjpmYWxzZX\n0AAAAA\n-----END SSH SIGNATURE-----\n"
+      },
+      "at": "2026-12-12T11:05:00Z"
+    },
+    {
+      "member": "mbr-7b5d3f1e-9c8a-4b6d-a2e4-6f8091a2b3c4",
+      "credential": "lAPm5pYjJl41feeiYagIqw",
+      "key": "sk-ecdsa-sha2-nistp256@openssh.com AAAAInNrLWVjZHNhLXNoYTItbmlzdHAyNTZAb3BlbnNzaC5jb20AAAAIbmlzdHAyNTYAAABBBAa3xl4Wm0icXRtqjEV9tPRvXH1A/lzMo1qCtwudgmsBR9oneg4znougSRrXfZYv4NHPulaPtuRrZqUjsk5Ebu0AAAARYXBwLmJvb21kcml2ZS5kZXY=",
+      "vouchedBy": {
+        "is": "passkey",
+        "signedIn": "2026-12-12T11:20:00Z",
+        "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAIwAAAAic2stZWNkc2Etc2hhMi1uaXN0cDI1NkBvcGVuc3NoLmNvbQ\nAAAAhuaXN0cDI1NgAAAEEEBrfGXhabSJxdG2qMRX209G9cfUD+XMyjWoK3C52CawFH2id6\nDjOei6BJGtd9li/g0c+6Vo+25GtmpSOyTkRu7QAAABFhcHAuYm9vbWRyaXZlLmRldgAAAA\np0aW1iZXIta2V5AAAAAAAAAAZzaGE1MTIAAAGNAAAAK3dlYmF1dGhuLXNrLWVjZHNhLXNo\nYTItbmlzdHAyNTZAb3BlbnNzaC5jb20AAABJAAAAICDHqE15WgRKFkSgkEJn0I3y3DTczx\npJtKVtJypC/dpfAAAAIQDZ21yRhYnPS5SOAUjHmsAbfaI/fBYagXx2n+I7ZZSwOwUAAAAA\nAAAAGWh0dHBzOi8vYXBwLmJvb21kcml2ZS5kZXYAAADneyJ0eXBlIjoid2ViYXV0aG4uZ2\nV0IiwiY2hhbGxlbmdlIjoiVTFOSVUwbEhBQUFBQ25ScGJXSmxjaTFyWlhrQUFBQUFBQUFB\nQm5Ob1lUVXhNZ0FBQUVDeFZGTGpIdlVTSEZLNHY0dVN3b2RBMUJnZEZsZWxpaXlxaHpTU3\npBNnR2UExoOG5RcU9JdnVHQWRPWVFXMElkZ1FVbWJsRWV0RG5EcnR4WE81R0hteiIsIm9y\naWdpbiI6Imh0dHBzOi8vYXBwLmJvb21kcml2ZS5kZXYiLCJjcm9zc09yaWdpbiI6ZmFsc2\nV9AAAAAA==\n-----END SSH SIGNATURE-----\n"
+      },
+      "at": "2026-12-12T11:21:30Z"
     }
   ]
 }

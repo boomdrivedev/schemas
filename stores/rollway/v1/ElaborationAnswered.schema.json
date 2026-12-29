@@ -1,32 +1,96 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "An intent's next elaboration answered",
-  "description": "A member answered an intent's next elaboration, signed by their key: approved it, sent it back or dropped it.",
+  "description": "A member answered an intent's next elaboration: approved it, sent it back or dropped it. An answer to an elaboration that is not as the member read it is refused, since `elaboration_hash` is then another. It is a signed act of the form `rollway-act/1`: the member signs every field of it but `signature`.",
   "x-permission": "rollway.answer",
   "type": "object",
   "additionalProperties": false,
-  "required": ["elaboration", "answer", "notes", "signature", "at"],
+  "required": [
+    "format",
+    "act",
+    "drive",
+    "elaboration",
+    "elaboration_hash",
+    "answer",
+    "starts",
+    "notes",
+    "read_up_to",
+    "signers_last_act",
+    "signature",
+    "at"
+  ],
   "properties": {
-    "elaboration": { "$ref": "shared.schema.json#/$defs/id" },
+    "format": {
+      "description": "The form of the signed act, with its version.",
+      "const": "rollway-act/1"
+    },
+    "act": {
+      "description": "Which act it is: the event's name without its version, so that the bytes of one act are never those of another.",
+      "const": "ElaborationAnswered"
+    },
+    "drive": { "$ref": "shared.schema.json#/$defs/drive" },
+    "elaboration": {
+      "description": "The elaboration that it answers.",
+      "$ref": "shared.schema.json#/$defs/id"
+    },
+    "elaboration_hash": { "$ref": "shared.schema.json#/$defs/elaboration_hash" },
     "answer": { "$ref": "shared.schema.json#/$defs/answer" },
     "starts": {
-      "description": "The digest of what the yes starts: the SHA-256, 64 lowercase hexadecimal characters, of the RFC 8785 canonical JSON, in UTF-8, of one object. It holds `intent`, the intent's version, `<name>@<version>`; `kind`, the kind that runs, with its source and its version, such as `boomdrive/research@4` (`v1.ElaborationProposed` names it with no version); and `repository`, `<owner>/<name>`. Where the person was asked questions with it, it also holds `questions`, the SHA-256, written the same way, of the canonical JSON of their `set`, and `answers`, their `answers`, both as version 1 of `formats/questions` gives them. Left out where the answer starts nothing. A reader takes no notice of it beside another answer than `approved`. For example, `{\"answers\":{\"who\":{\"options\":[\"second-person\"]}},\"intent\":\"checkout-in-under-a-minute@7c41d0e2a9b3\",\"kind\":\"boomdrive/research@4\",\"questions\":\"3f1c5b0e9a7d42c8b6e4f0a1d2c3958776655443322110ffeeddccbbaa998877\",\"repository\":\"acme/shop\"}` gives `baf505108f58ee4505beb6b9da6100ded9ef878fa017973a8d04e4c9361fb4ad`.",
-      "type": "string",
+      "description": "What the yes starts, or null for a send back and a drop, which start nothing: the SHA-256, 64 lowercase hexadecimal characters, of the RFC 8785 canonical JSON, in UTF-8, of the object that holds `subject`, `intents`, `kind` and `repository`, `questions` and `answers` where the card had questions, and `note` where the member wrote one. A yes whose `starts` is null does not count. `subject` is the elaboration's name, as the card shows it. `intents` is a list of each intent that it covers, `<name>@<version>`, in the order of the elaboration's own `intents`, also where there is one. `kind` has its source and its version, such as `boomdrive/research@4`, and `repository` is `<owner>/<name>`. `questions` is the SHA-256, written the same way, of the canonical JSON of the questions' `set`, and `answers` their `answers`, both as version 1 of `formats/questions` gives them. Where the member left every question empty, `answers` is an empty object. `note` is what `notes` holds, left out only where that is empty. For example, `{\"intents\":[\"checkout-in-under-a-minute@7c41d0e2a9b3\"],\"kind\":\"boomdrive/research@4\",\"repository\":\"acme/shop\",\"subject\":\"A faster checkout\"}` gives `9a10b92a57dbb8acfd772096099849468ca0840f43c5387836c4b670a4dc4ed6`, `{\"answers\":{\"who\":{\"options\":[\"second-person\"]}},\"intents\":[\"refunds-reach-the-buyer@51f7d3e8a2c6\",\"checkout-in-under-a-minute@7c41d0e2a9b3\"],\"kind\":\"boomdrive/ruling@7\",\"questions\":\"3f1c5b0e9a7d42c8b6e4f0a1d2c3958776655443322110ffeeddccbbaa998877\",\"repository\":\"acme/shop\",\"subject\":\"Who checks a refund\"}` gives `378fd064fc2d684631cbac6928d127a534bda7a5ce5c6f0982f881297c820957`, `{\"answers\":{},\"intents\":[\"refunds-reach-the-buyer@51f7d3e8a2c6\"],\"kind\":\"boomdrive/ruling@7\",\"questions\":\"3f1c5b0e9a7d42c8b6e4f0a1d2c3958776655443322110ffeeddccbbaa998877\",\"repository\":\"acme/shop\",\"subject\":\"Who checks a refund\"}` gives `4891052835ae76ef3f00f29384ecc90689b0a4ab78c3306309f7c83be1c2f6f4`, and `{\"intents\":[\"the-shop-has-one-rule-on-phone-orders@9e02c4b7d1f3\"],\"kind\":\"boomdrive/ruling@7\",\"note\":\"Tell the baker first.\",\"repository\":\"acme/shop\",\"subject\":\"Orders by phone\"}` gives `b91d480c8cc14de4f790d34af67202a5f332358c4fe25e6f953ddd1aa2ba5090`.",
+      "type": ["string", "null"],
       "pattern": "^[0-9a-f]{64}$",
-      "examples": ["baf505108f58ee4505beb6b9da6100ded9ef878fa017973a8d04e4c9361fb4ad"]
+      "examples": [
+        "9a10b92a57dbb8acfd772096099849468ca0840f43c5387836c4b670a4dc4ed6",
+        "378fd064fc2d684631cbac6928d127a534bda7a5ce5c6f0982f881297c820957",
+        "4891052835ae76ef3f00f29384ecc90689b0a4ab78c3306309f7c83be1c2f6f4",
+        "b91d480c8cc14de4f790d34af67202a5f332358c4fe25e6f953ddd1aa2ba5090"
+      ]
     },
     "notes": {
       "description": "The member's notes, empty where they wrote none.",
       "$ref": "shared.schema.json#/$defs/words"
     },
-    "signature": { "$ref": "shared.schema.json#/$defs/signature" },
+    "read_up_to": { "$ref": "shared.schema.json#/$defs/read_up_to" },
+    "signers_last_act": {
+      "description": "The SHA-256 of the signed bytes of the signer's act before this one in this store, by any key of the same member, in 64 lowercase hexadecimal digits, or null for their first.",
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "signature": { "$ref": "shared.schema.json#/$defs/act_signature" },
     "at": { "description": "When it was answered.", "$ref": "shared.schema.json#/$defs/time" }
   },
   "examples": [
     {
+      "format": "rollway-act/1",
+      "act": "ElaborationAnswered",
+      "drive": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "elaboration": "4e6a8c0b2d4f6a8c1e3b5d7f9a0c2e4b",
+      "elaboration_hash": "55db38a9cef8ebfba4e022278ae45e08cbe8173060de39ce170dfa6a51b5023f",
       "answer": "approved",
+      "starts": "3ce797ea1ca10768cfc1bf9ae19b275b288f19a2d76fa33b1edb12a6a8eea885",
       "notes": "",
+      "read_up_to": {
+        "number": 4,
+        "head": "6f37d5d28dc05a5226faf38b47b06872de23d97fe3015737a20e17164a407a47"
+      },
+      "signers_last_act": null,
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg16wvpfZPiDdJrhQ0z4G+i2L5PM\nwS+ytCyYqpetFtXPYAAAAHcm9sbHdheQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQy\nNTUxOQAAAEBQ2WTAFspK/GC+2tPWL5z84xJnci0cpXv2UxXIsXzPpXbbV2GTOyk7B07vee\nbUqZnfBS3TCRsQYJvi8XB4MSkM\n-----END SSH SIGNATURE-----\n",
+      "at": "2026-12-10T10:05:00Z"
+    },
+    {
+      "format": "rollway-act/1",
+      "act": "ElaborationAnswered",
+      "drive": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "elaboration": "4e6a8c0b2d4f6a8c1e3b5d7f9a0c2e4b",
+      "elaboration_hash": "55db38a9cef8ebfba4e022278ae45e08cbe8173060de39ce170dfa6a51b5023f",
+      "answer": "dropped",
+      "starts": null,
+      "notes": "Not now.",
+      "read_up_to": {
+        "number": 4,
+        "head": "6f37d5d28dc05a5226faf38b47b06872de23d97fe3015737a20e17164a407a47"
+      },
+      "signers_last_act": null,
       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg16wvpfZPiDdJrhQ0z4G+i2L5PM\nwS+ytCyYqpetFtXPYAAAAHcm9sbHdheQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQy\nNTUxOQAAAEBQ2WTAFspK/GC+2tPWL5z84xJnci0cpXv2UxXIsXzPpXbbV2GTOyk7B07vee\nbUqZnfBS3TCRsQYJvi8XB4MSkM\n-----END SSH SIGNATURE-----\n",
       "at": "2026-12-10T10:05:00Z"
     }

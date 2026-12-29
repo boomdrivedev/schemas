@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "One line from the computer to the page, sealed. Within it is one JSON object in UTF-8, at most 262,144 bytes, of one of three kinds. `screen` is the terminal's text, with its colours as ANSI escapes. Beside it stand, each only where the terminal gives it, `columns` and `rows`, the terminal's size in characters, and `cursor`, `{\"column\": …, \"row\": …}`, both counted from 0. `unread` is a string that says why no screen is given now, also where the screen is larger than a line. `untyped` is a string that says why the page's last input was not typed, or not all of it, and goes at once. Where the terminal can't type one key of a list, the keys around it are typed. The page takes no notice of a property that it does not know beside these, and leaves the relay at a line that holds none of the three. The computer sends a screen only once the page has seen the last, and then the newest alone. The first screen that changes after a line of `text` or `keys` goes at once, and any other at most ten in a second. No one asks the terminal to change its size. The cloud passes the line on and keeps none of it.",
+  "x-permission": "boomdrive.host.report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "relay",
+    "number",
+    "sealed"
+  ],
+  "properties": {
+    "relay": {
+      "description": "The relay, by its id.",
+      "$ref": "shared.schema.json#/$defs/relay"
+    },
+    "number": {
+      "description": "The line's number in its direction, 0 for the first and one more for each. The nonce of the line's seal is 4 zero bytes and this number in 8 bytes, big-endian. A number that is not one more than the last ends the relay.",
+      "$ref": "shared.schema.json#/$defs/number"
+    },
+    "sealed": {
+      "description": "The line sealed by AES-256-GCM with no associated data, under the key that `v10.RelayOffered` gives for the computer's lines, with its 16 bytes of tag after it, in base64url with no padding.",
+      "type": "string",
+      "minLength": 24,
+      "maxLength": 349547,
+      "pattern": "^[A-Za-z0-9_-]+$"
+    }
+  },
+  "examples": [
+    {
+      "relay": "6b1f0a52-3c7e-4d18-9f24-8a5de0b7c613",
+      "number": 0,
+      "sealed": "KQ1_lXuPIRzOG6UFCfwKMcRV-STi_MvddTPHbuoxRcseCljv69_dAEgYYOfDOMcq3IYfHIrwf0TepKvgA-Jq-n-3aPci3IUQDAcxid1-UYBoQ3L43PPOmbBqf1j3PqpOG1jJ1zjgiykuSnW79yUUHL_-elzYdQ"
+    },
+    {
+      "relay": "6b1f0a52-3c7e-4d18-9f24-8a5de0b7c613",
+      "number": 1,
+      "sealed": "CM7EMSRmAN3tFwaDncYAVtnLLhCWtyVRi86gGxbek50dANL-iNB9LzlIluQV2HVwnIrn8CydkQ"
+    }
+  ]
+}

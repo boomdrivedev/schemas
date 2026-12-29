@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "The computer ended the relay. Nothing of it can go on. The page can ask for a new one.",
+  "x-permission": "boomdrive.host.report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "relay",
+    "reason"
+  ],
+  "properties": {
+    "relay": {
+      "description": "The relay, by its id.",
+      "$ref": "shared.schema.json#/$defs/relay"
+    },
+    "reason": {
+      "description": "Why, in lowercase words joined by `_`: `gone`, where the agent's terminal went, or the page sent lines faster than the terminal took them; `time`, where `ends_at` came; `permission`, where the member's key or role stands no more in the computer's copy of the ledger; `ledger`, where the computer can't read that copy; `seal`, where a line did not open or its number was not the next; `stopped`, where `flume host` stops, also before it answered the ask. The list can grow. A reader that does not know the word takes the relay as ended.",
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^[a-z0-9]+(_[a-z0-9]+)*$"
+    }
+  },
+  "examples": [
+    {
+      "relay": "6b1f0a52-3c7e-4d18-9f24-8a5de0b7c613",
+      "reason": "gone"
+    },
+    {
+      "relay": "6b1f0a52-3c7e-4d18-9f24-8a5de0b7c613",
+      "reason": "time"
+    },
+    {
+      "relay": "6b1f0a52-3c7e-4d18-9f24-8a5de0b7c613",
+      "reason": "ledger"
+    }
+  ]
+}

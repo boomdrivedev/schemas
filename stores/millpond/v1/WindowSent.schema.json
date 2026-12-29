@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A rule's window sent",
+  "description": "A rule's window was sent to its target at the ask of who asked for the send, once flume launched the place that holds its brief.",
+  "x-permission": "millpond.send",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["window", "send", "by", "target", "host", "at", "records"],
+  "properties": {
+    "window": {
+      "description": "The window sent.",
+      "$ref": "shared.schema.json#/$defs/window"
+    },
+    "send": {
+      "description": "The send's number on the window.",
+      "$ref": "shared.schema.json#/$defs/send"
+    },
+    "by": {
+      "description": "Who asked for the send: `rule:<rule>` for a rule's own send. The schema fixes no other asker's form.",
+      "type": "string",
+      "minLength": 1
+    },
+    "target": {
+      "description": "The send's target, `place:<kind>:<name>:<repository>`, whose place is `<window>--<n>`.",
+      "type": "string",
+      "minLength": 1
+    },
+    "host": {
+      "$ref": "shared.schema.json#/$defs/host"
+    },
+    "at": {
+      "$ref": "shared.schema.json#/$defs/at"
+    },
+    "records": {
+      "$ref": "shared.schema.json#/$defs/records"
+    }
+  },
+  "examples": [
+    {
+      "window": "family-20261119T101000Z",
+      "send": 1,
+      "by": "rule:family",
+      "target": "place:boomdrive-update:family-20261119T101000Z--1:~/Code/boomdrive",
+      "host": "deneb",
+      "at": "2026-11-19T10:10:31Z",
+      "records": [
+        {
+          "place": "inbox/items/family-20261119T101000Z/sends.rec",
+          "text": "format: weir-send/1\nitem: family-20261119T101000Z\ntarget: place:boomdrive-update:family-20261119T101000Z--1:~/Code/boomdrive\nbrief: ## sluice v0.97.0\n+\n+ - what changed\n+\nsent_at: 2026-11-19T10:10:31Z\noutcome: open\n"
+        }
+      ]
+    }
+  ]
+}

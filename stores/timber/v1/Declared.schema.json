@@ -1,13 +1,22 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "A policy a landing declares",
-  "description": "The policy a landed revision declares, recorded by its publish where it differs from the repository's newest: each installation with the channel it follows, what runs its apply and its address where the policy gives one, and each channel in force with its binding and the installations it comes after.",
+  "description": "The policy a landed revision declares, recorded by its publish where it differs from the repository's newest, in the policy file's own keys: each installation with the channel it follows, what runs its apply, its address where the policy gives one and its rules for agents' acts, and each channel in force with the channel it promotes from, the installations it comes after, the installations its followers see and its gate: its promotion policy, the claims a move into it requires, among them a check, which a signed run at the version's own revision meets, where a verdict is a claim of a provenance, a test of a suite on an installation and a report of an installation that soaks for its soak time, and its approvers; and, where the policy of a channel or an installation differs from the one that counts for it, each change that waits for an approver's signature and timber's statement that an approver signs.",
   "x-permission": "timber.publish",
   "type": "object",
   "additionalProperties": false,
-  "required": ["repository", "branch", "revision", "installations", "channels", "at"],
+  "required": [
+    "repository",
+    "branch",
+    "revision",
+    "installations",
+    "channels",
+    "at"
+  ],
   "properties": {
-    "repository": { "$ref": "shared.schema.json#/$defs/repository" },
+    "repository": {
+      "$ref": "shared.schema.json#/$defs/repository"
+    },
     "branch": {
       "description": "The branch that landed the revision.",
       "type": "string",
@@ -23,32 +32,53 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["component", "installation", "channel", "applied_by"],
+        "required": [
+          "component",
+          "installation",
+          "channel",
+          "agents"
+        ],
         "properties": {
           "component": {
             "description": "The component of the channel the installation follows.",
             "$ref": "shared.schema.json#/$defs/component"
           },
-          "installation": { "$ref": "shared.schema.json#/$defs/installation" },
+          "installation": {
+            "$ref": "shared.schema.json#/$defs/installation"
+          },
           "channel": {
             "description": "The channel the installation follows: the one made for it where it waits or comes after another.",
             "$ref": "shared.schema.json#/$defs/channel"
           },
-          "applied_by": {
-            "description": "What runs the installation's apply, as the policy writes `runs`, or null where it writes none.",
-            "type": ["object", "null"],
+          "runs": {
+            "description": "How the installation's apply is run and by what, the policy file's `runs` as it writes it: a table whose key says how, exactly one of `ci`, `kind`, `schedule` and `preview`, and whose value says by what, a plain name that a profile answers to, which the policy file's reader holds it to; left out where the policy writes none.",
+            "type": "object",
             "additionalProperties": false,
-            "required": ["by", "name"],
             "properties": {
-              "by": {
-                "description": "The binding: the repository's CI service, a kind that a host of the drive takes, or a scheduler on its own clock.",
-                "type": "string",
-                "enum": ["ci", "kind", "schedule"]
-              },
-              "name": {
-                "description": "The binding's one name, as the policy writes it.",
+              "ci": {
+                "description": "The repository's CI, by its service, such as `github-actions`.",
                 "type": "string",
                 "minLength": 1
+              },
+              "kind": {
+                "description": "The kind that a host of the drive that can take it runs, such as `timber/apply`.",
+                "type": "string",
+                "minLength": 1
+              },
+              "schedule": {
+                "description": "The scheduler that runs the apply on its own clock, such as `dagu`.",
+                "type": "string",
+                "minLength": 1
+              },
+              "preview": {
+                "description": "What runs the installation as a preview on a host that a member picks, by the name that its profile answers to.",
+                "type": "string",
+                "minLength": 1
+              },
+              "machine": {
+                "description": "The machine the installation's CI job runs on, such as `macos-15`; it stands beside `ci` alone, and is left out where the policy names none.",
+                "type": "string",
+                "pattern": "^\\S+$"
               }
             }
           },
@@ -56,6 +86,56 @@
             "description": "The one https URL where the installation answers, as the policy writes `address`; left out where the policy gives none.",
             "type": "string",
             "pattern": "^https://\\S+$"
+          },
+          "agents": {
+            "description": "The installation's rules for an agent's act through a connection that names it, as the policy answers them.",
+            "oneOf": [
+              {
+                "description": "Auto: an act goes at once, with no approver's yes.",
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "policy",
+                  "approvers"
+                ],
+                "properties": {
+                  "policy": {
+                    "const": "auto"
+                  },
+                  "approvers": {
+                    "description": "The teams whose members may say yes to an act, in the order the policy names them; empty where none is named.",
+                    "type": "array",
+                    "items": {
+                      "$ref": "shared.schema.json#/$defs/team"
+                    }
+                  }
+                }
+              },
+              {
+                "description": "Manual: an act waits for an approver's yes, which may grant temporary access.",
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "policy",
+                  "approvers"
+                ],
+                "properties": {
+                  "policy": {
+                    "const": "manual"
+                  },
+                  "approvers": {
+                    "description": "The teams whose members may say yes to an act, in the order the policy names them; empty where none is named.",
+                    "type": "array",
+                    "items": {
+                      "$ref": "shared.schema.json#/$defs/team"
+                    }
+                  },
+                  "access": {
+                    "$ref": "shared.schema.json#/$defs/access"
+                  }
+                }
+              }
+            ]
           }
         }
       }
@@ -66,22 +146,362 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["component", "channel", "bound_to", "after"],
+        "required": [
+          "component",
+          "channel",
+          "after"
+        ],
         "properties": {
-          "component": { "$ref": "shared.schema.json#/$defs/component" },
-          "channel": { "$ref": "shared.schema.json#/$defs/channel" },
-          "bound_to": {
-            "description": "The channel of the same component this one is bound to, or null where it moves on each publish or by a promotion alone.",
-            "type": ["string", "null"],
-            "minLength": 1
+          "component": {
+            "$ref": "shared.schema.json#/$defs/component"
+          },
+          "channel": {
+            "$ref": "shared.schema.json#/$defs/channel"
+          },
+          "promotes_from": {
+            "description": "The channel of the same component this one promotes from, as the policy writes `promotes_from`; left out where it writes none, for a channel that moves on each publish or by a promotion alone.",
+            "$ref": "shared.schema.json#/$defs/channel"
           },
           "after": {
             "description": "The installations of the channel's component it comes after, in the order the policy writes them; empty where it comes after none.",
             "type": "array",
-            "items": { "$ref": "shared.schema.json#/$defs/installation" }
+            "items": {
+              "$ref": "shared.schema.json#/$defs/installation"
+            }
+          },
+          "followers_see": {
+            "description": "The installations of the channel's component that its followers see, in the order the policy writes `followers_see`; left out where they see none.",
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "shared.schema.json#/$defs/installation"
+            }
+          },
+          "policy": {
+            "description": "The gate's promotion policy: auto, a channel the policy's move moves once the claims it requires are there, or manual, one that waits for a person's move signed by an approver; left out where the policy gives the channel none.",
+            "type": "string",
+            "enum": [
+              "auto",
+              "manual"
+            ]
+          },
+          "require": {
+            "description": "The gate's required checks: each claim a move into the channel requires, the claims each version requires first and then the channel's own, in the order a check judges them, each tagged by its kind and carrying its signers and only the fields its kind takes; empty or left out where it requires none.",
+            "type": "array",
+            "items": {
+              "description": "A claim a move requires, by timber's name for its kind.",
+              "oneOf": [
+                {
+                  "description": "A provenance: that a build produced the version from a revision.",
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "signers"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "const": "provenance"
+                    },
+                    "signers": {
+                      "$ref": "shared.schema.json#/$defs/signers"
+                    }
+                  }
+                },
+                {
+                  "description": "A verdict: that checks passed on the version's build.",
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "signers"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "const": "verdict"
+                    },
+                    "check": {
+                      "description": "The check a verdict is for, by the name the landing gives it; left out where the claim names none.",
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "signers": {
+                      "$ref": "shared.schema.json#/$defs/signers"
+                    }
+                  }
+                },
+                {
+                  "description": "A check: that a check passed at the version's own revision. A signed run of that revision by one of the signers meets it, whenever it was made, and it is asked of the version once, where a verdict is a claim of a provenance, asked of each artifact.",
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "check",
+                    "signers"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "const": "check"
+                    },
+                    "check": {
+                      "description": "The check, by the name the policy gives it: a task by its project and its name, such as `cli:test-e2e`.",
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "signers": {
+                      "$ref": "shared.schema.json#/$defs/signers"
+                    }
+                  }
+                },
+                {
+                  "description": "A test: that a suite ran on the version and passed, on an installation where it names one.",
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "signers"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "const": "test"
+                    },
+                    "suite": {
+                      "description": "The suite the test is of, by the name the policy gives it; left out where the claim names none.",
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "installation": {
+                      "description": "The installation the suite passed on; left out where the claim names none.",
+                      "$ref": "shared.schema.json#/$defs/installation"
+                    },
+                    "signers": {
+                      "$ref": "shared.schema.json#/$defs/signers"
+                    }
+                  }
+                },
+                {
+                  "description": "A review: that a reviewer approved the version.",
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "signers"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "const": "review"
+                    },
+                    "signers": {
+                      "$ref": "shared.schema.json#/$defs/signers"
+                    }
+                  }
+                },
+                {
+                  "description": "A rebuild: that a verifier rebuilt the version and its digests matched.",
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "signers"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "const": "rebuild"
+                    },
+                    "signers": {
+                      "$ref": "shared.schema.json#/$defs/signers"
+                    }
+                  }
+                },
+                {
+                  "description": "A promotion: that a channel moved to the version.",
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "signers"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "const": "promotion"
+                    },
+                    "signers": {
+                      "$ref": "shared.schema.json#/$defs/signers"
+                    }
+                  }
+                },
+                {
+                  "description": "A layout policy: the publisher's policy for layouts, about the version's index.",
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "signers"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "const": "layout_policy"
+                    },
+                    "signers": {
+                      "$ref": "shared.schema.json#/$defs/signers"
+                    }
+                  }
+                },
+                {
+                  "description": "A report: that an installation runs the version, and with a soak time that it ran it, or a later one, for that time with no failed apply and no move back.",
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "installation",
+                    "signers"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "const": "report"
+                    },
+                    "installation": {
+                      "description": "The installation the report is of.",
+                      "$ref": "shared.schema.json#/$defs/installation"
+                    },
+                    "soak_time": {
+                      "description": "How long the installation soaks the version, where the report is a soak; left out where it is none.",
+                      "$ref": "shared.schema.json#/$defs/soak_time"
+                    },
+                    "signers": {
+                      "$ref": "shared.schema.json#/$defs/signers"
+                    }
+                  }
+                },
+                {
+                  "description": "A link: the publisher's link to the version's landing, about its index.",
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "signers"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "const": "link"
+                    },
+                    "signers": {
+                      "$ref": "shared.schema.json#/$defs/signers"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "approvers": {
+            "description": "The gate's approvers: each team of the account that the channel's file names, as `@<name>`, in the order the policy names them; empty or left out where it names none, so that each member that may claim a promotion may approve a manual channel.",
+            "type": "array",
+            "items": {
+              "$ref": "shared.schema.json#/$defs/team"
+            }
           }
         }
       }
+    },
+    "waits": {
+      "description": "Each change of the policy that waits for an approver's signature: one for each channel and each installation whose lines differ from those of the policy that counts for it, the channels first and then the installations, each in the order the policy answers them. What only forbids counts as it lands, so it is none, and neither is a changed component, output or path. timber does not write it yet, so its absence says nothing.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "component",
+          "counted",
+          "changes",
+          "may_sign"
+        ],
+        "properties": {
+          "component": {
+            "$ref": "shared.schema.json#/$defs/component"
+          },
+          "channel": {
+            "description": "The channel whose lines wait; left out where the change is of an installation. A change names exactly one of `channel` and `installation`, and a reader refuses the policy otherwise.",
+            "$ref": "shared.schema.json#/$defs/channel"
+          },
+          "installation": {
+            "description": "The installation whose lines wait; left out where the change is of a channel.",
+            "$ref": "shared.schema.json#/$defs/installation"
+          },
+          "counted": {
+            "description": "The revision whose policy counts for the channel or the installation, the one an approver's signature moves it from.",
+            "$ref": "shared.schema.json#/$defs/revision"
+          },
+          "changes": {
+            "description": "Each line of the policy that waits for the channel or the installation. A line that several use, such as a signer, stands in the change of each that uses it, since each has its own approver.",
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "key"
+              ],
+              "properties": {
+                "key": {
+                  "description": "Where the line stands in the policy file, from its top, one name an entry, as the file writes them: the deepest key whose value differs. A table that is new or gone is one line, whole.",
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "from": {
+                  "description": "The counted policy's value of the key, the file's own value as JSON, a list or a table whole; for a file that the policy names, the file's digest. Left out where the key is new, and never null. A line gives at least one of `from` and `to`, and a reader refuses the policy where it gives neither, or either as null."
+                },
+                "to": {
+                  "description": "The landed policy's value of the key, written as `from` is; left out where the key is gone, and never null."
+                }
+              }
+            }
+          },
+          "may_sign": {
+            "description": "Who may sign the change: the counted policy's approvers of the channel. For an installation that stands in the counted policy, its approvers of the channel that the installation follows there, never of the channel that the landed policy points it at; for a new one, those of the channel that it follows in the landed policy. In the order the policy names them; empty where it names none, so that each member that may claim a promotion may sign.",
+            "type": "array",
+            "items": {
+              "$ref": "shared.schema.json#/$defs/team"
+            }
+          }
+        }
+      }
+    },
+    "withdrawn": {
+      "description": "Each version the policy withdraws, in the order the policy writes them, with its reason: a version that stays published and that no channel moves to. timber does not write it yet, so its absence says nothing.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "component",
+          "version",
+          "reason"
+        ],
+        "properties": {
+          "component": {
+            "$ref": "shared.schema.json#/$defs/component"
+          },
+          "version": {
+            "$ref": "shared.schema.json#/$defs/version"
+          },
+          "reason": {
+            "description": "Why the version is withdrawn, as the policy writes it: 1 to 1,000 characters, one of them not white space.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "pattern": "\\S"
+          }
+        }
+      }
+    },
+    "statement": {
+      "description": "The bytes of timber's `policy_change` statement over the revision, the in-toto statement that an approver signs, as timber writes it, as base64: one for the policy, since one revision gives one statement; written with `waits`. timber does not write it yet, so its absence says nothing.",
+      "$ref": "shared.schema.json#/$defs/base64"
     },
     "at": {
       "description": "When the policy was recorded.",
@@ -93,34 +513,568 @@
     {
       "repository": "acme/app",
       "branch": "main",
-      "revision": "4f2a9c1e0b7d3a5f6c8e9d0a1b2c3d4e5f6a7b8c",
+      "revision": "9c3e1b7a5d2f4e6a8b0c1d3e5f7a9b2c4d6e8f0a",
       "installations": [
+        {
+          "component": "repository",
+          "installation": "staging",
+          "channel": "beta",
+          "runs": {
+            "ci": "github-actions"
+          },
+          "address": "https://staging.acme.example",
+          "agents": {
+            "policy": "auto",
+            "approvers": []
+          }
+        },
         {
           "component": "repository",
           "installation": "production",
           "channel": "stable",
-          "applied_by": { "by": "ci", "name": "github-actions" },
-          "address": "https://acme.example"
+          "runs": {
+            "ci": "github-actions"
+          },
+          "address": "https://acme.example",
+          "agents": {
+            "policy": "manual",
+            "approvers": [
+              "@release"
+            ],
+            "access": "1h"
+          }
         }
       ],
       "channels": [
-        { "component": "repository", "channel": "eu", "bound_to": "us", "after": ["us"] },
-        { "component": "repository", "channel": "stable", "bound_to": null, "after": [] }
+        {
+          "component": "repository",
+          "channel": "beta",
+          "after": [],
+          "policy": "auto",
+          "require": [
+            {
+              "kind": "verdict",
+              "check": "test",
+              "signers": [
+                "landing"
+              ]
+            }
+          ],
+          "approvers": []
+        },
+        {
+          "component": "repository",
+          "channel": "stable",
+          "promotes_from": "beta",
+          "after": [],
+          "followers_see": [
+            "production"
+          ],
+          "policy": "manual",
+          "require": [
+            {
+              "kind": "test",
+              "suite": "e2e",
+              "installation": "staging",
+              "signers": [
+                "qa"
+              ]
+            },
+            {
+              "kind": "report",
+              "installation": "staging",
+              "soak_time": "48h",
+              "signers": [
+                "deployer"
+              ]
+            }
+          ],
+          "approvers": [
+            "@release"
+          ]
+        }
       ],
-      "at": "2026-12-07T09:25:05Z"
+      "at": "2026-12-15T10:12:30Z"
     },
     {
-      "repository": "acme/app",
+      "repository": "acme/web",
       "branch": "main",
-      "revision": "77b0e3d9a1c2b3d4e5f6a7b8c9d0e1f2a3b4c5d6",
+      "revision": "2b4d6f8a0c1e3a5c7e9b1d3f5a7c9e0b2d4f6a8c",
       "installations": [
-        { "component": "lib", "installation": "site", "channel": "beta", "applied_by": null }
+        {
+          "component": "repository",
+          "installation": "us",
+          "channel": "stable",
+          "runs": {
+            "ci": "github-actions"
+          },
+          "agents": {
+            "policy": "manual",
+            "approvers": [
+              "@ops"
+            ],
+            "access": "30m"
+          }
+        },
+        {
+          "component": "repository",
+          "installation": "eu",
+          "channel": "eu",
+          "runs": {
+            "ci": "github-actions"
+          },
+          "agents": {
+            "policy": "manual",
+            "approvers": []
+          }
+        }
       ],
       "channels": [
-        { "component": "lib", "channel": "beta", "bound_to": null, "after": [] },
-        { "component": "lib", "channel": "stable", "bound_to": null, "after": [] }
+        {
+          "component": "repository",
+          "channel": "stable",
+          "after": []
+        },
+        {
+          "component": "repository",
+          "channel": "eu",
+          "promotes_from": "stable",
+          "after": [
+            "us"
+          ],
+          "policy": "auto",
+          "require": [
+            {
+              "kind": "test",
+              "suite": "smoke",
+              "installation": "us",
+              "signers": [
+                "deployer"
+              ]
+            },
+            {
+              "kind": "report",
+              "installation": "us",
+              "soak_time": "1h",
+              "signers": [
+                "deployer"
+              ]
+            }
+          ],
+          "approvers": []
+        }
       ],
-      "at": "2026-12-07T09:31:40Z"
+      "at": "2026-12-15T10:40:05Z"
+    },
+    {
+      "repository": "acme/shop",
+      "branch": "main",
+      "revision": "8d1e07b3c4f5a6978869504132b3c4d5e6f70819",
+      "installations": [
+        {
+          "component": "shop",
+          "installation": "staging",
+          "channel": "beta",
+          "runs": {
+            "ci": "github-actions"
+          },
+          "address": "https://staging.acme.example",
+          "agents": {
+            "policy": "auto",
+            "approvers": []
+          }
+        },
+        {
+          "component": "shop",
+          "installation": "production",
+          "channel": "stable",
+          "runs": {
+            "ci": "github-actions"
+          },
+          "address": "https://acme.example",
+          "agents": {
+            "policy": "manual",
+            "approvers": [
+              "@release"
+            ],
+            "access": "1h"
+          }
+        },
+        {
+          "component": "shop",
+          "installation": "preview",
+          "channel": "alpha/*",
+          "runs": {
+            "preview": "sluice"
+          },
+          "agents": {
+            "policy": "manual",
+            "approvers": []
+          }
+        }
+      ],
+      "channels": [
+        {
+          "component": "shop",
+          "channel": "beta",
+          "after": [],
+          "policy": "auto",
+          "require": [
+            {
+              "kind": "verdict",
+              "check": "test",
+              "signers": [
+                "landing"
+              ]
+            }
+          ],
+          "approvers": []
+        },
+        {
+          "component": "shop",
+          "channel": "stable",
+          "promotes_from": "beta",
+          "after": [],
+          "policy": "auto",
+          "require": [
+            {
+              "kind": "verdict",
+              "check": "test",
+              "signers": [
+                "forge"
+              ]
+            },
+            {
+              "kind": "report",
+              "installation": "staging",
+              "soak_time": "48h",
+              "signers": [
+                "deployer"
+              ]
+            }
+          ],
+          "approvers": [
+            "@owners",
+            "@ops"
+          ]
+        }
+      ],
+      "waits": [
+        {
+          "component": "shop",
+          "channel": "stable",
+          "counted": "9c3e1b7a5d2f4e6a8b0c1d3e5f7a9b2c4d6e8f0a",
+          "changes": [
+            {
+              "key": [
+                "channels",
+                "stable",
+                "policy"
+              ],
+              "from": "manual",
+              "to": "auto"
+            },
+            {
+              "key": [
+                "channels",
+                "stable",
+                "approvers"
+              ],
+              "from": [
+                "@owners"
+              ],
+              "to": [
+                "@owners",
+                "@ops"
+              ]
+            },
+            {
+              "key": [
+                "signers",
+                "forge",
+                "workflow"
+              ],
+              "from": "https://github.com/acme/shop/.github/workflows/sluice.yml@refs/heads/main",
+              "to": "https://github.com/acme/shop/.github/workflows/other.yml@refs/heads/main"
+            }
+          ],
+          "may_sign": [
+            "@owners"
+          ]
+        },
+        {
+          "component": "shop",
+          "installation": "preview",
+          "counted": "9c3e1b7a5d2f4e6a8b0c1d3e5f7a9b2c4d6e8f0a",
+          "changes": [
+            {
+              "key": [
+                "installations",
+                "preview"
+              ],
+              "to": {
+                "channel": "alpha/*",
+                "runs": {
+                  "preview": "sluice"
+                }
+              }
+            }
+          ],
+          "may_sign": [
+            "@owners"
+          ]
+        }
+      ],
+      "statement": "eyJfdHlwZSI6Imh0dHBzOi8vaW4tdG90by5pby9TdGF0ZW1lbnQvdjEiLCJzdWJqZWN0IjpbeyJkaWdlc3QiOnsic2hhMjU2IjoiYWU3MzYwMjFkMDhhZDVlMTlkOWFmYzVjOWM4YjlmMzRjMWJmZDYxZDJhMzdiYjc0NWZkOTcyMmRhMmUxYjE4YiJ9fV0sInByZWRpY2F0ZVR5cGUiOiJodHRwczovL3RpbWJlci5kZXYvY2xhaW0vcG9saWN5X2NoYW5nZS92MSIsInByZWRpY2F0ZSI6eyJyb290cyI6W3sibmFtZSI6ImFjbWUiLCJwYXRoIjoiLmNvbmZpZy9hY21lLmpzb24iLCJkaWdlc3QiOiJzaGEyNTY6NDdiYmFiNTA0NzE2Yzg2OGYxNzI3YzEwMDJkMjVmZWJmMjYwMTYxNzJiNDYyMmFlYjdlNzcyMjA0YjVhNTRhNSJ9XSwicmVwb3NpdG9yeSI6Imh0dHBzOi8vZ2l0aHViLmNvbS9hY21lL3Nob3AiLCJyZXZpc2lvbiI6IjhkMWUwN2IzYzRmNWE2OTc4ODY5NTA0MTMyYjNjNGQ1ZTZmNzA4MTkifX0=",
+      "at": "2026-12-15T11:02:10Z"
+    },
+    {
+      "repository": "acme/shop",
+      "branch": "main",
+      "revision": "8d1e07b3c4f5a6978869504132b3c4d5e6f70819",
+      "installations": [
+        {
+          "component": "repository",
+          "installation": "us",
+          "channel": "stable",
+          "runs": {
+            "ci": "github-actions"
+          },
+          "agents": {
+            "policy": "manual",
+            "approvers": [
+              "@ops"
+            ],
+            "access": "30m"
+          }
+        },
+        {
+          "component": "repository",
+          "installation": "eu",
+          "channel": "eu",
+          "runs": {
+            "ci": "github-actions"
+          },
+          "agents": {
+            "policy": "manual",
+            "approvers": []
+          }
+        }
+      ],
+      "channels": [
+        {
+          "component": "repository",
+          "channel": "stable",
+          "after": []
+        },
+        {
+          "component": "repository",
+          "channel": "eu",
+          "promotes_from": "stable",
+          "after": [
+            "us"
+          ],
+          "policy": "auto",
+          "require": [
+            {
+              "kind": "test",
+              "suite": "smoke",
+              "installation": "us",
+              "signers": [
+                "deployer"
+              ]
+            },
+            {
+              "kind": "report",
+              "installation": "us",
+              "soak_time": "1h",
+              "signers": [
+                "deployer"
+              ]
+            }
+          ],
+          "approvers": []
+        }
+      ],
+      "waits": [
+        {
+          "component": "repository",
+          "channel": "eu",
+          "counted": "2b4d6f8a0c1e3a5c7e9b1d3f5a7c9e0b2d4f6a8c",
+          "changes": [
+            {
+              "key": [
+                "roots",
+                "acme",
+                "trusted_root"
+              ],
+              "from": "sha256:4c1f6a8e2b0d9c7a5e3f1b8d6c4a2e0f9b7d5c3a1e8f6b4d2c0a9e7f5b3d1c8a",
+              "to": "sha256:9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f1e0d9e8d7c6b5a4f3e2d1c0b9a8f"
+            },
+            {
+              "key": [
+                "roots",
+                "people"
+              ],
+              "from": {
+                "domain": "sha256:4c1f0b7d6c5a4938271605f4e3d2c1b0a99887766554433221100ffee9be0c1a"
+              }
+            }
+          ],
+          "may_sign": []
+        }
+      ],
+      "statement": "eyJfdHlwZSI6Imh0dHBzOi8vaW4tdG90by5pby9TdGF0ZW1lbnQvdjEiLCJzdWJqZWN0IjpbeyJkaWdlc3QiOnsic2hhMjU2IjoiYWU3MzYwMjFkMDhhZDVlMTlkOWFmYzVjOWM4YjlmMzRjMWJmZDYxZDJhMzdiYjc0NWZkOTcyMmRhMmUxYjE4YiJ9fV0sInByZWRpY2F0ZVR5cGUiOiJodHRwczovL3RpbWJlci5kZXYvY2xhaW0vcG9saWN5X2NoYW5nZS92MSIsInByZWRpY2F0ZSI6eyJyb290cyI6W3sibmFtZSI6ImFjbWUiLCJwYXRoIjoiLmNvbmZpZy9hY21lLmpzb24iLCJkaWdlc3QiOiJzaGEyNTY6NDdiYmFiNTA0NzE2Yzg2OGYxNzI3YzEwMDJkMjVmZWJmMjYwMTYxNzJiNDYyMmFlYjdlNzcyMjA0YjVhNTRhNSJ9XSwicmVwb3NpdG9yeSI6Imh0dHBzOi8vZ2l0aHViLmNvbS9hY21lL3Nob3AiLCJyZXZpc2lvbiI6IjhkMWUwN2IzYzRmNWE2OTc4ODY5NTA0MTMyYjNjNGQ1ZTZmNzA4MTkifX0=",
+      "at": "2026-12-15T11:20:45Z"
+    },
+    {
+      "repository": "acme/tool",
+      "branch": "main",
+      "revision": "3a5c7e9b1d3f5a7c9e1b3d5f7a9c1e3b5d7f9a1c",
+      "installations": [
+        {
+          "component": "tool",
+          "installation": "release",
+          "channel": "stable",
+          "runs": {
+            "ci": "github-actions",
+            "machine": "macos-15"
+          },
+          "agents": {
+            "policy": "manual",
+            "approvers": []
+          }
+        }
+      ],
+      "channels": [
+        {
+          "component": "tool",
+          "channel": "beta",
+          "after": []
+        },
+        {
+          "component": "tool",
+          "channel": "stable",
+          "promotes_from": "beta",
+          "after": [],
+          "policy": "manual",
+          "approvers": []
+        }
+      ],
+      "withdrawn": [
+        {
+          "component": "tool",
+          "version": "1.0.0",
+          "reason": "Published as 1.0.0 by mistake."
+        },
+        {
+          "component": "tool",
+          "version": "1.0.1",
+          "reason": "Published as 1.0.1 by mistake."
+        }
+      ],
+      "at": "2026-12-16T08:40:12Z"
+    },
+    {
+      "repository": "acme/cli",
+      "branch": "main",
+      "revision": "4f1c9ae2b7d3a5f6c8e9d0a1b2c3d4e5f6a7b8c9",
+      "installations": [],
+      "channels": [
+        {
+          "component": "cli",
+          "channel": "beta",
+          "after": []
+        },
+        {
+          "component": "cli",
+          "channel": "stable",
+          "promotes_from": "beta",
+          "after": [],
+          "policy": "auto",
+          "require": [
+            {
+              "kind": "check",
+              "check": "cli:test-tools",
+              "signers": [
+                "forge"
+              ]
+            },
+            {
+              "kind": "check",
+              "check": "cli:test-e2e",
+              "signers": [
+                "forge"
+              ]
+            }
+          ],
+          "approvers": []
+        }
+      ],
+      "at": "2026-12-22T09:14:20Z"
+    },
+    {
+      "repository": "acme/site",
+      "branch": "main",
+      "revision": "6a8c0e2f4b6d8f0a2c4e6b8d0f2a4c6e8b0d2f4a",
+      "installations": [
+        {
+          "component": "site",
+          "installation": "preview",
+          "channel": "alpha/*",
+          "runs": {
+            "preview": "sluice"
+          },
+          "agents": {
+            "policy": "manual",
+            "approvers": []
+          }
+        },
+        {
+          "component": "site",
+          "installation": "mirror",
+          "channel": "beta",
+          "runs": {
+            "kind": "timber/apply"
+          },
+          "agents": {
+            "policy": "manual",
+            "approvers": []
+          }
+        },
+        {
+          "component": "site",
+          "installation": "archive",
+          "channel": "beta",
+          "runs": {
+            "schedule": "dagu"
+          },
+          "agents": {
+            "policy": "manual",
+            "approvers": []
+          }
+        },
+        {
+          "component": "site",
+          "installation": "desk",
+          "channel": "beta",
+          "agents": {
+            "policy": "manual",
+            "approvers": []
+          }
+        }
+      ],
+      "channels": [
+        {
+          "component": "site",
+          "channel": "beta",
+          "after": [],
+          "policy": "auto",
+          "require": [],
+          "approvers": []
+        }
+      ],
+      "at": "2026-12-23T08:12:00Z"
     }
   ]
 }

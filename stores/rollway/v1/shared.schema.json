@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$comment": "What version 1's events share: the id Rollway gives each of its objects, a repository, flume's place, a record of Boom's, a kind, a name, words, points, a revision, a branch, a time, an answer, a member's signature, why a proposal is due, a bolt and a unit as a proposal names them, a unit as the yes makes it, and a change to a waiting proposal.",
+  "$comment": "What Rollway's events share: the id Rollway gives each of its objects, a repository, flume's place, a record of Boom's, a kind, a name, words, points, a revision, a branch, a time, a member, an answer, an approver's signature and that of an act that a member signs whole, why a proposal is due, a bolt and a unit as a proposal names them, a unit as the yes makes it, a change to a waiting proposal, one part of a proposal, the number of an event of flume's store, a bolt's promotion policy and where its owner came from, how far a planning run read Boom's store, an entry of the account's ledger, an open unit of a bolt left with no owner, a launch of the plan, a unit or a bolt, an attempt, a request to merge with its number and how it stands, a drive, how far a signer had read, and the hash of a proposal, of a part, of work, of a bolt and of an elaboration.",
   "$defs": {
     "id": {
       "description": "The id Rollway gives a proposal, a bolt, a unit or an elaboration: 32 lowercase hexadecimal digits, made at random by the host that makes the object.",
@@ -68,12 +68,6 @@
       "description": "A member's answer: approved, sent back, or dropped.",
       "type": "string",
       "enum": ["approved", "sent-back", "dropped"]
-    },
-    "signature": {
-      "description": "A member's act, signed: an armored SSH signature in the namespace `rollway`, by the member's signing key, over the RFC 8785 canonical JSON of the event's arguments without `signature`. The key it carries names the member, by the key log of the drive's Account.",
-      "type": "string",
-      "maxLength": 4000,
-      "pattern": "^-----BEGIN SSH SIGNATURE-----\n[A-Za-z0-9+/=\n]+\n-----END SSH SIGNATURE-----\n?$"
     },
     "reason": {
       "description": "Why a proposal is due: a claim stopped holding, a member asked, a signal named the repository, a proposal came back, or a unit came back, with a link to it.",
@@ -315,6 +309,177 @@
           }
         }
       ]
+    },
+    "seq": {
+      "description": "The number of an event in flume's store of the drive, from 1: the event that this one was read from.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "policy": {
+      "description": "A bolt's promotion policy: `auto` lands it once its required checks pass, and `manual` also waits for an approval of its head.",
+      "type": "string",
+      "enum": ["auto", "manual"]
+    },
+    "member": {
+      "description": "A member, by their id.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "approver_signature": {
+      "description": "An approver's act, signed: an armored SSH signature in the namespace `rollway`, by the approver's passkey itself in OpenSSH's `webauthn-sk` form or by a security key, each a key that the ledger holds for them, over the RFC 8785 canonical JSON of the event's arguments without `signature`.",
+      "type": "string",
+      "maxLength": 4000,
+      "pattern": "^-----BEGIN SSH SIGNATURE-----\n[A-Za-z0-9+/=\n]+\n-----END SSH SIGNATURE-----\n?$"
+    },
+    "boom_point": {
+      "description": "How many entries of Boom's store of the drive a planning run's brief was read after, from 0: the number of the newest entry it read. A repository's point is the greatest of the `v1.RepositoriesPlanned` that name it, and the repository is due when Boom's list of what does not hold there changed at an entry after it.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "owner_source": {
+      "description": "Where a bolt's owner came from: `drive`, the member the drive names for new bolts in the bolt's repository; `intent`, the owner of the intent the bolt comes from; `plan`, the member a proposal named or its answerer chose.",
+      "type": "string",
+      "enum": ["drive", "intent", "plan"]
+    },
+    "part": {
+      "description": "One part of a proposal: the work of one owner's intents, which takes its own yes. Each unit is in the part of the owner of the intent it comes from.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["owner", "intents", "bolts", "units"],
+      "properties": {
+        "owner": {
+          "description": "The owner of the intents its work comes from, by their id, or null for work of no owner, such as a chore from a signal. The owner names the part, and never who may answer it.",
+          "type": ["string", "null"],
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "intents": {
+          "description": "The intents its work comes from, each by its version; empty for work of no intent.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/record" }
+        },
+        "bolts": {
+          "description": "Each bolt it touches. A bolt that holds units of two parts is in each.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/id" }
+        },
+        "units": {
+          "description": "Each unit it touches.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/id" }
+        }
+      }
+    },
+    "entry": {
+      "description": "An entry of the account's ledger, by its leaf's digest as the ledger writes an entry's: `sha256:` and 64 lowercase hexadecimal digits.",
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "unowned_unit": {
+      "description": "An open unit of a bolt left with no owner: its id and its name.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["unit", "name"],
+      "properties": {
+        "unit": { "$ref": "#/$defs/id" },
+        "name": { "$ref": "#/$defs/name" }
+      }
+    },
+    "launch_id": {
+      "description": "The id of a launch of the plan: `lch-` and the first 32 hexadecimal digits of the SHA-256 digest of a text in UTF-8, `unit:<drive>:<unit>:<n>` for a unit or a chore, or `bolt:<drive>:<bolt>:<n>` for a bolt. The drive, the unit and the bolt are each by their id, and n is the number of the attempt, in decimal, from 1. So a launch asked for again within one attempt has one id, and a retry has a new one.",
+      "type": "string",
+      "pattern": "^lch-[0-9a-f]{32}$"
+    },
+    "work": {
+      "description": "A piece of work of the plan: a unit or a bolt, by its type and the id Rollway gives it. A chore is a unit.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "id"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["unit", "bolt"]
+        },
+        "id": { "type": "string", "pattern": "^[0-9a-f]{32}$" }
+      }
+    },
+    "attempt": {
+      "description": "The number of an attempt at a unit or a bolt, from 1. A retry is the next attempt.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "request_number": {
+      "description": "The number of a request to merge a bolt's branch, from 1 for each launch of the bolt. A request made again under its number is the same request.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "merge_status": {
+      "description": "The status of a request to merge a branch. `queued`: the branch is in the merge queue. `canceled`: the request was canceled before it merged. `merged`: the merge came before the cancel. `blocked`: nothing was queued, since a place on the branch has not ended. `head-changed`: nothing was queued, since the branch stands at another commit than the request names. `rejected`: nothing was queued, for the reason that the event gives. `failed`: the merge conflicted or failed, and its fixes are past their bound.",
+      "type": "string",
+      "enum": ["queued", "canceled", "merged", "blocked", "head-changed", "rejected", "failed"]
+    },
+    "drive": {
+      "description": "The drive whose store holds a signed act, by its id, or `local` where the store is a host's own. So an act of one drive is none in another.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "read_up_to": {
+      "description": "How far the signer had read this store when they signed: the number of the newest event they had read, and the head of the store's hash tree there.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["number", "head"],
+      "properties": {
+        "number": {
+          "description": "The number of the newest event of the store that the signer had read, or 0 for an empty log.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "head": {
+          "description": "The root of the store's hash tree over the events up to that number: 64 lowercase hexadecimal digits.",
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "act_signature": {
+      "description": "A member's act, signed: an armored SSH signature in the namespace `rollway`, by the member's passkey or security key, over the RFC 8785 JSON, in UTF-8, of the event's arguments without `signature`. Nothing is signed that the event does not hold, and the event holds nothing but the signature that is not signed. The key that the signature carries names the member, by the Account's ledger.",
+      "type": "string",
+      "maxLength": 4000,
+      "pattern": "^-----BEGIN SSH SIGNATURE-----\n[A-Za-z0-9+/=\n]+\n-----END SSH SIGNATURE-----\n?$"
+    },
+    "proposal_hash": {
+      "description": "A proposal as its last change leaves it, by its hash: the SHA-256, in 64 lowercase hexadecimal digits, of the RFC 8785 JSON, in UTF-8, of one object. Its fields are `format`, `rollway-proposal/1`; `proposal`, the proposal's id; `repositories`, in the order of their text; `changes`, the number of the proposal's last change, or 0; `bolts`, in the order of their ids, each with `bolt`, `repository`, `name`, `goal` and `new`; and `units`, in the order of their ids, each with `does`, `id`, `repository`, `bolt`, `name`, `kind`, `words`, `points`, `claims` and `waits`, its claims and its waits in the order of their text. A field with no value is null, and a list with none is empty: neither is left out. The order is that of the bytes. The proposal's answers and its parts are not in it, so an answer to one part refuses no answer to another; nor are its reasons, its point and its place, which no event changes.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "part_hash": {
+      "description": "A part of a proposal as the proposal's last change leaves it, by its hash: the SHA-256, in 64 lowercase hexadecimal digits, of the RFC 8785 JSON, in UTF-8, of one object. Its fields are `format`, `rollway-part/1`; `proposal`, the proposal's id; `owner`, the part's owner, or null; `intents`, in the order of their text; and the part's `bolts` and `units`, each whole and in its order as `proposal_hash` has them. A field with no value is null, and a list with none is empty: neither is left out. A unit that no part names is in the part of no owner.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "work_hash": {
+      "description": "A unit or a bolt as the plan holds it, with each unit that goes with it, by one hash: the SHA-256, in 64 lowercase hexadecimal digits, of the RFC 8785 JSON, in UTF-8, of one object. Its fields are `format`, `rollway-work/1`; `type`, `unit` or `bolt`; `work`, for a unit its `id`, `repository`, `bolt`, `name`, `kind`, `words`, `points`, `claims` and `waits`, its claims and its waits in the order of their text, and for a bolt its `bolt`, `repository`, `name` and `goal`; and `dependents`, each unit that the event's `dependents` names, whole as a unit of `work` is, in the order of their ids. A field with no value is null, and a list with none is empty: neither is left out. Where the work stands, its owner, its landing policy and its place in line are not in it.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "bolt_hash": {
+      "description": "The bolt as the plan holds it, by its hash as `work_hash` gives a bolt's, with `dependents` empty: its `bolt`, `repository`, `name` and `goal`, and none of its units. An act on a bolt that changed after its maker read it is refused, since the hash is then another.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "elaboration_hash": {
+      "description": "An intent's next elaboration as its last change leaves it, by its hash: the SHA-256, in 64 lowercase hexadecimal digits, of the RFC 8785 JSON, in UTF-8, of one object. Its fields are `format`, `rollway-elaboration/1`; `elaboration`, its id; `subject`; `intents`, in the order of the elaboration's own event, which nobody sorts; and `kind`, as that event names it, with no version. No repository is in it. For example, `{\"elaboration\":\"0c5e7a1b2d3f4a5b6c7d8e9f00112233\",\"format\":\"rollway-elaboration/1\",\"intents\":[\"refunds-reach-the-buyer@51f7d3e8a2c6\",\"checkout-in-under-a-minute@7c41d0e2a9b3\"],\"kind\":\"ruling\",\"subject\":\"Who checks a refund\"}` gives `6f66cf9297a65b1b0a5a4f30fe71794b40e629956b7429b6b80664e4ab08bc55`.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "examples": ["6f66cf9297a65b1b0a5a4f30fe71794b40e629956b7429b6b80664e4ab08bc55"]
     }
   }
 }

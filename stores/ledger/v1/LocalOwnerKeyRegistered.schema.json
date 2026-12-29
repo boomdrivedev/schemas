@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A local owner's key registered",
+  "description": "A further key of a local trust domain's owner, which signs as the owner, in the domain's own ledger, and no account's ledger takes: the key in OpenSSH's form, a security key or a plain SSH key, the digest of the owner's previous key event, the head the signer read, a signature by a key that stands for the owner and the new key's own, and when it was written. Each signature is in `timber-key`, over a message of the event's fields, so every copy checks it again.",
+  "x-permission": "timber.key",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "key",
+    "previous",
+    "size",
+    "head",
+    "signature",
+    "possession",
+    "at"
+  ],
+  "properties": {
+    "key": {
+      "description": "The new key in OpenSSH's form, a security key's or a plain SSH key's.",
+      "$ref": "shared.schema.json#/$defs/person_key"
+    },
+    "previous": {
+      "description": "The digest of the owner's previous key event, the leaf of its entry, the first entry's or a later one's: the place in the owner's chain the entry was signed for.",
+      "$ref": "shared.schema.json#/$defs/digest"
+    },
+    "size": {
+      "description": "The number of the last entry of the ledger that the signer read: the head the entry was signed at.",
+      "$ref": "shared.schema.json#/$defs/size"
+    },
+    "head": {
+      "description": "The digest of that entry, the leaf of the entry `size` numbers, so that an entry signed over a cut or another log shows.",
+      "$ref": "shared.schema.json#/$defs/digest"
+    },
+    "signature": {
+      "description": "The entry, signed by a key that stands for the owner: an `sshsig` in `timber-key` over the lines `timber-key/1`, `owner-registered`, the domain's digest, the key, `previous`, `size` and `head`.",
+      "$ref": "shared.schema.json#/$defs/sshsig"
+    },
+    "possession": {
+      "description": "The new key's own signature, that the owner holds it: an `sshsig` in `timber-key` over the lines `timber-key/1`, `holds`, the domain's digest, which is the owner's id, and the key.",
+      "$ref": "shared.schema.json#/$defs/sshsig"
+    },
+    "at": {
+      "description": "When the registration was written.",
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "examples": [
+    {
+      "key": "sk-ecdsa-sha2-nistp256@openssh.com AAAAInNrLWVjZHNhLXNoYTItbmlzdHAyNTZAb3BlbnNzaC5jb20AAAAIbmlzdHAyNTYAAABBBEhS1u2h+5arVvTNfjvdgMxR6s6pCG+3VIfSG/BXpynLS+bfr+v4Z1OXDoqcSq7mhlwpY2OVsmx9rtZBGhu74rAAAAAEc3NoOg==",
+      "previous": "sha256:2d98440b243e1819eec631638d963551139563411df0c84ceef7e032865f988a",
+      "size": 1,
+      "head": "sha256:2d98440b243e1819eec631638d963551139563411df0c84ceef7e032865f988a",
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAEoAAAAac2stc3NoLWVkMjU1MTlAb3BlbnNzaC5jb20AAAAghC0b76\nOmlL8PPOY0zfnfFrJtL3clDXw+qG9fl4zEfYoAAAAEc3NoOgAAAAp0aW1iZXIta2V5AAAA\nAAAAAAZzaGE1MTIAAABnAAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAQId2Na\nDVXQaimBaZuS51ICJ3jftjAHix1wctdDW4LqwGwxzWbNdXrJ0s2xZnBZ7/LjzUO9s7TwTw\n7y2iUq0FHwYBAAAAAQ==\n-----END SSH SIGNATURE-----\n",
+      "possession": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAH8AAAAic2stZWNkc2Etc2hhMi1uaXN0cDI1NkBvcGVuc3NoLmNvbQ\nAAAAhuaXN0cDI1NgAAAEEESFLW7aH7lqtW9M1+O92AzFHqzqkIb7dUh9Ib8FenKctL5t+v\n6/hnU5cOipxKruaGXCljY5WybH2u1kEaG7visAAAAARzc2g6AAAACnRpbWJlci1rZXkAAA\nAAAAAABnNoYTUxMgAAAHcAAAAic2stZWNkc2Etc2hhMi1uaXN0cDI1NkBvcGVuc3NoLmNv\nbQAAAEgAAAAgErg3twtE6BxZF82QVlu9ggnpkGbGl6PVF9Z5Z6Vxmu4AAAAgZvBgNZqV18\ncetxBYp7Qm0GxydaO8sUHz0HGrCiDO8kkBAAAAAQ==\n-----END SSH SIGNATURE-----\n",
+      "at": "2026-12-13T09:01:00Z"
+    },
+    {
+      "key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIrFhXlEFEmB0gHXcGi4JNVaZFEC+yxPubAjpjaSXvbV",
+      "previous": "sha256:f2207c914758dbc0a23ebe6b43df0d6b0ea3caed9b5fa437df9b34c73cec6eb3",
+      "size": 1,
+      "head": "sha256:f2207c914758dbc0a23ebe6b43df0d6b0ea3caed9b5fa437df9b34c73cec6eb3",
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg17uGwQAS1Nz3Vw9rDoSeaWdtjV\nPSz0tl8KFzJD+rTwoAAAAKdGltYmVyLWtleQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gt\nZWQyNTUxOQAAAEA2nx6Dop5cN3tHKrFvJf9dxf94abqONY/FX5A3XX2plBVygOWf9Cc3xI\nSyjy2fNbBd1+5mL3vALWsbONHfPH0D\n-----END SSH SIGNATURE-----\n",
+      "possession": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgisWFeUQUSYHSAddwaLgk1VpkUQ\nL7LE+5sCOmNpJe9tUAAAAKdGltYmVyLWtleQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gt\nZWQyNTUxOQAAAEDZgKZBEBMC5L7fnaXV/KJXHZM1erjFFpaVY0T8aBu81NV+gkHIaCMreP\nPlb49alC5m2fryzOmQpm839f3+0HAB\n-----END SSH SIGNATURE-----\n",
+      "at": "2026-12-22T09:01:00Z"
+    }
+  ]
+}

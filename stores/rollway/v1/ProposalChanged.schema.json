@@ -1,13 +1,39 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "A change to a waiting proposal",
-  "description": "A member or an agent changed a proposal that waits for an answer, by one act: a member's act carries their signature and no place, and an agent's its place and no signature.",
+  "title": "A proposal changed",
+  "description": "A member or an agent changed a proposal that waits for an answer, by one act. A member's change carries their signature and no place. An agent's carries its place, and its `signature` and `signers_last_act` are null; it names the proposal by its hash, and how far the agent had read, as a member's does. A change of a proposal that changed after its maker read it is refused, since `proposal_hash` is then another. A member's change is a signed act of the form `rollway-act/1`: the member signs every field of it but `signature`.",
   "x-permission": "rollway.propose",
   "type": "object",
   "additionalProperties": false,
-  "required": ["proposal", "number", "change", "place", "signature", "at"],
+  "required": [
+    "format",
+    "act",
+    "drive",
+    "proposal",
+    "proposal_hash",
+    "number",
+    "change",
+    "place",
+    "read_up_to",
+    "signers_last_act",
+    "signature",
+    "at"
+  ],
   "properties": {
-    "proposal": { "$ref": "shared.schema.json#/$defs/id" },
+    "format": {
+      "description": "The form of the signed act, with its version.",
+      "const": "rollway-act/1"
+    },
+    "act": {
+      "description": "Which act it is: the event's name without its version, so that the bytes of one act are never those of another.",
+      "const": "ProposalChanged"
+    },
+    "drive": { "$ref": "shared.schema.json#/$defs/drive" },
+    "proposal": {
+      "description": "The proposal that it changes.",
+      "$ref": "shared.schema.json#/$defs/id"
+    },
+    "proposal_hash": { "$ref": "shared.schema.json#/$defs/proposal_hash" },
     "number": {
       "description": "The change's number, from 1 in the proposal's order.",
       "type": "integer",
@@ -16,12 +42,18 @@
     },
     "change": { "$ref": "shared.schema.json#/$defs/change" },
     "place": {
-      "description": "The place of the agent that made the act, or null where a member made it.",
+      "description": "The place of the agent that made the change, by its id in flume's store, or null where a member made it.",
       "type": ["string", "null"],
       "pattern": "^[0-9a-f]{32}$"
     },
+    "read_up_to": { "$ref": "shared.schema.json#/$defs/read_up_to" },
+    "signers_last_act": {
+      "description": "The SHA-256 of the signed bytes of the signer's act before this one in this store, by any key of the same member, in 64 lowercase hexadecimal digits, or null for their first, and for an agent's change.",
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{64}$"
+    },
     "signature": {
-      "description": "The member's signature, as `shared.schema.json#/$defs/signature` gives it, where a member made the act, or null where an agent made it.",
+      "description": "The member's signature, as `shared.schema.json#/$defs/act_signature` gives it, where a member made the change, or null where an agent made it.",
       "type": ["string", "null"],
       "maxLength": 4000,
       "pattern": "^-----BEGIN SSH SIGNATURE-----\n[A-Za-z0-9+/=\n]+\n-----END SSH SIGNATURE-----\n?$"
@@ -30,59 +62,55 @@
   },
   "examples": [
     {
-      "proposal": "5d2c8e1f0a9b4c3d7e6f1a2b3c4d5e6f",
+      "format": "rollway-act/1",
+      "act": "ProposalChanged",
+      "drive": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "proposal": "89f0cad36ea1fe11fd97be48c0be6a84",
+      "proposal_hash": "ed62b8768685639746e800327c6025ef3ea083219119e845ba66fbced1dcec3b",
       "number": 1,
-      "change": { "act": "points", "unit": "c3e5a7b9d1f2a4c6e8b0d2f4a6c8e1b3", "points": 5 },
+      "change": {
+        "act": "points",
+        "unit": "c03bb9317777ad1c77de97aebe4b6ce5",
+        "points": 2
+      },
       "place": null,
-      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg16wvpfZPiDdJrhQ0z4G+i2L5PM\nwS+ytCyYqpetFtXPYAAAAHcm9sbHdheQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQy\nNTUxOQAAAECI/oQYVL1D88P91wp7xwLltlyvqdV3ehRB3jX7DqGRCjHl+dt7wJo4LfJ+Me\nBCiUramPD9tlYFq7OVFsO7mA0B\n-----END SSH SIGNATURE-----\n",
-      "at": "2026-12-10T09:10:00Z"
+      "read_up_to": {
+        "number": 38,
+        "head": "fdd49a2e440ba6d61b3c14a716d9fbcd3160940e782f4fc4778fb914dc14452c"
+      },
+      "signers_last_act": null,
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg16wvpfZPiDdJrhQ0z4G+i2L5PM\nwS+ytCyYqpetFtXPYAAAAHcm9sbHdheQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQy\nNTUxOQAAAEAeDCpxRbpPC7xQE8Wewf3a27xEMOFSf5gAfkThWAwuALrWdqFy66nVPexzIB\nsnZjkl8iH7D2lfAeZJK7pqNwMB\n-----END SSH SIGNATURE-----\n",
+      "at": "2026-12-24T08:55:00Z"
     },
     {
-      "proposal": "5d2c8e1f0a9b4c3d7e6f1a2b3c4d5e6f",
+      "format": "rollway-act/1",
+      "act": "ProposalChanged",
+      "drive": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "proposal": "89f0cad36ea1fe11fd97be48c0be6a84",
+      "proposal_hash": "c00cc71bc7c356cf77060abae2867b0fae28d3a101f01b902372783e00b54a70",
       "number": 2,
       "change": {
         "act": "add",
         "unit": {
-          "id": "3f5a7c9e1b3d5f7a9c0e2b4d6f8a1c3e",
-          "repository": "boomdrivedev/boomdrive-cloud",
-          "bolt": "8a1f3c5e7b9d2f4a6c8e0b1d3f5a7c9e",
-          "name": "a-keys-add-and-removal",
+          "id": "6c15caa7f5cbda3e908bf66b8347e6ca",
+          "repository": "acme/site",
+          "bolt": "a2fd697b8fc88845934e3ac225cbf08d",
+          "name": "show-the-date",
           "kind": "change",
-          "words": "A key's add and its removal, each signed by an owner.",
-          "points": 3,
-          "claims": ["an-owner-adds-and-removes-a-key@2d3e4f5a6b7c"],
-          "waits": ["c3e5a7b9d1f2a4c6e8b0d2f4a6c8e1b3"]
+          "words": "Show when each export was made.",
+          "points": 1,
+          "claims": [],
+          "waits": ["554bbe2532433dc4b4c79ab0d4fa6780"]
         }
       },
-      "place": "4bf92f3577b34da6a3ce929d0e0e4736",
+      "place": "c2498615d2f47c625219c26200f608c1",
+      "read_up_to": {
+        "number": 39,
+        "head": "c9df930e490f763e25f09052eb7f80b39c40005e2c7863bd16f08cc2f7861178"
+      },
+      "signers_last_act": null,
       "signature": null,
-      "at": "2026-12-10T09:12:00Z"
-    },
-    {
-      "proposal": "5d2c8e1f0a9b4c3d7e6f1a2b3c4d5e6f",
-      "number": 3,
-      "change": {
-        "act": "new-bolt",
-        "bolt": "7c9e0b2d4f6a8c1e3b5d7f9a0c2e4b6d",
-        "repository": "boomdrivedev/boomdrive-cloud",
-        "name": "an-owner-manages-the-keys",
-        "goal": "An owner adds and removes each member's key."
-      },
-      "place": null,
-      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg16wvpfZPiDdJrhQ0z4G+i2L5PM\nwS+ytCyYqpetFtXPYAAAAHcm9sbHdheQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQy\nNTUxOQAAAEAkqzQhVdraEI2FCnrCTMaqlvnO92N9B0mGWkkIC+Z93slq+roKHYwj2POJpx\n9B/eS3qw2uyThDpGEdr3M/YSAO\n-----END SSH SIGNATURE-----\n",
-      "at": "2026-12-10T09:14:00Z"
-    },
-    {
-      "proposal": "5d2c8e1f0a9b4c3d7e6f1a2b3c4d5e6f",
-      "number": 4,
-      "change": {
-        "act": "move",
-        "unit": "3f5a7c9e1b3d5f7a9c0e2b4d6f8a1c3e",
-        "bolt": "7c9e0b2d4f6a8c1e3b5d7f9a0c2e4b6d"
-      },
-      "place": null,
-      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg16wvpfZPiDdJrhQ0z4G+i2L5PM\nwS+ytCyYqpetFtXPYAAAAHcm9sbHdheQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQy\nNTUxOQAAAEAMD7p9Va7Bh5iff3fh6UNAPK3BgFnSmjwTuD6lHZoEe0QcYRAI8VNGyQDp5v\nod/aUlQGRGXgiT8qIijBkZIZMG\n-----END SSH SIGNATURE-----\n",
-      "at": "2026-12-10T09:15:00Z"
+      "at": "2026-12-24T08:57:00Z"
     }
   ]
 }

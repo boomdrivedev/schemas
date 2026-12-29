@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "A publish",
-  "description": "A version of a component was published: its name moved to its index in the store the host binds. It carries the publish's signed link to its landing whole, where the publish has one.",
+  "description": "A version of a component was published: its name moved to its index in the store the host binds. It carries the publish's signed link to its landing whole, where the publish signed one, each output of the version, and the version's notes with their text and their digest.",
   "x-permission": "timber.publish",
   "type": "object",
   "additionalProperties": false,
@@ -15,12 +15,19 @@
     "index",
     "store",
     "notes",
+    "outputs",
     "at"
   ],
   "properties": {
-    "repository": { "$ref": "shared.schema.json#/$defs/repository" },
-    "component": { "$ref": "shared.schema.json#/$defs/component" },
-    "version": { "$ref": "shared.schema.json#/$defs/version" },
+    "repository": {
+      "$ref": "shared.schema.json#/$defs/repository"
+    },
+    "component": {
+      "$ref": "shared.schema.json#/$defs/component"
+    },
+    "version": {
+      "$ref": "shared.schema.json#/$defs/version"
+    },
     "tag": {
       "description": "The tag the version was claimed under in the history.",
       "type": "string",
@@ -45,10 +52,10 @@
       "minLength": 1
     },
     "notes": {
-      "description": "What the version's notes were rendered from, where its index names notes, or null.",
+      "description": "The version's notes, where its index names notes, or null: what they were rendered from, their text as timber rendered it at the offer, or its first part where the whole is longer than the store keeps, and the digest of the whole. Notes of any length are published: timber refuses no version for them.",
       "type": ["object", "null"],
       "additionalProperties": false,
-      "required": ["last", "commits"],
+      "required": ["last", "commits", "text", "digest"],
       "properties": {
         "last": {
           "description": "The last release tag, as the history spells it, or null where there is none.",
@@ -57,12 +64,57 @@
         "commits": {
           "description": "Each commit the notes were rendered from, in the order the history gives them.",
           "type": "array",
-          "items": { "$ref": "shared.schema.json#/$defs/revision" }
+          "items": {
+            "$ref": "shared.schema.json#/$defs/revision"
+          }
+        },
+        "text": {
+          "description": "The notes, as timber rendered them at the offer, with a stand-in for each path of a person's computer, `<path>` or `<home>`, and for each secret, `<secret>`, that they name: whole where they then hold at most 65,536 characters, counted as UTF-16 code units, and otherwise their first part, as many whole lines as fit, cut after a line's end and never inside a line. It is empty only where `cut` is true and the first line alone is longer than that.",
+          "type": "string",
+          "maxLength": 65536
+        },
+        "cut": {
+          "description": "True where `text` is only the first part of the notes; left out, and never false, where `text` is the whole.",
+          "type": "boolean"
+        },
+        "digest": {
+          "description": "The digest of the whole notes as rendered, cut here or not and with no stand-in: of the notes' artifact, as the version's index names it. So a text that holds a stand-in, or that was cut, has another digest.",
+          "$ref": "shared.schema.json#/$defs/digest"
+        }
+      }
+    },
+    "outputs": {
+      "description": "Each output of the version, in the order its index names them; empty where the version has none.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "digest", "projection"],
+        "properties": {
+          "name": {
+            "description": "The artifact's name in its ecosystem, as the version's index says it.",
+            "type": "string",
+            "minLength": 1
+          },
+          "digest": {
+            "description": "The digest of the output's artifact, as the version's index names it.",
+            "$ref": "shared.schema.json#/$defs/digest"
+          },
+          "projection": {
+            "description": "The artifact's ecosystem, as the version's index says it, such as `file`, `npm`, `cargo` or `image`.",
+            "type": "string",
+            "minLength": 1
+          },
+          "address": {
+            "description": "Where the output is got, where its projection has an address: a file's `https` URL, or an image's reference on its registry; left out where the output is got through timber on a person's machine, as an npm or Cargo package is.",
+            "type": "string",
+            "pattern": "^\\S+$"
+          }
         }
       }
     },
     "link": {
-      "description": "The publish's signed link to its landing, whole, where it has one: left out of an event written before links, and of a publish rebuilt from an index that carries none.",
+      "description": "The publish's signed link to its landing, whole; left out where the publish signed none, as one rebuilt from an index that carries none.",
       "type": "object",
       "additionalProperties": false,
       "required": ["digest", "envelope"],
@@ -85,20 +137,44 @@
   },
   "examples": [
     {
-      "repository": "acme/app",
-      "component": "lib",
-      "version": "0.2.0",
-      "tag": "lib-v0.2.0",
-      "revision": "4f2a9c1e0b7d3a5f6c8e9d0a1b2c3d4e5f6a7b8c",
+      "repository": "acme/shop",
+      "component": "shop",
+      "version": "1.1.0",
+      "tag": "v1.1.0",
+      "revision": "8d1e07b3c4f5a6978869504132b3c4d5e6f70819",
       "branch": "main",
-      "index": "sha256:4d967a30111bf29f0eba01c448b375c1629b2fed01cdfcc3aed91f1b57d5dd5e",
-      "store": "registry, ghcr.io/acme/app",
-      "notes": { "last": "lib-v0.1.0", "commits": ["4f2a9c1e0b7d3a5f6c8e9d0a1b2c3d4e5f6a7b8c"] },
-      "link": {
-        "digest": "sha256:3b2a1f0e9d8c7b6a5f4e3d2c1b0a9f8e7d6c5b4a3f2e1d0c9b8a7f6e5d4c3b2a",
-        "envelope": "eyJwYXlsb2FkX3R5cGUiOiJhcHBsaWNhdGlvbi92bmQuaW4tdG90bytqc29uIn0="
+      "index": "sha256:f5a19da9125df7676d1f1fd35c27f0a5649f836cc11c04f2ccbf2dd41c114c30",
+      "store": "registry, registry.acme.example",
+      "notes": {
+        "last": "v1.0.0",
+        "commits": ["8d1e07b3c4f5a6978869504132b3c4d5e6f70819"],
+        "text": "- fix: read <path>\n",
+        "digest": "sha256:565a3bdb502e64dcb3afb870e07cb8b0fcb18f71c8f7a04c49cff2ae5067b239"
       },
-      "at": "2026-12-07T09:25:07Z"
+      "outputs": [
+        {
+          "name": "web.tar.gz",
+          "digest": "sha256:6cb7283b96845fbca70a333fbba109a9c25850c244aa0199cc8a139433713adb",
+          "projection": "file",
+          "address": "https://registry.acme.example/acme/shop/shop/1.1.0/web.tar.gz"
+        },
+        {
+          "name": "acme-shop",
+          "digest": "sha256:18903cba8e3542b1a9b4924e12789158a887194561a4fce68f4aa18267a0ea1d",
+          "projection": "npm"
+        },
+        {
+          "name": "shop-image",
+          "digest": "sha256:18f768e2fcac5095922c7bd4157ddfc02ef3242c1f5087ad2ff8b6fcdf979330",
+          "projection": "image",
+          "address": "registry.acme.example/acme/shop/shop@sha256:18f768e2fcac5095922c7bd4157ddfc02ef3242c1f5087ad2ff8b6fcdf979330"
+        }
+      ],
+      "link": {
+        "digest": "sha256:cf2000dd272ef4f4f024e62a4113585b32a18586a33aced65ba7262a8fb60c35",
+        "envelope": "eyJwYXlsb2FkIjoiZXlKZmRIbHdaU0k2SW1oMGRIQnpPaTh2YVc0dGRHOTBieTVwYnk5VGRHRjBaVzFsYm5RdmRqRWlMQ0p6ZFdKcVpXTjBJanBiZXlKdVlXMWxJam9pYVc1a1pYZ2lMQ0prYVdkbGMzUWlPbnNpYzJoaE1qVTJJam9pWmpWaE1UbGtZVGt4TWpWa1pqYzJOelprTVdZeFptUXpOV015TjJZd1lUVTJORGxtT0RNMlkyTXhNV013TkdZeVkyTmlaakprWkRReFl6RXhOR016TUNKOWZWMHNJbkJ5WldScFkyRjBaVlI1Y0dVaU9pSm9kSFJ3Y3pvdkwybHVMWFJ2ZEc4dWFXOHZZWFIwWlhOMFlYUnBiMjR2YkdsdWF5OTJNQzR6SWl3aWNISmxaR2xqWVhSbElqcDdJbTVoYldVaU9pSndkV0pzYVhOb0lpd2liV0YwWlhKcFlXeHpJanBiZXlKdVlXMWxJam9pYzI5MWNtTmxJaXdpWkdsblpYTjBJanA3SW1kcGRFTnZiVzFwZENJNklqaGtNV1V3TjJJell6Um1OV0UyT1RjNE9EWTVOVEEwTVRNeVlqTmpOR1ExWlRabU56QTRNVGtpZlN3aWRYSnBJam9pWjJsMEsyaDBkSEJ6T2k4dloybDBhSFZpTG1OdmJTOWhZMjFsTDNOb2IzQkFjbVZtY3k5b1pXRmtjeTl0WVdsdUlpd2lZVzV1YjNSaGRHbHZibk1pT25zaVkyOXRjRzl1Wlc1MElqb2ljMmh2Y0NKOWZTeDdJbTVoYldVaU9pSjJaWEprYVdOMExURWlMQ0prYVdkbGMzUWlPbnNpYzJoaE1qVTJJam9pTWprNVpEQXdPV015TnpNNU5tWmxOMkV6TURnek5UUTBaamMzTUdRelpXUmxOREF6TkRobVltUXdOalU1TkRjNU1XUXpORE5sTkdNd056UmhNelppTkNKOWZWMTlmUT09IiwicGF5bG9hZFR5cGUiOiJhcHBsaWNhdGlvbi92bmQuaW4tdG90bytqc29uIiwic2lnbmF0dXJlcyI6W3sia2V5aWQiOiJTSEEyNTY6ZmU4NUprSWpvOFZQZStYcVhKR0g1TWF1MUVNRmRLMU9kS3ZKVUZpY3lBOCIsInNpZyI6Ii0tLS0tQkVHSU4gU1NIIFNJR05BVFVSRS0tLS0tXG5VMU5JVTBsSEFBQUFBUUFBQURNQUFBQUxjM05vTFdWa01qVTFNVGtBQUFBZ2lvamozWFFKOFpYOVV0c3RQTHBkY3NwbkNiXG44ZGxCSWI4M1NJQWJRUGIxd0FBQUFNZEdsdFltVnlMV05zWVdsdEFBQUFBQUFBQUFaemFHRTFNVElBQUFCVEFBQUFDM056XG5hQzFsWkRJMU5URTVBQUFBUVB4NVB3TGFqaUdGdkRBTk5XNUczVVN0ODJ3NldXdXlWWUFFS2piMmoxZUVBVGFsOUt3djdGXG5abU5QcW9JVFBoc29JREZmN0UraVpIancyQ2xvSnhTd2M9XG4tLS0tLUVORCBTU0ggU0lHTkFUVVJFLS0tLS1cbiIsInNpZ25lciI6Imhvc3QifV19"
+      },
+      "at": "2026-12-23T23:59:30Z"
     },
     {
       "repository": "acme/app",
@@ -110,7 +186,27 @@
       "index": "sha256:5c4b3a2f1e0d9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f1e0d9e8d7c6b5a4f",
       "store": "layout, /srv/timber",
       "notes": null,
+      "outputs": [],
       "at": "2026-12-07T09:31:44Z"
+    },
+    {
+      "repository": "acme/app",
+      "component": "repository",
+      "version": "2.0.0",
+      "tag": "v2.0.0",
+      "revision": "9c1e3b5d7f9a1c3e5b7d9f1a3c5e7b9d1f3a5c7e",
+      "branch": "main",
+      "index": "sha256:1e3b5d7f9a1c3e5b7d9f1a3c5e7b9d1f3a5c7e9b1d3f5a7c9e1b3d5f7a9c1e3b",
+      "store": "layout, /srv/timber",
+      "notes": {
+        "last": "v1.0.0",
+        "commits": ["9c1e3b5d7f9a1c3e5b7d9f1a3c5e7b9d1f3a5c7e"],
+        "text": "## 2.0.0\n\n- The first command runs with no setup.\n",
+        "cut": true,
+        "digest": "sha256:17082927a53dd35ae94c7f7c1b5cc198e4de82cee80907b4decf3535f1e0be59"
+      },
+      "outputs": [],
+      "at": "2026-12-20T09:12:30Z"
     }
   ]
 }

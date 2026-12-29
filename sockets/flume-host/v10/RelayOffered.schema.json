@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "The computer takes the ask. It gives a key that it made for this relay alone, signed by the key that the account's ledger holds for the computer. Before the page reads or sends a line, it checks three things: the id of the place's computer, which it knew before it asked, is `hst-` and the first 32 hexadecimal digits of the SHA-256 of the key's 32 bytes; the account's ledger, as the cloud gives it to the page, holds the key for that computer, and no later entry revokes it; and the signature verifies under it. The two sides then make the same two keys. ECDH on P-256, of one side's private key and the other side's public key, gives 32 bytes. HKDF with SHA-256 takes them, with the SHA-256 of the bytes that `signature` signs as its salt, and gives 32 bytes for each direction: under the info `boomdrive.v1 terminal relay screen` for the computer's lines, and `boomdrive.v1 terminal relay keys` for the page's. Screens follow at once.",
+  "x-permission": "boomdrive.host.report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "relay",
+    "key",
+    "ends_at",
+    "signature"
+  ],
+  "properties": {
+    "relay": {
+      "description": "The relay, by its id.",
+      "$ref": "shared.schema.json#/$defs/relay"
+    },
+    "key": {
+      "description": "The computer's public key for this relay.",
+      "$ref": "shared.schema.json#/$defs/agreement_key"
+    },
+    "ends_at": {
+      "description": "When the relay ends at the latest: 8 hours after the ask's `touched_at`.",
+      "$ref": "shared.schema.json#/$defs/time"
+    },
+    "signature": {
+      "description": "Ed25519 by the computer's key, 64 bytes in base64url with no padding, over the context `boomdrive.v1 terminal relay` and then, each after a NUL byte: the cloud's origin, as version 1 of `stores/ledger` gives one, such as `https://cloud.example`, the relay, the drive, the place, the member, the 65 bytes of the ask's `key`, the 16 bytes of its `nonce`, the 32 bytes of the computer's own key, the 65 bytes of `key` and `ends_at`.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{85}[AQgw]$"
+    }
+  },
+  "examples": [
+    {
+      "relay": "6b1f0a52-3c7e-4d18-9f24-8a5de0b7c613",
+      "key": "BA8L69sDpjOobs820ZniOGfyDRhvYyAI8uXo0JpSsv1EmJ6b-jQSCwMTSzcmzY-NRmwtejLIWtEtP9eHPHkT7Bo",
+      "ends_at": "2026-12-29T04:15:00Z",
+      "signature": "1ZC_WcD1fZ8xi8m3XLN-g3mq0gURVfG9UzdykPuGqijvHvoaLz24NQ_27U8urRPOucA1gec5L7Ke9H_2jZkjCg"
+    }
+  ]
+}

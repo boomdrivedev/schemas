@@ -1,13 +1,40 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "A proposal answered",
-  "description": "A member answered a proposal, signed by their key: approved it, sent it back or dropped it, having read its changes up to the number it names. A yes names each unit it makes or changes with the claims the unit makes hold, each by its version.",
+  "description": "A member answered a whole proposal, signed by their key: approved it, sent it back or dropped it, having read its changes up to the number it names. A yes names each unit it makes or changes with the claims the unit makes hold, each by its version. An answer to a proposal that changed after the member read it is refused, whichever part the change touched, since `proposal_hash` is then another. It is a signed act of the form `rollway-act/1`: the member signs every field of it but `signature`.",
   "x-permission": "rollway.answer",
   "type": "object",
   "additionalProperties": false,
-  "required": ["proposal", "answer", "changes", "units", "notes", "signature", "at"],
+  "required": [
+    "format",
+    "act",
+    "drive",
+    "proposal",
+    "proposal_hash",
+    "answer",
+    "changes",
+    "units",
+    "notes",
+    "read_up_to",
+    "signers_last_act",
+    "signature",
+    "at"
+  ],
   "properties": {
-    "proposal": { "$ref": "shared.schema.json#/$defs/id" },
+    "format": {
+      "description": "The form of the signed act, with its version.",
+      "const": "rollway-act/1"
+    },
+    "act": {
+      "description": "Which act it is: the event's name without its version, so that the bytes of one act are never those of another.",
+      "const": "ProposalAnswered"
+    },
+    "drive": { "$ref": "shared.schema.json#/$defs/drive" },
+    "proposal": {
+      "description": "The proposal that it answers.",
+      "$ref": "shared.schema.json#/$defs/id"
+    },
+    "proposal_hash": { "$ref": "shared.schema.json#/$defs/proposal_hash" },
     "answer": { "$ref": "shared.schema.json#/$defs/answer" },
     "changes": {
       "description": "The number of the last change the member read, or 0 for none.",
@@ -24,44 +51,68 @@
       "description": "The member's notes, empty where they wrote none.",
       "$ref": "shared.schema.json#/$defs/words"
     },
-    "signature": { "$ref": "shared.schema.json#/$defs/signature" },
+    "read_up_to": { "$ref": "shared.schema.json#/$defs/read_up_to" },
+    "signers_last_act": {
+      "description": "The SHA-256 of the signed bytes of the signer's act before this one in this store, by any key of the same member, in 64 lowercase hexadecimal digits, or null for their first.",
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "signature": { "$ref": "shared.schema.json#/$defs/act_signature" },
     "at": { "description": "When it was answered.", "$ref": "shared.schema.json#/$defs/time" }
   },
   "examples": [
     {
-      "proposal": "5d2c8e1f0a9b4c3d7e6f1a2b3c4d5e6f",
+      "format": "rollway-act/1",
+      "act": "ProposalAnswered",
+      "drive": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "proposal": "89f0cad36ea1fe11fd97be48c0be6a84",
+      "proposal_hash": "c00cc71bc7c356cf77060abae2867b0fae28d3a101f01b902372783e00b54a70",
       "answer": "approved",
-      "changes": 4,
+      "changes": 1,
       "units": [
         {
-          "unit": "c3e5a7b9d1f2a4c6e8b0d2f4a6c8e1b3",
-          "claims": ["a-member-signs-every-act-with-a-passkey@0c1d2e3f4a5b"]
+          "unit": "554bbe2532433dc4b4c79ab0d4fa6780",
+          "claims": ["an-export-holds-one-row-for-each-line@3f1c7a9e5b20"]
         },
         {
-          "unit": "9f1e2d3c4b5a69788796a5b4c3d2e1f0",
-          "claims": ["a-member-signs-every-act-with-a-passkey@0c1d2e3f4a5b"]
+          "unit": "c03bb9317777ad1c77de97aebe4b6ce5",
+          "claims": ["an-export-names-each-column@8d2e4b6a0c17"]
         },
         {
-          "unit": "1a3c5e7b9d0f2a4c6e8b1d3f5a7c9e2b",
-          "claims": ["a-promotion-names-its-claims@6a7b8c9d0e1f"]
+          "unit": "0da36c53606008af74355ed27a3d33a7",
+          "claims": []
         },
         {
-          "unit": "3f5a7c9e1b3d5f7a9c0e2b4d6f8a1c3e",
-          "claims": ["an-owner-adds-and-removes-a-key@2d3e4f5a6b7c"]
+          "unit": "65f92dbf610eeb7edd9da14bf4580e10",
+          "claims": []
         }
       ],
       "notes": "",
+      "read_up_to": {
+        "number": 39,
+        "head": "c9df930e490f763e25f09052eb7f80b39c40005e2c7863bd16f08cc2f7861178"
+      },
+      "signers_last_act": "82f4efb5f9e0fc65f7ec710a494dc7b5d5a1b1b4b95b264eaf963a8ea489b804",
       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg16wvpfZPiDdJrhQ0z4G+i2L5PM\nwS+ytCyYqpetFtXPYAAAAHcm9sbHdheQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQy\nNTUxOQAAAEAeDCpxRbpPC7xQE8Wewf3a27xEMOFSf5gAfkThWAwuALrWdqFy66nVPexzIB\nsnZjkl8iH7D2lfAeZJK7pqNwMB\n-----END SSH SIGNATURE-----\n",
-      "at": "2026-12-10T09:30:00Z"
+      "at": "2026-12-24T08:58:00Z"
     },
     {
-      "proposal": "e1f2a3b4c5d6e7f8091a2b3c4d5e6f70",
+      "format": "rollway-act/1",
+      "act": "ProposalAnswered",
+      "drive": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "proposal": "2fd9179810631d97511d5664a8befe75",
+      "proposal_hash": "d2a58a83eb9d8456827251efaede203d8b7256eff2ca6e6e7ad6866eb68e371a",
       "answer": "sent-back",
       "changes": 0,
       "units": [],
-      "notes": "Make it a unit of the parser's bolt.",
-      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg16wvpfZPiDdJrhQ0z4G+i2L5PM\nwS+ytCyYqpetFtXPYAAAAHcm9sbHdheQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQy\nNTUxOQAAAEAkUO4rDe4fgjnZk+8lHpNTPxdB+ygAPukhf30p3mbHNK17l387XRDE01R0TH\nD59GTWV1tYuIxqPUJGcD++7WcG\n-----END SSH SIGNATURE-----\n",
-      "at": "2026-12-10T09:31:00Z"
+      "notes": "Fix the header in the same chore.",
+      "read_up_to": {
+        "number": 40,
+        "head": "f399a2ea0b04022e108b92f7929afe6b6c4f5571af8921da86b24059bb43df0f"
+      },
+      "signers_last_act": "d0312667bbe4af4935830892aa0cea99a14971f01b1992049c55365e030ba610",
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg16wvpfZPiDdJrhQ0z4G+i2L5PM\nwS+ytCyYqpetFtXPYAAAAHcm9sbHdheQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQy\nNTUxOQAAAEAeDCpxRbpPC7xQE8Wewf3a27xEMOFSf5gAfkThWAwuALrWdqFy66nVPexzIB\nsnZjkl8iH7D2lfAeZJK7pqNwMB\n-----END SSH SIGNATURE-----\n",
+      "at": "2026-12-24T09:10:00Z"
     }
   ]
 }

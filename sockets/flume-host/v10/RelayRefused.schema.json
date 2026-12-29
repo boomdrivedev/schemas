@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "The computer refuses the ask. It holds no words, since a terminal's own words could stand in them. The page says each reason in its own words.",
+  "x-permission": "boomdrive.host.report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "relay",
+    "reason"
+  ],
+  "properties": {
+    "relay": {
+      "description": "The relay, by its id.",
+      "$ref": "shared.schema.json#/$defs/relay"
+    },
+    "reason": {
+      "description": "Why, in lowercase words joined by `_`: `touch`, where the signature does not verify, its key does not stand for the member, its time is out of bounds, or `key` is no point of P-256; `permission`, where no role of the member on the drive opens a terminal; `ledger`, where the computer can't read its copy of the ledger; `place`, where it holds no such place of that drive, or can't read the place or its own attachment to the drive; `asleep`, where the agent sleeps and `wake` is false; `wake`, where the session did not wake, or waits for room; `ended`, where the agent has ended and its session cannot go on, or its terminal went before its first screen; `terminal`, where the agent's terminal offers no relay, or the computer can't make its key or sign an offer; `busy`, where the computer already carries 8 relays, each ask that it still checks counted among them. The list can grow. A reader that does not know the word takes the relay as refused.",
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^[a-z0-9]+(_[a-z0-9]+)*$"
+    }
+  },
+  "examples": [
+    {
+      "relay": "6b1f0a52-3c7e-4d18-9f24-8a5de0b7c613",
+      "reason": "asleep"
+    },
+    {
+      "relay": "6b1f0a52-3c7e-4d18-9f24-8a5de0b7c613",
+      "reason": "touch"
+    }
+  ]
+}

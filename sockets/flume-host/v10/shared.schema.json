@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "What version 10's messages share: a relay's id, a public key of its key agreement, a line's number and a time. They carry a relay of one agent's terminal between a member's page and the computer, sealed between the two, so that nobody who carries, stores or logs a line can read it. This rests on the page's own code, which the cloud serves, and on the keys that the account's ledger holds, which the cloud gives the page. Version 10 has one sealing, the one that `v10.RelayOffered` names. Another sealing is another version of the socket. Each message is closed: at a property that its own copy of version 10 does not have, or a value that it refuses, the cloud closes the socket, and `flume host` leaves the message unread and answers nothing. So a side sends no new property in this version before the other can read it. The `reason` of `v10.RelayRefused` and of `v10.RelayEnded` alone can gain words, and a word that the reader does not know closes nothing. The examples of one relay belong together: the first of `v10.RelayAsked`, that of `v10.RelayOffered`, and those of `v10.RelayKeys` and `v10.RelayScreen`. Its cloud's origin is `https://app.boomdrive.dev`. The digest of its ledger's domain is `sha256:a92e142112e5e189df790658e9a7094512b766a041e65d465a47225b52b6c42b`. Its computer is `hst-64dfb8de2770836a868155e657baef9f`, whose Ed25519 key is `BbAJnkaZiKCJzm-c_kA2wua4aku7yqUVt6JAfYl6aVE` in base64url. Its page's lines, opened, are `{\"text\":\"main\"}`, `{\"keys\":[\"enter\"]}`, `{\"seen\":0}`. Its computer's lines, opened, are `{\"screen\":\"\\u001b[1mWhich branch?\\u001b[0m\\n> \",\"columns\":120,\"rows\":40,\"cursor\":{\"column\":2,\"row\":1}}` and `{\"untyped\":\"f13 is no key flume names\"}`.",
+  "$defs": {
+    "relay": {
+      "description": "A relay's id, which the cloud makes at each ask: a lowercase version 4 UUID.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "agreement_key": {
+      "description": "A public key of ECDH on P-256: its uncompressed point's 65 bytes in base64url with no padding.",
+      "type": "string",
+      "pattern": "^B[A-P][A-Za-z0-9_-]{84}[AEIMQUYcgkosw048]$"
+    },
+    "number": {
+      "description": "A line's number in its direction, from 0.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "time": {
+      "description": "A time as RFC 3339 writes it in UTC, to the second. Its text is what is signed.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    }
+  }
+}

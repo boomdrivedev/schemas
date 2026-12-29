@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Whether the computer relays an agent's terminal to a member's page. `flume host` sends it only where a `v4.Spoken` of its connection named 10: once at each such connection, and again at each change, each time under a new id. The cloud asks a relay only of a computer whose connection sent true, so a computer that sends none shows no terminal.",
+  "x-permission": "boomdrive.host.report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "relays"
+  ],
+  "properties": {
+    "relays": {
+      "description": "Whether the computer answers `v10.RelayAsked`.",
+      "type": "boolean"
+    }
+  },
+  "examples": [
+    {
+      "relays": true
+    },
+    {
+      "relays": false
+    }
+  ]
+}

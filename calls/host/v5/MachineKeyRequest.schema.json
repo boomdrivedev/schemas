@@ -14,7 +14,7 @@
   ],
   "properties": {
     "entry": {
-      "description": "Whether the entry registers the machine's key or revokes it: `registered`, a `v2.MachineKeyRegistered`, or `revoked`, a `v2.MachineKeyRevoked`.",
+      "description": "Whether the entry registers the machine's key or revokes it: `registered`, a `v1.MachineKeyRegistered`, or `revoked`, a `v1.MachineKeyRevoked`.",
       "type": "string",
       "enum": [
         "registered",

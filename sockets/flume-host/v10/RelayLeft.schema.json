@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "The page left the relay, or its connection was lost. The computer ends the relay and answers nothing. The computer takes no notice of a relay that it does not hold.",
+  "x-permission": "boomdrive.account.write",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "relay"
+  ],
+  "properties": {
+    "relay": {
+      "description": "The relay, by its id.",
+      "$ref": "shared.schema.json#/$defs/relay"
+    }
+  },
+  "examples": [
+    {
+      "relay": "6b1f0a52-3c7e-4d18-9f24-8a5de0b7c613"
+    }
+  ]
+}

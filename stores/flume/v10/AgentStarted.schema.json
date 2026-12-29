@@ -22,6 +22,10 @@
       "$ref": "shared.schema.json#/$defs/int",
       "description": "Which resume of the run it was: 0 for its first session."
     },
+    "inbox": {
+      "type": "boolean",
+      "description": "Whether the agent's session had an inbox when it began, by which an answer reaches it with nothing typed in its terminal. Where it is false, an answer is typed there, which clears what somebody typed there and did not send. Left out for a command's run, which is no agent, and where an older Flume wrote the event: a reader then takes it as false."
+    },
     "cause": {
       "$ref": "shared.schema.json#/$defs/cause_id",
       "description": "The id of what caused the event: a request, an act, another event, or a turn of flume's own."
@@ -37,6 +41,24 @@
       "lease": null,
       "run_id": "019b5405-0010-7a3c-9e21-4f0d6b7c8a91",
       "resume": 0,
+      "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
+      "at": "2026-12-25T09:30:00Z"
+    },
+    {
+      "place_id": "0af7651916cd43dd8448eb211c80319c",
+      "lease": null,
+      "run_id": "019b5405-0010-7a3c-9e21-4f0d6b7c8a91",
+      "resume": 0,
+      "inbox": true,
+      "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
+      "at": "2026-12-25T09:30:00Z"
+    },
+    {
+      "place_id": "0af7651916cd43dd8448eb211c80319c",
+      "lease": null,
+      "run_id": "019b5405-0010-7a3c-9e21-4f0d6b7c8a91",
+      "resume": 1,
+      "inbox": false,
       "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
       "at": "2026-12-25T09:30:00Z"
     }

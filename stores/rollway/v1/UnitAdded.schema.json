@@ -1,21 +1,50 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "A unit added to an open bolt",
-  "description": "A member added a unit to an open bolt, signed by their key.",
+  "description": "A member added a unit to an open bolt. The act holds the unit whole, and names the bolt, `unit.bolt`, as the member read it, by `bolt_hash`. It is a signed act of the form `rollway-act/1`: the member signs every field of it but `signature`.",
   "x-permission": "rollway.plan",
   "type": "object",
   "additionalProperties": false,
-  "required": ["unit", "signature", "at"],
+  "required": [
+    "format",
+    "act",
+    "drive",
+    "unit",
+    "bolt_hash",
+    "read_up_to",
+    "signers_last_act",
+    "signature",
+    "at"
+  ],
   "properties": {
+    "format": {
+      "description": "The form of the signed act, with its version.",
+      "const": "rollway-act/1"
+    },
+    "act": {
+      "description": "Which act it is: the event's name without its version, so that the bytes of one act are never those of another.",
+      "const": "UnitAdded"
+    },
+    "drive": { "$ref": "shared.schema.json#/$defs/drive" },
     "unit": {
       "description": "The unit, whole, whose bolt is open.",
       "$ref": "shared.schema.json#/$defs/unit"
     },
-    "signature": { "$ref": "shared.schema.json#/$defs/signature" },
+    "bolt_hash": { "$ref": "shared.schema.json#/$defs/bolt_hash" },
+    "read_up_to": { "$ref": "shared.schema.json#/$defs/read_up_to" },
+    "signers_last_act": {
+      "description": "The SHA-256 of the signed bytes of the signer's act before this one in this store, by any key of the same member, in 64 lowercase hexadecimal digits, or null for their first.",
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "signature": { "$ref": "shared.schema.json#/$defs/act_signature" },
     "at": { "description": "When it was added.", "$ref": "shared.schema.json#/$defs/time" }
   },
   "examples": [
     {
+      "format": "rollway-act/1",
+      "act": "UnitAdded",
+      "drive": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "unit": {
         "id": "5a7c9e1b3d5f7a9c0e2b4d6f8a1c3e5b",
         "repository": "boomdrivedev/boomdrive-cloud",
@@ -27,6 +56,12 @@
         "claims": ["a-member-signs-every-act-with-a-passkey@0c1d2e3f4a5b"],
         "waits": ["c3e5a7b9d1f2a4c6e8b0d2f4a6c8e1b3"]
       },
+      "bolt_hash": "8439fc77a4702b6c79fb87c4af36f2ccd2b4d4f6d8d7a786b1d72af144eb8fbf",
+      "read_up_to": {
+        "number": 5,
+        "head": "4a8a6a317a7d9f89d796453e97da71e7a0308e1521035945d0ea6169a694a37a"
+      },
+      "signers_last_act": "32dfd198cb5ea3ae514b95106da59e8dd7df00f094fac73d7b5a29b61188a94a",
       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg16wvpfZPiDdJrhQ0z4G+i2L5PM\nwS+ytCyYqpetFtXPYAAAAHcm9sbHdheQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQy\nNTUxOQAAAEBJBtDqT3hgl4Ykz4DwjtMiMqqhaaadaBz0tr2P6QbHtD7gSXRy8NIDpbwF7+\nYPT0TBn89EpRm1zI/GgU1vBRkM\n-----END SSH SIGNATURE-----\n",
       "at": "2026-12-10T11:00:00Z"
     }

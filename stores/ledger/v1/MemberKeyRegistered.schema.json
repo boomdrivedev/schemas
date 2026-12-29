@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "A member's later key registered",
-  "description": "A member's later key in the account's ledger, which the ledger's object writes at the member's own asking, after it checks the entry, and no client pushes: the member, the key in OpenSSH's form, the passkey's credential where the key is a passkey, the digest of the member's previous key event, a signature by a key that stands for the member and the new key's own, and when it was written. Each signature is in `timber-key`, over a message of the event's fields, so every copy checks it again.",
+  "description": "A member's later key in the account's ledger, which the ledger's object writes at the member's own asking, after it checks the entry, and no client pushes: the member, the key in OpenSSH's form, which may be a plain SSH key where the account allows them, the passkey's credential where the key is a passkey, the digest of the member's previous key event, a signature by a key that stands for the member and the new key's own, and when it was written. Each signature is in `timber-key`, over a message of the event's fields, so every copy checks it again.",
   "x-permission": "boomdrive.read",
   "type": "object",
   "additionalProperties": false,
@@ -19,7 +19,7 @@
       "$ref": "shared.schema.json#/$defs/member"
     },
     "key": {
-      "description": "The new key in OpenSSH's form, a security key's or a passkey's.",
+      "description": "The new key in OpenSSH's form, a security key's, a passkey's or a plain SSH key's.",
       "$ref": "shared.schema.json#/$defs/person_key"
     },
     "credential": {

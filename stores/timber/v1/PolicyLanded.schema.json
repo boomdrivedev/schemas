@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A policy's landing",
+  "description": "The repository's timber workflow signed the record of a landing that changed its policy: the claim whole, in the envelope timber wrote for it, about the policy file's digest, naming the landed revision and each root file with its digest. The workflow's run of that landing signs it. A policy that a host saw and nobody signed is `Declared`, and a member's approval of a policy is `PolicySigned`. Neither the event nor its claim holds the text of a file.",
+  "x-permission": "timber.record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["repository", "branch", "revision", "policy", "digest", "envelope"],
+  "properties": {
+    "repository": {
+      "$ref": "shared.schema.json#/$defs/repository"
+    },
+    "branch": {
+      "description": "The branch the policy landed on.",
+      "type": "string",
+      "minLength": 1
+    },
+    "revision": {
+      "description": "The landed revision whose policy the record is of.",
+      "$ref": "shared.schema.json#/$defs/revision"
+    },
+    "policy": {
+      "description": "The digest of the policy file at the revision, the claim's subject.",
+      "$ref": "shared.schema.json#/$defs/digest"
+    },
+    "digest": {
+      "description": "The digest of the claim's envelope.",
+      "$ref": "shared.schema.json#/$defs/digest"
+    },
+    "envelope": {
+      "$ref": "shared.schema.json#/$defs/envelope"
+    }
+  },
+  "examples": [
+    {
+      "repository": "acme/shop",
+      "branch": "main",
+      "revision": "8d1e07b3c4f5a6978869504132b3c4d5e6f70819",
+      "policy": "sha256:ae736021d08ad5e19d9afc5c9c8b9f34c1bfd61d2a37bb745fd9722da2e1b18b",
+      "digest": "sha256:694fd9fe11339bdddf005895dd26e3f3102ba09d5fdff89dcf9b0300938c29dc",
+      "envelope": "eyJwYXlsb2FkIjoiZXlKZmRIbHdaU0k2SW1oMGRIQnpPaTh2YVc0dGRHOTBieTVwYnk5VGRHRjBaVzFsYm5RdmRqRWlMQ0p6ZFdKcVpXTjBJanBiZXlKa2FXZGxjM1FpT25zaWMyaGhNalUySWpvaVlXVTNNell3TWpGa01EaGhaRFZsTVRsa09XRm1ZelZqT1dNNFlqbG1NelJqTVdKbVpEWXhaREpoTXpkaVlqYzBOV1prT1RjeU1tUmhNbVV4WWpFNFlpSjlmVjBzSW5CeVpXUnBZMkYwWlZSNWNHVWlPaUpvZEhSd2N6b3ZMM1JwYldKbGNpNWtaWFl2WTJ4aGFXMHZjRzlzYVdONVgyeGhibVJwYm1jdmRqRWlMQ0p3Y21Wa2FXTmhkR1VpT25zaWNtOXZkSE1pT2x0N0ltNWhiV1VpT2lKaFkyMWxJaXdpY0dGMGFDSTZJaTVqYjI1bWFXY3ZZV050WlM1cWMyOXVJaXdpWkdsblpYTjBJam9pYzJoaE1qVTJPalEzWW1KaFlqVXdORGN4Tm1NNE5qaG1NVGN5TjJNeE1EQXlaREkxWm1WaVpqSTJNREUyTVRjeVlqUTJNakpoWldJM1pUYzNNakl3TkdJMVlUVTBZVFVpZlYwc0luQnlaV1JsWTJWemMyOXlJam9pYzJoaE1qVTJPbUZpWmpSbVpXUTVNRGt6Wm1ZeU9HRmpZV0ZpT0RrNE1UVTVNR0UzTldNek1tVmtOelJsTkRnMU9EZzVPREkxTkRFME5UUmlOMk00WVdZeU1UY3daalFpTENKeVpYQnZjMmwwYjNKNUlqb2lhSFIwY0hNNkx5OW5hWFJvZFdJdVkyOXRMMkZqYldVdmMyaHZjQ0lzSW5KbGRtbHphVzl1SWpvaU9HUXhaVEEzWWpOak5HWTFZVFk1TnpnNE5qazFNRFF4TXpKaU0yTTBaRFZsTm1ZM01EZ3hPU0o5ZlE9PSIsInBheWxvYWRUeXBlIjoiYXBwbGljYXRpb24vdm5kLmluLXRvdG8ranNvbiIsInNpZ25hdHVyZXMiOlt7ImtleWlkIjoiU0hBMjU2OmZlODVKa0lqbzhWUGUrWHFYSkdINU1hdTFFTUZkSzFPZEt2SlVGaWN5QTgiLCJzaWciOiItLS0tLUJFR0lOIFNTSCBTSUdOQVRVUkUtLS0tLVxuVTFOSVUwbEhBQUFBQVFBQUFETUFBQUFMYzNOb0xXVmtNalUxTVRrQUFBQWdpb2pqM1hRSjhaWDlVdHN0UExwZGNzcG5DYlxuOGRsQkliODNTSUFiUVBiMXdBQUFBTWRHbHRZbVZ5TFdOc1lXbHRBQUFBQUFBQUFBWnphR0UxTVRJQUFBQlRBQUFBQzNOelxuYUMxbFpESTFOVEU1QUFBQVFMcVNHOWtVV1RUVFA4b3JDdXlUaTNhSWgzaVJxalBBMlNUUmZ4eC85Rm1ySlNhbjZETFZVNVxuTW9WWVQyR3gzK1czZHdBdDJJdjZBSjJ5R21kWXdpS0FRPVxuLS0tLS1FTkQgU1NIIFNJR05BVFVSRS0tLS0tXG4iLCJzaWduZXIiOiJob3N0In1dfQ=="
+    }
+  ]
+}

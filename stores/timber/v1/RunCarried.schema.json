@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A carried run",
+  "description": "timber on a host carried one signed run of checks into this store, unchanged, so that timber's CI jobs read it here and check its signature with no other store: the repository, the commit that the run ran on, and the run's envelope whole, as its signer wrote it, with the envelope's digest. The run is an in-toto Test Result, and the checks that ran, their outcomes, the system and the signer stand inside the envelope alone, since nobody signed a copy beside it. timber carries a run that passed and one that failed, and the event says neither.",
+  "x-permission": "timber.carry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["repository", "revision", "digest", "envelope"],
+  "properties": {
+    "repository": {
+      "$ref": "shared.schema.json#/$defs/repository"
+    },
+    "revision": {
+      "description": "The commit that the run ran on, the combination that its Test Result's `configuration` names: for a landing's result the commit that the landing tested, and for a check that ran later the landed revision.",
+      "$ref": "shared.schema.json#/$defs/commit"
+    },
+    "digest": {
+      "description": "The SHA-256 of the bytes that `envelope` holds, by which a host finds a run that another host carried, and a move names a run that it counted.",
+      "$ref": "shared.schema.json#/$defs/digest"
+    },
+    "envelope": {
+      "$ref": "shared.schema.json#/$defs/envelope"
+    }
+  },
+  "examples": [
+    {
+      "repository": "acme/shop",
+      "revision": "8d1e07b3c4f5a6978869504132b3c4d5e6f70819",
+      "digest": "sha256:299d009c27396fe7a3083544f770d3ede40348fbd06594791d343e4c074a36b4",
+      "envelope": "eyJwYXlsb2FkIjoiZXlKZmRIbHdaU0k2SW1oMGRIQnpPaTh2YVc0dGRHOTBieTVwYnk5VGRHRjBaVzFsYm5RdmRqRWlMQ0p6ZFdKcVpXTjBJanBiZXlKdVlXMWxJam9pYzJodmNEcDBaWE4wUUhnNE5sODJOQzFzYVc1MWVDSXNJbVJwWjJWemRDSTZleUp6YUdFeU5UWWlPaUl6TUdVNE9UQmtZVGMyTVRjd09EQXlOREk1WTJZM01EZzNaRE5qTlRrMU4yUXhZMk16WTJKbVptUXdNbUptTlRZek9ESmhZams1T0RWa1pEVmtaVGRtSW4xOVhTd2ljSEpsWkdsallYUmxWSGx3WlNJNkltaDBkSEJ6T2k4dmFXNHRkRzkwYnk1cGJ5OWhkSFJsYzNSaGRHbHZiaTkwWlhOMExYSmxjM1ZzZEM5Mk1DNHhJaXdpY0hKbFpHbGpZWFJsSWpwN0luSmxjM1ZzZENJNklsQkJVMU5GUkNJc0ltTnZibVpwWjNWeVlYUnBiMjRpT2x0N0ltNWhiV1VpT2lKamIyMWlhVzVoZEdsdmJpSXNJbVJwWjJWemRDSTZleUpuYVhSRGIyMXRhWFFpT2lJNFpERmxNRGRpTTJNMFpqVmhOamszT0RnMk9UVXdOREV6TW1Jell6UmtOV1UyWmpjd09ERTVJbjBzSW1GdWJtOTBZWFJwYjI1eklqcDdJbUp5WVc1amFDSTZJbTFoYVc0aWZYMHNleUp1WVcxbElqb2laWGhsWTNWMGIzSWlMQ0pqYjI1MFpXNTBJam9pWTBoS2Rsa3lWbnBqZHowOUlpd2lZVzV1YjNSaGRHbHZibk1pT25zaWMzbHpkR1Z0SWpvaWVEZzJYelkwTFd4cGJuVjRJaXdpWTI5dVptbHVaV1FpT21aaGJITmxMQ0poZENJNklqSXdNall0TVRBdE1UbFVNVEk2TURBNk1EQmFJbjE5WFN3aWNHRnpjMlZrVkdWemRITWlPbHNpYzJodmNEcDBaWE4wUUhnNE5sODJOQzFzYVc1MWVDSmRMQ0ozWVhKdVpXUlVaWE4wY3lJNlcxMHNJbVpoYVd4bFpGUmxjM1J6SWpwYlhYMTkiLCJwYXlsb2FkVHlwZSI6ImFwcGxpY2F0aW9uL3ZuZC5pbi10b3RvK2pzb24iLCJzaWduYXR1cmVzIjpbeyJrZXlpZCI6IlNIQTI1Njo0QTlqeVpCT2huS1p2Y0dRNlRSRmJmNUd5bWI0MUFmWXZZYVZtV0hEK0c0Iiwic2lnIjoiTFMwdExTMUNSVWRKVGlCVFUwZ2dVMGxIVGtGVVZWSkZMUzB0TFMwS1ZURk9TVlV3YkVoQlFVRkJRVkZCUVVGRVRVRkJRVUZNWXpOT2IweFhWbXROYWxVeFRWUnJRVUZCUVdkblZHd3pSSEZvT1VZeE9WZHZNVkp0ZHpCNEszcE5kVTVwY0FwSE1EZHFaV2xZWmxsUVZ6UXZTbk0xVVVGQlFVRkxZeko0TVdGWFRteE1XRW94WW1kQlFVRkJRVUZCUVVGSFl6Sm9hRTVVUlhsQlFVRkJWWGRCUVVGQmRIcGpNbWQwQ2xwWFVYbE9WRlY0VDFGQlFVRkZRbGRxTm5kWVVGZHVNM1E1ZDNKMFJFVnJXa0Z1YkhkaFN6UmhlWHAwU21SdWVYTkdkVGx6VTJoaGNGZDJObmw0Y0dSV1MxVlBVMFFLYzNsbFNYaGxjamhIV1RNeWRsbFBiazFsSzBjNVFYbHJia0pNTWpCUENpMHRMUzB0UlU1RUlGTlRTQ0JUU1VkT1FWUlZVa1V0TFMwdExRbz0iLCJzaWduZXIiOiJxdWV1ZSJ9XX0="
+    }
+  ]
+}

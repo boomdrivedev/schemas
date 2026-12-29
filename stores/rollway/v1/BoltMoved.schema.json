@@ -1,25 +1,53 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "A bolt moved in line",
-  "description": "A member or an agent moved a bolt in its repository's line: a member's move carries their signature and no place, and an agent's its place and no signature.",
+  "description": "A member or an agent moved a bolt in its repository's line. A member's move carries their signature and no place. An agent's carries its place, and its `signature` and `signers_last_act` are null; it names the bolt by its hash, and how far the agent had read, as a member's does. A member's move is a signed act of the form `rollway-act/1`: the member signs every field of it but `signature`.",
   "x-permission": "rollway.plan",
   "type": "object",
   "additionalProperties": false,
-  "required": ["bolt", "after", "place", "signature", "at"],
+  "required": [
+    "format",
+    "act",
+    "drive",
+    "bolt",
+    "bolt_hash",
+    "after",
+    "place",
+    "read_up_to",
+    "signers_last_act",
+    "signature",
+    "at"
+  ],
   "properties": {
-    "bolt": { "$ref": "shared.schema.json#/$defs/id" },
+    "format": {
+      "description": "The form of the signed act, with its version.",
+      "const": "rollway-act/1"
+    },
+    "act": {
+      "description": "Which act it is: the event's name without its version, so that the bytes of one act are never those of another.",
+      "const": "BoltMoved"
+    },
+    "drive": { "$ref": "shared.schema.json#/$defs/drive" },
+    "bolt": { "description": "The bolt that moves.", "$ref": "shared.schema.json#/$defs/id" },
+    "bolt_hash": { "$ref": "shared.schema.json#/$defs/bolt_hash" },
     "after": {
       "description": "The bolt of its repository it now comes after in line, or null for the line's head.",
       "type": ["string", "null"],
       "pattern": "^[0-9a-f]{32}$"
     },
     "place": {
-      "description": "The place of the agent that made the act, or null where a member made it.",
+      "description": "The place of the agent that made the move, by its id in flume's store, or null where a member made it.",
       "type": ["string", "null"],
       "pattern": "^[0-9a-f]{32}$"
     },
+    "read_up_to": { "$ref": "shared.schema.json#/$defs/read_up_to" },
+    "signers_last_act": {
+      "description": "The SHA-256 of the signed bytes of the signer's act before this one in this store, by any key of the same member, in 64 lowercase hexadecimal digits, or null for their first, and for an agent's move.",
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{64}$"
+    },
     "signature": {
-      "description": "The member's signature, as `shared.schema.json#/$defs/signature` gives it, where a member made the act, or null where an agent made it.",
+      "description": "The member's signature, as `shared.schema.json#/$defs/act_signature` gives it, where a member made the move, or null where an agent made it.",
       "type": ["string", "null"],
       "maxLength": 4000,
       "pattern": "^-----BEGIN SSH SIGNATURE-----\n[A-Za-z0-9+/=\n]+\n-----END SSH SIGNATURE-----\n?$"
@@ -28,16 +56,34 @@
   },
   "examples": [
     {
+      "format": "rollway-act/1",
+      "act": "BoltMoved",
+      "drive": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "bolt": "7c9e0b2d4f6a8c1e3b5d7f9a0c2e4b6d",
+      "bolt_hash": "717b3b4d8e68c610c6796fc93e8397375f7e00bf218b6cbdf2c0669977a60e53",
       "after": null,
       "place": null,
+      "read_up_to": {
+        "number": 6,
+        "head": "b69fa80c8acd7e16ea473a69b42a06d70b5bfba6175af7d025b18bd85cf3e78d"
+      },
+      "signers_last_act": "4e4002c7c07abd6ab97495f49914d7f4045d51aebdf730debdc1ce9c84dce9ed",
       "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg16wvpfZPiDdJrhQ0z4G+i2L5PM\nwS+ytCyYqpetFtXPYAAAAHcm9sbHdheQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQy\nNTUxOQAAAEALunIn9RlH+NKZaEA76zA0QtoHT7LYxLXq4GYzsggqt8gYatkgefZbl+68ru\nD3R6VtAKm5UC49G//gKA6T42sO\n-----END SSH SIGNATURE-----\n",
       "at": "2026-12-10T11:10:00Z"
     },
     {
+      "format": "rollway-act/1",
+      "act": "BoltMoved",
+      "drive": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "bolt": "8a1f3c5e7b9d2f4a6c8e0b1d3f5a7c9e",
+      "bolt_hash": "8439fc77a4702b6c79fb87c4af36f2ccd2b4d4f6d8d7a786b1d72af144eb8fbf",
       "after": "7c9e0b2d4f6a8c1e3b5d7f9a0c2e4b6d",
       "place": "4bf92f3577b34da6a3ce929d0e0e4736",
+      "read_up_to": {
+        "number": 7,
+        "head": "504c3bdffff8cc0c5af74ca768c7b53446a263b78da40258fff56a1c730b79a7"
+      },
+      "signers_last_act": null,
       "signature": null,
       "at": "2026-12-10T11:11:00Z"
     }

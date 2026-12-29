@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "A role removed",
-  "description": "A member's role ended in the account's ledger, which the ledger's object writes at the asking of a member whose role in the ledger grants roles, after it checks the entry, and no client pushes: the member, the role it ends, the member who signed it, the digest of the member's previous role event, the signer's signature, and when it was written. The signature is in `timber-grant`, over a message of the event's fields, so every copy checks it again.",
+  "description": "A member's role ended in the account's ledger, which the ledger's object writes at the asking of a member whose role in the ledger grants roles, after it checks the entry, and no client pushes: the member, the role it ends, the member who signed it, the digest of the member's previous role event, the signer's signature, and when it was written. The signature is in `timber-grant`, over a message of the event's fields, so every copy checks it again. It ends each team membership and each drive grant of the member that stands before it.",
   "x-permission": "boomdrive.roles.grant",
   "type": "object",
   "additionalProperties": false,

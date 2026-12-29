@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "A member's page asks for a relay of the terminal of a place's agent. The cloud sends it only after it read from the account's ledger that a role of the member's on the drive opens a terminal: `owner` and `operator` do, and no other role does. `flume host` checks the touch in its own copy of the ledger at every ask, and takes no word of the cloud's for it. The touch covers the drive, the member, `key` and `touched_at`. It serves each place of the drive, on each of its computers, until it ends. It does not cover `relay`, `place`, `nonce` or `wake`. The computer's signature in `v10.RelayOffered` covers the first three, and nothing covers `wake`. That the member's role opens a terminal is the cloud's word, unless the computer refuses with `permission`. The computer answers once, with `v10.RelayOffered` or `v10.RelayRefused`, or with `v10.RelayEnded` where it stops before that. An ask that its copy of this file refuses, or that the page left, gets no answer.",
+  "x-permission": "boomdrive.account.write",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "relay",
+    "drive",
+    "place",
+    "member",
+    "key",
+    "nonce",
+    "touched_at",
+    "touch",
+    "wake"
+  ],
+  "properties": {
+    "relay": {
+      "description": "The relay, by its id.",
+      "$ref": "shared.schema.json#/$defs/relay"
+    },
+    "drive": {
+      "description": "The drive's id, as version 3 gives it.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "place": {
+      "description": "The place's id in flume's store: 32 lowercase hexadecimal digits.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "member": {
+      "description": "The member who asks: mbr- and a UUID in lower case.",
+      "type": "string",
+      "pattern": "^mbr-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "key": {
+      "description": "The public key of the member's browser for this drive. The browser makes it, and its private half can't be exported from it. Two tabs of one browser give the same key, each for a relay of its own.",
+      "$ref": "shared.schema.json#/$defs/agreement_key"
+    },
+    "nonce": {
+      "description": "16 random bytes that the page makes for this ask, in base64url with no padding.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{21}[AQgw]$"
+    },
+    "touched_at": {
+      "description": "When the member touched their key for this browser and drive. The computer refuses one that is 8 hours old or more, or more than 5 minutes ahead of its clock.",
+      "$ref": "shared.schema.json#/$defs/time"
+    },
+    "touch": {
+      "description": "The member's signature by a key that stands for them in the account's ledger: an armored `sshsig` in the namespace `boomdrive`, by a security key or a passkey that shows that a person was present, over the lines `boomdrive/1`, `terminal-opened`, the digest of the ledger's domain, `sha256:` and 64 lowercase hexadecimal digits, the drive, the member, `key` and `touched_at`, each ending in a newline.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 8192
+    },
+    "wake": {
+      "description": "Whether to wake the agent's session first where it sleeps, with none of the member's words. False refuses a sleeping agent as `asleep`.",
+      "type": "boolean"
+    }
+  },
+  "examples": [
+    {
+      "relay": "6b1f0a52-3c7e-4d18-9f24-8a5de0b7c613",
+      "drive": "0bc8f58a-dcdf-80a9-974d-71196d4a35ed",
+      "place": "0af7651916cd43dd8448eb211c80319c",
+      "member": "mbr-6f1d2c3b-4a5e-4f60-8172-93a4b5c6d7e8",
+      "key": "BG0QThqtASCOYbPdklXbP3MSHEWN36BFfxUe6tzAtIshHV-KUtfWFs9JfWNUwqNieg2SrqUVsV8p6ZhuLOBPSn8",
+      "nonce": "slmhOkIatgEEN2-mxslJcA",
+      "touched_at": "2026-12-28T20:15:00Z",
+      "touch": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAIwAAAAic2stZWNkc2Etc2hhMi1uaXN0cDI1NkBvcGVuc3NoLmNvbQ\nAAAAhuaXN0cDI1NgAAAEEEYad+/P0ghFmsCsS9OuC2kz6T6wq94cpzuJmpdUF34XuBJOun\nPEzEJFWfcbL52qAsSmOT/OSBouqh/UML5oFAVgAAABFhcHAuYm9vbWRyaXZlLmRldgAAAA\nlib29tZHJpdmUAAAAAAAAABnNoYTUxMgAAAYwAAAArd2ViYXV0aG4tc2stZWNkc2Etc2hh\nMi1uaXN0cDI1NkBvcGVuc3NoLmNvbQAAAEkAAAAhAJr22rOdrRrnyNTuMg7tZ6hcmyKIYv\nGHXRjQbflqo/nWAAAAICA9zSUkCP3kwHH009JnEP+JvAaFy+GEftDfE2R6v1FBBQAAAAAA\nAAAZaHR0cHM6Ly9hcHAuYm9vbWRyaXZlLmRldgAAAOZ7InR5cGUiOiJ3ZWJhdXRobi5nZX\nQiLCJjaGFsbGVuZ2UiOiJVMU5JVTBsSEFBQUFDV0p2YjIxa2NtbDJaUUFBQUFBQUFBQUdj\nMmhoTlRFeUFBQUFRTG9hYkxoTEliUWk4RXZYa0xJNzJ1ZndRYVBqemlNOXM2bEdYQXZ4R1\ngzd1AzcGlSdTJMdFl2UU1IY2JIZmx1blpHSGVPUXVZdlRVem9BMUp4TkRvU3MiLCJvcmln\naW4iOiJodHRwczovL2FwcC5ib29tZHJpdmUuZGV2IiwiY3Jvc3NPcmlnaW4iOmZhbHNlfQ\nAAAAA=\n-----END SSH SIGNATURE-----\n",
+      "wake": false
+    },
+    {
+      "relay": "c2a94e07-58d3-4b6f-8e1a-3f7d60b9a245",
+      "drive": "0bc8f58a-dcdf-80a9-974d-71196d4a35ed",
+      "place": "0af7651916cd43dd8448eb211c80319c",
+      "member": "mbr-6f1d2c3b-4a5e-4f60-8172-93a4b5c6d7e8",
+      "key": "BG0QThqtASCOYbPdklXbP3MSHEWN36BFfxUe6tzAtIshHV-KUtfWFs9JfWNUwqNieg2SrqUVsV8p6ZhuLOBPSn8",
+      "nonce": "Q7vN2xRkT0aLwYd9uZsF1g",
+      "touched_at": "2026-12-28T20:15:00Z",
+      "touch": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAIwAAAAic2stZWNkc2Etc2hhMi1uaXN0cDI1NkBvcGVuc3NoLmNvbQ\nAAAAhuaXN0cDI1NgAAAEEEYad+/P0ghFmsCsS9OuC2kz6T6wq94cpzuJmpdUF34XuBJOun\nPEzEJFWfcbL52qAsSmOT/OSBouqh/UML5oFAVgAAABFhcHAuYm9vbWRyaXZlLmRldgAAAA\nlib29tZHJpdmUAAAAAAAAABnNoYTUxMgAAAYwAAAArd2ViYXV0aG4tc2stZWNkc2Etc2hh\nMi1uaXN0cDI1NkBvcGVuc3NoLmNvbQAAAEkAAAAhAJr22rOdrRrnyNTuMg7tZ6hcmyKIYv\nGHXRjQbflqo/nWAAAAICA9zSUkCP3kwHH009JnEP+JvAaFy+GEftDfE2R6v1FBBQAAAAAA\nAAAZaHR0cHM6Ly9hcHAuYm9vbWRyaXZlLmRldgAAAOZ7InR5cGUiOiJ3ZWJhdXRobi5nZX\nQiLCJjaGFsbGVuZ2UiOiJVMU5JVTBsSEFBQUFDV0p2YjIxa2NtbDJaUUFBQUFBQUFBQUdj\nMmhoTlRFeUFBQUFRTG9hYkxoTEliUWk4RXZYa0xJNzJ1ZndRYVBqemlNOXM2bEdYQXZ4R1\ngzd1AzcGlSdTJMdFl2UU1IY2JIZmx1blpHSGVPUXVZdlRVem9BMUp4TkRvU3MiLCJvcmln\naW4iOiJodHRwczovL2FwcC5ib29tZHJpdmUuZGV2IiwiY3Jvc3NPcmlnaW4iOmZhbHNlfQ\nAAAAA=\n-----END SSH SIGNATURE-----\n",
+      "wake": true
+    }
+  ]
+}

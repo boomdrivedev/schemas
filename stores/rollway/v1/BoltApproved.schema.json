@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A bolt approved",
+  "description": "An approver approved one head of a manual bolt, signed with their passkey or security key. The bolt lands at that head alone, and `artifact`, the head, is the hash of what they read. It is a signed act of the form `rollway-act/1`: the approver signs every field of it but `signature`.",
+  "x-permission": "rollway.answer",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "act",
+    "drive",
+    "bolt",
+    "artifact",
+    "approver",
+    "read_up_to",
+    "signers_last_act",
+    "signature",
+    "at"
+  ],
+  "properties": {
+    "format": {
+      "description": "The form of the signed act, with its version.",
+      "const": "rollway-act/1"
+    },
+    "act": {
+      "description": "Which act it is: the event's name without its version, so that the bytes of one act are never those of another.",
+      "const": "BoltApproved"
+    },
+    "drive": { "$ref": "shared.schema.json#/$defs/drive" },
+    "bolt": { "$ref": "shared.schema.json#/$defs/id" },
+    "artifact": {
+      "description": "The artifact it lets through: the bolt's head commit, by its full id.",
+      "$ref": "shared.schema.json#/$defs/revision"
+    },
+    "approver": {
+      "description": "The approver who signed it, by their member id.",
+      "$ref": "shared.schema.json#/$defs/member"
+    },
+    "read_up_to": { "$ref": "shared.schema.json#/$defs/read_up_to" },
+    "signers_last_act": {
+      "description": "The SHA-256 of the signed bytes of the signer's act before this one in this store, by any key of the same member, in 64 lowercase hexadecimal digits, or null for their first.",
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "signature": { "$ref": "shared.schema.json#/$defs/approver_signature" },
+    "at": { "description": "When it was approved.", "$ref": "shared.schema.json#/$defs/time" }
+  },
+  "examples": [
+    {
+      "format": "rollway-act/1",
+      "act": "BoltApproved",
+      "drive": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "bolt": "8a1f3c5e7b9d2f4a6c8e0b1d3f5a7c9e",
+      "artifact": "77b0e3d9a1c2b3d4e5f6a7b8c9d0e1f2a3b4c5d6",
+      "approver": "member-7f3a",
+      "read_up_to": {
+        "number": 18,
+        "head": "eb12f94392938319605cb4c48c0d5dc8658f9e0a850964a4739eb2004a7c4098"
+      },
+      "signers_last_act": "8c86c2d7fa9ee2ea8a83a93c4d701e653c0a11744762f95658651d40160b5dac",
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgU1fJ0V/FtxgsIMmNSpD6BSrrmU\nzk2sA51n7a+QFuR10AAAAHcm9sbHdheQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQy\nNTUxOQAAAEASGz3J+U2eN67w+hDlkdlVvb5CUN8G3qxy1hjAJq6cTpDRT86vIKMSlgx7ae\n+vXK8zG2aLQHl0j25L9jsFQegB\n-----END SSH SIGNATURE-----\n",
+      "at": "2026-12-12T09:30:00Z"
+    }
+  ]
+}

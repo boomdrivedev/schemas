@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "A member's key revoked",
-  "description": "A member's key revoked in the account's ledger, which the ledger's object writes at the asking of the member or of a member who may revoke any member's key, after it checks the entry, and no client pushes: the member and the key, the member who revoked it, the digest of the member's previous key event, the revoker's signature, and when it was written. The signature is in `timber-key`, over a message of the event's fields, so every copy checks it again.",
+  "description": "A member's key revoked in the account's ledger, which the ledger's object writes at the asking of the member or of a member who may revoke any member's key, after it checks the entry, and no client pushes: the member and the key, which may be a plain SSH key, the member who revoked it, the digest of the member's previous key event, the revoker's signature, and when it was written. The signature is in `timber-key`, over a message of the event's fields, so every copy checks it again.",
   "x-permission": "boomdrive.read",
   "type": "object",
   "additionalProperties": false,

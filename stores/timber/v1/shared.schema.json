@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$comment": "What version 1's events share: the repository each names, a component, a version, a commit, a digest, a channel, an installation, a signed envelope, and the source that answered.",
+  "$comment": "What timber's events share: the repository each names, a component, a version, a commit as git names it and one by its full id, a digest, a channel, an installation, a required claim's signers, a soak's time, a team that approves, the longest access that an approver's yes may grant, a signed record's envelope, the source that answered, a signed policy offered by its id, a start by its id, the bytes of a statement as base64, and a member's armored `sshsig`.",
   "$defs": {
     "repository": {
       "description": "The repository, as timber names it: the owner and the name of its landing's remote, lowercased, `<owner>/<name>`.",
@@ -22,6 +22,11 @@
       "type": "string",
       "minLength": 1
     },
+    "commit": {
+      "description": "A commit, by its full id: 40 or 64 lowercase hexadecimal digits.",
+      "type": "string",
+      "pattern": "^([0-9a-f]{40}|[0-9a-f]{64})$"
+    },
     "digest": {
       "description": "A digest, `sha256:` and 64 lowercase hexadecimal digits.",
       "type": "string",
@@ -37,20 +42,43 @@
       "type": "string",
       "minLength": 1
     },
+    "signers": {
+      "description": "The signers that may make the claim, by the names the policy gives them; empty where none may.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "soak_time": {
+      "description": "A soak's time, as the policy writes `soak_time`: a whole number from 1 and `s`, `m`, `h`, `d` or `w`, for seconds, minutes, hours, days or weeks, the time its installation runs the version, or a later one, with no failed apply and no move back.",
+      "type": "string",
+      "pattern": "^[1-9][0-9]*[smhdw]$"
+    },
+    "team": {
+      "description": "A team of the account, written `@<name>`.",
+      "type": "string",
+      "pattern": "^@[^@\\s]+$"
+    },
+    "access": {
+      "description": "The longest temporary access that an approver's yes may grant: a whole number from 1 and `s`, `m` or `h`, for seconds, minutes or hours. The policy file's reader refuses more than one hour, and so does the drive.",
+      "type": "string",
+      "pattern": "^[1-9][0-9]*[smh]$"
+    },
     "envelope": {
-      "description": "A signed claim's envelope whole, as signed: the base64 of its canonical JSON, the bytes whose SHA-256 is its digest.",
+      "description": "A signed record's envelope whole, as signed: the base64 of the bytes of a DSSE envelope's JSON, whose SHA-256 is its digest. Each signature in it carries `sig` and timber's `signer`, with `keyid` where a key signed, and with timber's `material` where Sigstore's verification material proves the signature. A key's envelope and a workflow's have this one form.",
       "type": "string",
       "minLength": 1,
       "pattern": "^[A-Za-z0-9+/]*={0,2}$"
     },
     "source": {
-      "description": "The seam and the profile bound to it that answered, or the history or the host where no seam did.",
+      "description": "The seam and the profile bound to it that answered, or the history, the trust domain or the host where no seam did.",
       "type": "object",
       "additionalProperties": false,
       "required": ["seam", "profile"],
       "properties": {
         "seam": {
-          "description": "The seam, or the history or the host.",
+          "description": "The seam, among them `drive_store`, the drive's store of timber's events; or `domain`, the trust domain, `history` or `host`.",
           "type": "string",
           "enum": [
             "store",
@@ -60,7 +88,8 @@
             "policy",
             "projection",
             "target",
-            "ledger",
+            "drive_store",
+            "domain",
             "history",
             "host"
           ]
@@ -70,6 +99,28 @@
           "type": "string"
         }
       }
+    },
+    "offer": {
+      "description": "A signed policy offered, by its id: a UUID version 7, hyphenated and in lower case, which the page or timber's command line makes when it offers the signature.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "start": {
+      "description": "A start of an installation's apply, by its id: a UUID version 7, hyphenated and in lower case, which the start's writer makes before it pushes.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "base64": {
+      "description": "Bytes as base64, as RFC 4648 writes it, with its padding.",
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9+/]*={0,2}$"
+    },
+    "sshsig": {
+      "description": "A member's signature: an armored `sshsig`, as `ssh-keygen -Y sign` writes it, each line of base64 at most 76 characters, at most 4,096 characters in all.",
+      "type": "string",
+      "maxLength": 4096,
+      "pattern": "^-----BEGIN SSH SIGNATURE-----\n(?:[A-Za-z0-9+/=]{1,76}\n)+-----END SSH SIGNATURE-----\n?$"
     }
   }
 }

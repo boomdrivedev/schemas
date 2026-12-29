@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "One line from the page to the computer, sealed. Within it is one JSON object in UTF-8, at most 16,384 bytes, with exactly one property. `text` is a string, typed as it stands. `keys` is a list of keys by name, pressed in order: `enter`, `tab`, `esc`, `backspace`, `delete`, `insert`, `home`, `end`, `pageup`, `pagedown`, `up`, `down`, `left`, `right`, `space`, `f1` to `f12`, or one printable character, each with any of `ctrl+`, `alt+` and `shift+` before it, in that order. `seen` is the `number` of the last `v10.RelayScreen` that the page drew. The page says it for a line of `unread` too, which the computer does not wait for. The computer answers any other object, or a key of another name, with a line of `untyped`, and the relay goes on. The cloud passes the line on and keeps none of it.",
+  "x-permission": "boomdrive.account.write",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "relay",
+    "number",
+    "sealed"
+  ],
+  "properties": {
+    "relay": {
+      "description": "The relay, by its id.",
+      "$ref": "shared.schema.json#/$defs/relay"
+    },
+    "number": {
+      "description": "The line's number in its direction, 0 for the first and one more for each. The nonce of the line's seal is 4 zero bytes and this number in 8 bytes, big-endian. A number that is not one more than the last ends the relay.",
+      "$ref": "shared.schema.json#/$defs/number"
+    },
+    "sealed": {
+      "description": "The line sealed by AES-256-GCM with no associated data, under the key that `v10.RelayOffered` gives for the page's lines, with its 16 bytes of tag after it, in base64url with no padding.",
+      "type": "string",
+      "minLength": 24,
+      "maxLength": 21867,
+      "pattern": "^[A-Za-z0-9_-]+$"
+    }
+  },
+  "examples": [
+    {
+      "relay": "6b1f0a52-3c7e-4d18-9f24-8a5de0b7c613",
+      "number": 0,
+      "sealed": "_XdcppD3feEvjwuXFXFDt1A_APQnSS7RQ0qFAQzt2w"
+    },
+    {
+      "relay": "6b1f0a52-3c7e-4d18-9f24-8a5de0b7c613",
+      "number": 1,
+      "sealed": "THp-PJALOFMY5WeH28aA7RD0BW2Jn77Ixv2QVNFZqRS4hw"
+    },
+    {
+      "relay": "6b1f0a52-3c7e-4d18-9f24-8a5de0b7c613",
+      "number": 2,
+      "sealed": "UAdupoNoWbFDv_MWUc5xK_y05MUEEDhYgMw"
+    }
+  ]
+}

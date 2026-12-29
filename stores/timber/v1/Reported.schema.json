@@ -7,9 +7,15 @@
   "additionalProperties": false,
   "required": ["repository", "component", "installation", "channel", "index", "digest", "envelope"],
   "properties": {
-    "repository": { "$ref": "shared.schema.json#/$defs/repository" },
-    "component": { "$ref": "shared.schema.json#/$defs/component" },
-    "installation": { "$ref": "shared.schema.json#/$defs/installation" },
+    "repository": {
+      "$ref": "shared.schema.json#/$defs/repository"
+    },
+    "component": {
+      "$ref": "shared.schema.json#/$defs/component"
+    },
+    "installation": {
+      "$ref": "shared.schema.json#/$defs/installation"
+    },
     "channel": {
       "description": "The channel the installation follows.",
       "$ref": "shared.schema.json#/$defs/channel"
@@ -22,17 +28,19 @@
       "description": "The digest of the report's envelope.",
       "$ref": "shared.schema.json#/$defs/digest"
     },
-    "envelope": { "$ref": "shared.schema.json#/$defs/envelope" }
+    "envelope": {
+      "$ref": "shared.schema.json#/$defs/envelope"
+    }
   },
   "examples": [
     {
-      "repository": "acme/app",
-      "component": "srv",
+      "repository": "acme/shop",
+      "component": "shop",
       "installation": "production",
-      "channel": "stable",
-      "index": "sha256:4d967a30111bf29f0eba01c448b375c1629b2fed01cdfcc3aed91f1b57d5dd5e",
-      "digest": "sha256:9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f1e0d9e8d7c6b5a4f3e2d1c0b9a8f",
-      "envelope": "eyJwYXlsb2FkX3R5cGUiOiJhcHBsaWNhdGlvbi92bmQuaW4tdG90bytqc29uIn0="
+      "channel": "beta",
+      "index": "sha256:f5a19da9125df7676d1f1fd35c27f0a5649f836cc11c04f2ccbf2dd41c114c30",
+      "digest": "sha256:7e436cf0e021f511b9fea29231644addf3f7dd28e47d2bfbf2380a63ac2b17be",
+      "envelope": "eyJwYXlsb2FkIjoiZXlKZmRIbHdaU0k2SW1oMGRIQnpPaTh2YVc0dGRHOTBieTVwYnk5VGRHRjBaVzFsYm5RdmRqRWlMQ0p6ZFdKcVpXTjBJanBiZXlKa2FXZGxjM1FpT25zaWMyaGhNalUySWpvaVpqVmhNVGxrWVRreE1qVmtaamMyTnpaa01XWXhabVF6TldNeU4yWXdZVFUyTkRsbU9ETTJZMk14TVdNd05HWXlZMk5pWmpKa1pEUXhZekV4TkdNek1DSjlmVjBzSW5CeVpXUnBZMkYwWlZSNWNHVWlPaUpvZEhSd2N6b3ZMM1JwYldKbGNpNWtaWFl2WTJ4aGFXMHZjbVZ3YjNKMEwzWXhJaXdpY0hKbFpHbGpZWFJsSWpwN0ltbHVjM1JoYkd4aGRHbHZiaUk2SW5CeWIyUjFZM1JwYjI0aUxDSmpiMjF3YjI1bGJuUWlPaUp6YUc5d0lpd2lZMmhoYm01bGJDSTZJbUpsZEdFaUxDSjJaWEp6YVc5dUlqb2lNUzR4TGpBaUxDSnBibVJsZUNJNkluTm9ZVEkxTmpwbU5XRXhPV1JoT1RFeU5XUm1OelkzTm1ReFpqRm1aRE0xWXpJM1pqQmhOVFkwT1dZNE16WmpZekV4WXpBMFpqSmpZMkptTW1Sa05ERmpNVEUwWXpNd0lpd2ljblZ1Y3lJNkluTm9ZVEkxTmpwbU5XRXhPV1JoT1RFeU5XUm1OelkzTm1ReFpqRm1aRE0xWXpJM1pqQmhOVFkwT1dZNE16WmpZekV4WXpBMFpqSmpZMkptTW1Sa05ERmpNVEUwWXpNd0lpd2lZMjl1ZG1WeVoyVmtYMkYwSWpvaU1qQXlOaTB4TWkweU1sUXdNRG93TURvd01Gb2lMQ0poZENJNklqSXdNall0TVRJdE1qSlVNREE2TURBNk1EQmFJaXdpWTNKbFpHVnVkR2xoYkhNaU9uc2lSRVZRVEU5WlgxUlBTMFZPSWpvaWFHMWhZeTF6YUdFeU5UWTZPV1F4WVRCaE1qVTROV1JqTnpRd05pSjlMQ0p5WlhCdmMybDBiM0o1SWpvaWFIUjBjSE02THk5bmFYUm9kV0l1WTI5dEwyRmpiV1V2YzJodmNDSXNJbkpsZG1semFXOXVJam9pT0dReFpUQTNZak5qTkdZMVlUWTVOemc0TmprMU1EUXhNekppTTJNMFpEVmxObVkzTURneE9TSjlmUT09IiwicGF5bG9hZFR5cGUiOiJhcHBsaWNhdGlvbi92bmQuaW4tdG90bytqc29uIiwic2lnbmF0dXJlcyI6W3sia2V5aWQiOiJTSEEyNTY6ZmU4NUprSWpvOFZQZStYcVhKR0g1TWF1MUVNRmRLMU9kS3ZKVUZpY3lBOCIsInNpZyI6Ii0tLS0tQkVHSU4gU1NIIFNJR05BVFVSRS0tLS0tXG5VMU5JVTBsSEFBQUFBUUFBQURNQUFBQUxjM05vTFdWa01qVTFNVGtBQUFBZ2lvamozWFFKOFpYOVV0c3RQTHBkY3NwbkNiXG44ZGxCSWI4M1NJQWJRUGIxd0FBQUFNZEdsdFltVnlMV05zWVdsdEFBQUFBQUFBQUFaemFHRTFNVElBQUFCVEFBQUFDM056XG5hQzFsWkRJMU5URTVBQUFBUU9Gbkp0eVJJY09NNVhLMkpPeWQ1WWk4NE0vVjZMeVFDNTgrcXRweW1nUno5WDhLVi9KZWNDXG5CT0hlaU93VmljaFRsSFQzTXY1TGNLeGtGT08yRVd4d2M9XG4tLS0tLUVORCBTU0ggU0lHTkFUVVJFLS0tLS1cbiIsInNpZ25lciI6Imhvc3QifV19"
     }
   ]
 }

@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A signed policy",
+  "description": "timber held a member's signed policy at a landed revision: the claim whole, in the envelope timber wrote for it, about the policy file's digest, naming each root file with its digest; the offer it holds, or none where the member signed with timber's own command; each channel whose counted policy it moves, and each installation whose counted policy it moves.",
+  "x-permission": "timber.promote",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "repository",
+    "branch",
+    "revision",
+    "policy",
+    "digest",
+    "envelope",
+    "offer",
+    "channels",
+    "installations"
+  ],
+  "properties": {
+    "repository": {
+      "$ref": "shared.schema.json#/$defs/repository"
+    },
+    "branch": {
+      "description": "The branch whose landed revision the policy was read at.",
+      "type": "string",
+      "minLength": 1
+    },
+    "revision": {
+      "description": "The landed revision the signed policy is of.",
+      "$ref": "shared.schema.json#/$defs/revision"
+    },
+    "policy": {
+      "description": "The digest of the policy file at the revision, the claim's subject.",
+      "$ref": "shared.schema.json#/$defs/digest"
+    },
+    "digest": {
+      "description": "The digest of the signed policy's envelope.",
+      "$ref": "shared.schema.json#/$defs/digest"
+    },
+    "envelope": {
+      "$ref": "shared.schema.json#/$defs/envelope"
+    },
+    "offer": {
+      "description": "The signed policy offered that timber holds, or null where no offer was made, as when a member signs with timber's own command. It is an offer's id, as `offer` is written.",
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "channels": {
+      "description": "Each channel whose counted policy the signed policy moves, those whose counted approvers include its signer, in the order the policy answers them.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["component", "channel"],
+        "properties": {
+          "component": {
+            "$ref": "shared.schema.json#/$defs/component"
+          },
+          "channel": {
+            "$ref": "shared.schema.json#/$defs/channel"
+          }
+        }
+      }
+    },
+    "installations": {
+      "description": "Each installation whose counted policy the signed policy moves, in the order the policy answers them; empty where it moves none. For an installation that stands in the counted policy, the signer is an approver of the channel that it follows there, never of the channel that the landed policy points it at. For a new one, the signer is an approver of the channel that it follows in the landed policy.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["component", "installation"],
+        "properties": {
+          "component": {
+            "$ref": "shared.schema.json#/$defs/component"
+          },
+          "installation": {
+            "$ref": "shared.schema.json#/$defs/installation"
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "repository": "acme/shop",
+      "branch": "main",
+      "revision": "8d1e07b3c4f5a6978869504132b3c4d5e6f70819",
+      "policy": "sha256:ae736021d08ad5e19d9afc5c9c8b9f34c1bfd61d2a37bb745fd9722da2e1b18b",
+      "digest": "sha256:21ea2db28ac3bcfafd26c4393a7e54588d79d7aa950af11830adcb14a735295e",
+      "envelope": "eyJwYXlsb2FkIjoiZXlKZmRIbHdaU0k2SW1oMGRIQnpPaTh2YVc0dGRHOTBieTVwYnk5VGRHRjBaVzFsYm5RdmRqRWlMQ0p6ZFdKcVpXTjBJanBiZXlKa2FXZGxjM1FpT25zaWMyaGhNalUySWpvaVlXVTNNell3TWpGa01EaGhaRFZsTVRsa09XRm1ZelZqT1dNNFlqbG1NelJqTVdKbVpEWXhaREpoTXpkaVlqYzBOV1prT1RjeU1tUmhNbVV4WWpFNFlpSjlmVjBzSW5CeVpXUnBZMkYwWlZSNWNHVWlPaUpvZEhSd2N6b3ZMM1JwYldKbGNpNWtaWFl2WTJ4aGFXMHZjRzlzYVdONVgyTm9ZVzVuWlM5Mk1TSXNJbkJ5WldScFkyRjBaU0k2ZXlKeWIyOTBjeUk2VzNzaWJtRnRaU0k2SW1GamJXVWlMQ0p3WVhSb0lqb2lMbU52Ym1acFp5OWhZMjFsTG1wemIyNGlMQ0prYVdkbGMzUWlPaUp6YUdFeU5UWTZORGRpWW1GaU5UQTBOekUyWXpnMk9HWXhOekkzWXpFd01ESmtNalZtWldKbU1qWXdNVFl4TnpKaU5EWXlNbUZsWWpkbE56Y3lNakEwWWpWaE5UUmhOU0o5WFN3aWNtVndiM05wZEc5eWVTSTZJbWgwZEhCek9pOHZaMmwwYUhWaUxtTnZiUzloWTIxbEwzTm9iM0FpTENKeVpYWnBjMmx2YmlJNklqaGtNV1V3TjJJell6Um1OV0UyT1RjNE9EWTVOVEEwTVRNeVlqTmpOR1ExWlRabU56QTRNVGtpZlgwPSIsInBheWxvYWRUeXBlIjoiYXBwbGljYXRpb24vdm5kLmluLXRvdG8ranNvbiIsInNpZ25hdHVyZXMiOlt7ImtleWlkIjoiU0hBMjU2Onpidi9uVTdpWmRPMGZCMERhbE1JNzBkUDYveUZEOHNjdFh2dlc0K09va1kiLCJzaWciOiItLS0tLUJFR0lOIFNTSCBTSUdOQVRVUkUtLS0tLVxuVTFOSVUwbEhBQUFBQVFBQUFETUFBQUFMYzNOb0xXVmtNalUxTVRrQUFBQWc3VWtveGlqUndzYnE2UU00a0ZtVllTbFpKelxucGNZL2syTnNGR0ZLeUhOOUVBQUFBTWRHbHRZbVZ5TFdOc1lXbHRBQUFBQUFBQUFBWnphR0UxTVRJQUFBQlRBQUFBQzNOelxuYUMxbFpESTFOVEU1QUFBQVFMdlBWWXFFbnVIb3BieTZ3ZWVzV1p0RkgzQ0NmdmVpc1VCTWxXcVJqYnl3czFxYVo1QUV3a1xudDBYWlFGKzNrV2hxdHlCODdydWlFVWRjWDFIczhHVndJPVxuLS0tLS1FTkQgU1NIIFNJR05BVFVSRS0tLS0tXG4iLCJzaWduZXIiOiJhZGEifV19",
+      "offer": "019b2a4c-6e80-7a12-8b34-5c6d7e8f9a0b",
+      "channels": [
+        {
+          "component": "repository",
+          "channel": "stable"
+        }
+      ],
+      "installations": [
+        {
+          "component": "repository",
+          "installation": "production"
+        }
+      ]
+    },
+    {
+      "repository": "acme/shop",
+      "branch": "main",
+      "revision": "8d1e07b3c4f5a6978869504132b3c4d5e6f70819",
+      "policy": "sha256:ae736021d08ad5e19d9afc5c9c8b9f34c1bfd61d2a37bb745fd9722da2e1b18b",
+      "digest": "sha256:21ea2db28ac3bcfafd26c4393a7e54588d79d7aa950af11830adcb14a735295e",
+      "envelope": "eyJwYXlsb2FkIjoiZXlKZmRIbHdaU0k2SW1oMGRIQnpPaTh2YVc0dGRHOTBieTVwYnk5VGRHRjBaVzFsYm5RdmRqRWlMQ0p6ZFdKcVpXTjBJanBiZXlKa2FXZGxjM1FpT25zaWMyaGhNalUySWpvaVlXVTNNell3TWpGa01EaGhaRFZsTVRsa09XRm1ZelZqT1dNNFlqbG1NelJqTVdKbVpEWXhaREpoTXpkaVlqYzBOV1prT1RjeU1tUmhNbVV4WWpFNFlpSjlmVjBzSW5CeVpXUnBZMkYwWlZSNWNHVWlPaUpvZEhSd2N6b3ZMM1JwYldKbGNpNWtaWFl2WTJ4aGFXMHZjRzlzYVdONVgyTm9ZVzVuWlM5Mk1TSXNJbkJ5WldScFkyRjBaU0k2ZXlKeWIyOTBjeUk2VzNzaWJtRnRaU0k2SW1GamJXVWlMQ0p3WVhSb0lqb2lMbU52Ym1acFp5OWhZMjFsTG1wemIyNGlMQ0prYVdkbGMzUWlPaUp6YUdFeU5UWTZORGRpWW1GaU5UQTBOekUyWXpnMk9HWXhOekkzWXpFd01ESmtNalZtWldKbU1qWXdNVFl4TnpKaU5EWXlNbUZsWWpkbE56Y3lNakEwWWpWaE5UUmhOU0o5WFN3aWNtVndiM05wZEc5eWVTSTZJbWgwZEhCek9pOHZaMmwwYUhWaUxtTnZiUzloWTIxbEwzTm9iM0FpTENKeVpYWnBjMmx2YmlJNklqaGtNV1V3TjJJell6Um1OV0UyT1RjNE9EWTVOVEEwTVRNeVlqTmpOR1ExWlRabU56QTRNVGtpZlgwPSIsInBheWxvYWRUeXBlIjoiYXBwbGljYXRpb24vdm5kLmluLXRvdG8ranNvbiIsInNpZ25hdHVyZXMiOlt7ImtleWlkIjoiU0hBMjU2Onpidi9uVTdpWmRPMGZCMERhbE1JNzBkUDYveUZEOHNjdFh2dlc0K09va1kiLCJzaWciOiItLS0tLUJFR0lOIFNTSCBTSUdOQVRVUkUtLS0tLVxuVTFOSVUwbEhBQUFBQVFBQUFETUFBQUFMYzNOb0xXVmtNalUxTVRrQUFBQWc3VWtveGlqUndzYnE2UU00a0ZtVllTbFpKelxucGNZL2syTnNGR0ZLeUhOOUVBQUFBTWRHbHRZbVZ5TFdOc1lXbHRBQUFBQUFBQUFBWnphR0UxTVRJQUFBQlRBQUFBQzNOelxuYUMxbFpESTFOVEU1QUFBQVFMdlBWWXFFbnVIb3BieTZ3ZWVzV1p0RkgzQ0NmdmVpc1VCTWxXcVJqYnl3czFxYVo1QUV3a1xudDBYWlFGKzNrV2hxdHlCODdydWlFVWRjWDFIczhHVndJPVxuLS0tLS1FTkQgU1NIIFNJR05BVFVSRS0tLS0tXG4iLCJzaWduZXIiOiJhZGEifV19",
+      "offer": null,
+      "channels": [
+        {
+          "component": "repository",
+          "channel": "stable"
+        }
+      ],
+      "installations": []
+    }
+  ]
+}
