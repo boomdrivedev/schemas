@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "An intent joined an elaboration",
+  "description": "An intent joined an elaboration, which covers it from now on. It carries no signature: nothing starts by it and nothing merges, and a member can undo it.",
+  "x-permission": "rollway.plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["elaboration", "intent", "by", "at"],
+  "properties": {
+    "elaboration": { "$ref": "shared.schema.json#/$defs/id" },
+    "intent": {
+      "description": "The intent, by its version.",
+      "$ref": "shared.schema.json#/$defs/record"
+    },
+    "by": {
+      "description": "The member who added it, by their id, or null where no member did.",
+      "type": ["string", "null"],
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "at": { "description": "When it joined.", "$ref": "shared.schema.json#/$defs/time" }
+  },
+  "examples": [
+    {
+      "elaboration": "4e6a8c0b2d4f6a8c1e3b5d7f9a0c2e4b",
+      "intent": "a-page-says-who-signed@2c4e6a8b0d1f",
+      "by": "mbr-0b6f4d2e-5c1a-4e8b-9f3d-7a2c6e1b8d40",
+      "at": "2026-12-16T09:05:00Z"
+    }
+  ]
+}

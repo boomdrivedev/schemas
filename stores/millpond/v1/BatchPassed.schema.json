@@ -55,7 +55,7 @@
       "description": "Each signal that the batch adds to an intent in progress, in the batch's order.",
       "type": "array",
       "items": {
-        "$ref": "shared.schema.json#/$defs/move"
+        "$ref": "shared.schema.json#/$defs/attach"
       }
     },
     "chores": {

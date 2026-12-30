@@ -14,7 +14,7 @@
     },
     "branch": { "description": "The bolt's branch.", "$ref": "shared.schema.json#/$defs/branch" },
     "seq": {
-      "description": "The number in flume's store of the drive of the place's launch, its `v9.PlaceLaunched`, that this was read from.",
+      "description": "The number in flume's store of the drive of the place's launch, its `PlaceLaunched`, that this was read from.",
       "$ref": "shared.schema.json#/$defs/seq"
     },
     "at": {

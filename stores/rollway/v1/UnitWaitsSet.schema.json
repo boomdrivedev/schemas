@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A unit's waits set",
+  "description": "A member set what a queued unit waits for. It names the unit as the member read it, by `work_hash` with `dependents` empty. Rollway refuses it for a unit that a waiting proposal touches, since the yes to that proposal would write the old waits again: the member changes them there. It also refuses a `v1.ProposalMade` that changes or moves a unit whose waits were set after the proposal's `point`, and the planning run reads the plan again. It is a signed act of the form `rollway-act/1`: the member signs every field of it but `signature`.",
+  "x-permission": "rollway.plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "act",
+    "drive",
+    "unit",
+    "work_hash",
+    "waits",
+    "read_up_to",
+    "signers_last_act",
+    "signature",
+    "at"
+  ],
+  "properties": {
+    "format": {
+      "description": "The form of the signed act, with its version.",
+      "const": "rollway-act/1"
+    },
+    "act": {
+      "description": "Which act it is: the event's name without its version, so that the bytes of one act are never those of another.",
+      "const": "UnitWaitsSet"
+    },
+    "drive": { "$ref": "shared.schema.json#/$defs/drive" },
+    "unit": { "description": "The queued unit.", "$ref": "shared.schema.json#/$defs/id" },
+    "work_hash": { "$ref": "shared.schema.json#/$defs/work_hash" },
+    "waits": {
+      "description": "What it waits for from now on, whole: no two equal, and empty where it waits for nothing.",
+      "type": "array",
+      "items": { "$ref": "shared.schema.json#/$defs/wait" }
+    },
+    "read_up_to": { "$ref": "shared.schema.json#/$defs/read_up_to" },
+    "signers_last_act": {
+      "description": "The SHA-256 of the signed bytes of the signer's act before this one in this store, by any key of the same member, in 64 lowercase hexadecimal digits, or null for their first.",
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "signature": { "$ref": "shared.schema.json#/$defs/act_signature" },
+    "at": { "description": "When it was set.", "$ref": "shared.schema.json#/$defs/time" }
+  },
+  "examples": [
+    {
+      "format": "rollway-act/1",
+      "act": "UnitWaitsSet",
+      "drive": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "unit": "5a7c9e1b3d5f7a9c0e2b4d6f8a1c3e5b",
+      "work_hash": "15052ef024b9c17576c1aedaef8219207004d5a95725a24e61cdad99b47c8ac0",
+      "waits": [
+        { "type": "merged", "unit": "c3e5a7b9d1f2a4c6e8b0d2f4a6c8e1b3" },
+        {
+          "type": "channel",
+          "unit": "1a3c5e7b9d0f2a4c6e8b1d3f5a7c9e2b",
+          "repository": "boomdrivedev/timber",
+          "component": "timber",
+          "channel": "stable"
+        }
+      ],
+      "read_up_to": {
+        "number": 20,
+        "head": "aa93acd2b9034ae420173aa063035ce23d0bdfb65f58712251038948c19f6b22"
+      },
+      "signers_last_act": "7d8dae52e6898b1e9a01e028b6419043fcdf0521434bbf33dd723d55d03d1dfd",
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgAdCQkPbmuGit9iNQ+OSKaBKyfH\nTgRh2/VJOo6EVEo0oAAAAHcm9sbHdheQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQy\nNTUxOQAAAED0Tfj7kNd17a5R4uDGnZVADUwwd/53YNXaWqjsqnZt1yahYN+XoSPyZEbuf+\n2jN6HcelopJmriFknZPvuMLjoN\n-----END SSH SIGNATURE-----\n",
+      "at": "2026-12-12T10:00:00Z"
+    }
+  ]
+}

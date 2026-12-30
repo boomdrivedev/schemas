@@ -4,23 +4,27 @@
   "x-permission": "boomdrive.host.report",
   "type": "object",
   "additionalProperties": false,
-  "required": ["place_id", "lease", "act_id", "cause", "at"],
+  "required": ["place_id", "launch_id", "lease_number", "call_id", "cause", "at"],
   "properties": {
     "place_id": {
       "$ref": "shared.schema.json#/$defs/place_id",
       "description": "The place, by its id in flume's store."
     },
-    "lease": {
-      "$ref": "shared.schema.json#/$defs/lease_or_none",
-      "description": "The launch and the number of the lease that the place runs under, or null for a place that no lease gave."
+    "launch_id": {
+      "$ref": "shared.schema.json#/$defs/launch_id_or_none",
+      "description": "The launch that gave the place, or null where its caller gave the launch no id. It can stand without a lease: `lease_number` says whether a lease gave the place."
     },
-    "act_id": {
-      "$ref": "shared.schema.json#/$defs/act_id",
-      "description": "The act that removed it."
+    "lease_number": {
+      "$ref": "shared.schema.json#/$defs/lease_number_or_none",
+      "description": "The number of the lease that the place runs under, or null for a place that no lease gave."
+    },
+    "call_id": {
+      "$ref": "shared.schema.json#/$defs/call_id",
+      "description": "The call that removed it."
     },
     "cause": {
       "$ref": "shared.schema.json#/$defs/cause_id",
-      "description": "The id of what caused the event: a request, an act, another event, or a turn of flume's own."
+      "description": "The id of what caused the event: a request, a call, another event, or a turn of flume's own."
     },
     "at": {
       "$ref": "shared.schema.json#/$defs/time",
@@ -30,8 +34,9 @@
   "examples": [
     {
       "place_id": "0af7651916cd43dd8448eb211c80319c",
-      "lease": null,
-      "act_id": "019b5401-0010-7a3c-9e21-4f0d6b7c8a91",
+      "launch_id": null,
+      "lease_number": null,
+      "call_id": "019b5401-0010-7a3c-9e21-4f0d6b7c8a91",
       "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
       "at": "2026-12-25T09:30:00Z"
     }

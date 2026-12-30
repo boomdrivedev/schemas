@@ -5,7 +5,7 @@
   "x-permission": "rollway.propose",
   "type": "object",
   "additionalProperties": false,
-  "required": ["repositories", "place", "boom_point", "at"],
+  "required": ["repositories", "place", "boom_point", "no_work", "at"],
   "properties": {
     "repositories": {
       "description": "Each repository the run planned, whether it proposed work there or nothing.",
@@ -19,6 +19,11 @@
       "pattern": "^[0-9a-f]{32}$"
     },
     "boom_point": { "$ref": "shared.schema.json#/$defs/boom_point" },
+    "no_work": {
+      "description": "Why a claim needs no work in a repository, one for each such claim and repository, from a run that made no proposal. Beside a proposal it is empty, since the proposal holds the reasons, so none stands twice. The reasons here stand with no yes.",
+      "type": "array",
+      "items": { "$ref": "shared.schema.json#/$defs/no_work" }
+    },
     "at": { "description": "When the run wrote it.", "$ref": "shared.schema.json#/$defs/time" }
   },
   "examples": [
@@ -26,12 +31,21 @@
       "repositories": ["acme/site", "boomdrivedev/timber"],
       "place": "0af7651916cd43dd8448eb211c80319c",
       "boom_point": 4725,
+      "no_work": [],
       "at": "2026-12-10T09:00:00Z"
     },
     {
       "repositories": ["boomdrivedev/flume"],
       "place": null,
       "boom_point": 0,
+      "no_work": [
+        {
+          "repository": "boomdrivedev/flume",
+          "claim": "each-screen-has-a-title@0a1b2c3d4e5f",
+          "why": "The repository has no screen.",
+          "looked_at": { "revision": "77b0e3d9a1c2b3d4e5f6a7b8c9d0e1f2a3b4c5d6", "paths": [] }
+        }
+      ],
       "at": "2026-12-10T09:05:00Z"
     }
   ]

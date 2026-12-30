@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A milestone reached",
+  "description": "Each target of a milestone was met at one moment, so it was reached, once and for good. The one that starts the drive's work writes it. Rollway takes it only where the ids of `targets` are exactly those of the targets that the milestone has at that moment, each with the same claim by name and the same channel or installation. The claim's version can be a newer one.",
+  "x-permission": "rollway.run",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["milestone", "targets", "at"],
+  "properties": {
+    "milestone": { "description": "The milestone.", "$ref": "shared.schema.json#/$defs/id" },
+    "targets": {
+      "description": "Its targets, whole, each claim at the version that it was reached with.",
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "shared.schema.json#/$defs/target" }
+    },
+    "at": { "description": "When it was reached.", "$ref": "shared.schema.json#/$defs/time" }
+  },
+  "examples": [
+    {
+      "milestone": "905e8932a3a2bceee105fad78d40e5bf",
+      "targets": [
+        {
+          "type": "channel",
+          "id": "c14f101e379d267e64889aee85248c20",
+          "claim": "each-screen-has-a-title@9f8e7d6c5b4a",
+          "repository": "acme/client",
+          "component": "client",
+          "channel": "beta"
+        },
+        {
+          "type": "installation",
+          "id": "0aeabda8bbfb5b845a2a303a15022a36",
+          "claim": "each-screen-has-a-title@9f8e7d6c5b4a",
+          "repository": "acme/client",
+          "component": "client",
+          "installation": "app-store"
+        }
+      ],
+      "at": "2026-12-15T09:00:00Z"
+    }
+  ]
+}

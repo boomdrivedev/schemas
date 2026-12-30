@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$comment": "What Rollway's events share: the id Rollway gives each of its objects, a repository, flume's place, a record of Boom's, a kind, a name, words, points, a revision, a branch, a time, a member, an answer, an approver's signature and that of an act that a member signs whole, why a proposal is due, a bolt and a unit as a proposal names them, a unit as the yes makes it, a change to a waiting proposal, one part of a proposal, the number of an event of flume's store, a bolt's promotion policy and where its owner came from, how far a planning run read Boom's store, an entry of the account's ledger, an open unit of a bolt left with no owner, a launch of the plan, a unit or a bolt, an attempt, an amendment of work that has started, a request to merge with its number and how it stands, a drive, how far a signer had read, and the hash of a proposal, of a part, of work, of a bolt and of an elaboration.",
+  "$comment": "What Rollway's events share: the id Rollway gives each of its objects, a repository, flume's place, a record of Boom's, a kind, a name, words, points, a revision, a branch, a time, a member, an answer, an approver's signature and that of an act that a member signs whole, why a proposal is due, a bolt and a unit as a proposal names them, a unit as the yes makes it, what a unit waits for, a component, a channel and an installation, why a claim needs no work, a milestone, its target and the places in milestones that a proposal offers, a change to a waiting proposal, one part of a proposal, the number of an event of flume's store, a bolt's promotion policy and where its owner came from, how far a planning run read Boom's store, an entry of the account's ledger, an open unit of a bolt left with no owner, a launch of the plan, a unit or a bolt, an attempt, an amendment of work that has started, a request to merge with its number and how it stands, a drive, how far a signer had read, and the hash of a proposal, of a part, of work, of a bolt, of an elaboration and of the drive's milestones.",
   "$defs": {
     "id": {
-      "description": "The id Rollway gives a proposal, a bolt, a unit or an elaboration: 32 lowercase hexadecimal digits, made at random by the host that makes the object.",
+      "description": "The id Rollway gives a proposal, a bolt, a unit, an elaboration, a milestone or a milestone's target: 32 lowercase hexadecimal digits, made at random by the host that makes the object. An intent's first elaboration alone has one that is worked out, as `v1.ElaborationProposed` says.",
       "type": "string",
       "pattern": "^[0-9a-f]{32}$"
     },
@@ -70,7 +70,7 @@
       "enum": ["approved", "sent-back", "dropped"]
     },
     "reason": {
-      "description": "Why a proposal is due: a claim stopped holding, a member asked, a signal named the repository, a proposal came back, or a unit came back, with a link to it.",
+      "description": "Why a proposal is due: a claim stopped holding, a member asked, a signal named the repository, a proposal came back, a unit came back, or a milestone's target has no work, with a link to it.",
       "type": "object",
       "additionalProperties": false,
       "required": ["why", "link"],
@@ -78,10 +78,10 @@
         "why": {
           "description": "What made the repository due.",
           "type": "string",
-          "enum": ["not-holding", "asked", "signal", "proposal-back", "unit-back"]
+          "enum": ["not-holding", "asked", "signal", "proposal-back", "unit-back", "milestone"]
         },
         "link": {
-          "description": "What it names: the claim that stopped holding, as a record; the ask, the signal, or the proposal or unit that came back, as its source gives it; or null where it names none.",
+          "description": "What it names: the claim that stopped holding, as a record; the ask, the signal, or the proposal or unit that came back, as its source gives it; the milestone, by its id; or null where it names none.",
           "type": ["string", "null"],
           "minLength": 1,
           "maxLength": 2000
@@ -108,7 +108,7 @@
       }
     },
     "unit": {
-      "description": "A unit: its id, its repository, its bolt or null for a chore, its name, its kind, its words, its points, the claims it makes hold, and the units it waits for.",
+      "description": "A unit: its id, its repository, its bolt, or null where it is in none, its name, its kind, its words, its points, the claims it makes hold, and what it waits for.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -126,7 +126,7 @@
         "id": { "$ref": "#/$defs/id" },
         "repository": { "$ref": "#/$defs/repository" },
         "bolt": {
-          "description": "The bolt of its repository that it is in, or null for a chore.",
+          "description": "The bolt of its repository that it is in, or null where it is in none.",
           "type": ["string", "null"],
           "pattern": "^[0-9a-f]{32}$"
         },
@@ -140,9 +140,9 @@
           "items": { "$ref": "#/$defs/record" }
         },
         "waits": {
-          "description": "The units it waits for.",
+          "description": "What it waits for, no two equal, and empty where it waits for nothing.",
           "type": "array",
-          "items": { "$ref": "#/$defs/id" }
+          "items": { "$ref": "#/$defs/wait" }
         }
       }
     },
@@ -171,7 +171,7 @@
         "id": { "$ref": "#/$defs/id" },
         "repository": { "$ref": "#/$defs/repository" },
         "bolt": {
-          "description": "The bolt of its repository that it is in, or null for a chore.",
+          "description": "The bolt of its repository that it is in, or null where it is in none.",
           "type": ["string", "null"],
           "pattern": "^[0-9a-f]{32}$"
         },
@@ -185,11 +185,311 @@
           "items": { "$ref": "#/$defs/record" }
         },
         "waits": {
-          "description": "The units it waits for.",
+          "description": "What it waits for, no two equal, and empty where it waits for nothing.",
           "type": "array",
-          "items": { "$ref": "#/$defs/id" }
+          "items": { "$ref": "#/$defs/wait" }
         }
       }
+    },
+    "component": {
+      "description": "A component of a repository, by the name that its policy gives it, as timber's store names it.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "channel": {
+      "description": "A channel of a component, by its name, as timber's store names it.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "installation": {
+      "description": "An installation of a component, by the name that its policy declares, as timber's store names it.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "wait": {
+      "description": "What a unit waits for, by the tag `type`. `merged`: the unit has merged; it is one of the same bolt, or one whose work landed. `channel`: a version on the channel holds the unit's landing. `installation`: a version that the installation runs holds it, for as long as `soak_seconds` says. A place where work runs is named by its repository, its component and its own name, since two repositories can share a component's name, and a channel and an installation can share theirs. `repository` is the one whose policy declares the channel or the installation, which can be another than the unit's, since the work reaches it through pins. A plan file can write the place as `on = \"api/production\"` where only one thing of the drive has that name. Rollway refuses what no form can: a circle of waits, a channel or an installation for a unit of the same bolt, and a place that the work can't reach.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "unit"],
+          "properties": {
+            "type": { "const": "merged" },
+            "unit": { "$ref": "#/$defs/id" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "unit", "repository", "component", "channel"],
+          "properties": {
+            "type": { "const": "channel" },
+            "unit": { "$ref": "#/$defs/id" },
+            "repository": { "$ref": "#/$defs/repository" },
+            "component": { "$ref": "#/$defs/component" },
+            "channel": { "$ref": "#/$defs/channel" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "unit", "repository", "component", "installation", "soak_seconds"],
+          "properties": {
+            "type": { "const": "installation" },
+            "unit": { "$ref": "#/$defs/id" },
+            "repository": { "$ref": "#/$defs/repository" },
+            "component": { "$ref": "#/$defs/component" },
+            "installation": { "$ref": "#/$defs/installation" },
+            "soak_seconds": {
+              "description": "How long the installation must have run that work, in seconds: a whole number from 1, or null for no such time. A plan file writes it as `soak_time = \"1d\"`.",
+              "type": ["integer", "null"],
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
+        }
+      ]
+    },
+    "no_work": {
+      "description": "Why a claim needs no work in one repository: the repository, the claim by its version, the reason in words, and what the run looked at there.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repository", "claim", "why", "looked_at"],
+      "properties": {
+        "repository": { "$ref": "#/$defs/repository" },
+        "claim": { "$ref": "#/$defs/record" },
+        "why": {
+          "description": "The reason, in words.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "looked_at": {
+          "description": "What the run looked at.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["revision", "paths"],
+          "properties": {
+            "revision": {
+              "description": "The commit of the repository that the run read.",
+              "$ref": "#/$defs/revision"
+            },
+            "paths": {
+              "description": "The files of the repository that show it, by their paths in it, or empty where the claim has nothing to do with the repository.",
+              "type": "array",
+              "maxItems": 20,
+              "items": { "type": "string", "minLength": 1, "maxLength": 1000 }
+            }
+          }
+        }
+      }
+    },
+    "target": {
+      "description": "One target of a milestone, by the tag `type`. `channel` and `installation`: a claim, by its version, with the channel or the installation where its work must run, each named by its repository, its component and its own name. `words`: a sentence that no tool can answer, which the member that it names ends by their signed word. That a target is met is worked out at each read, and no event says it.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "id", "claim", "repository", "component", "channel"],
+          "properties": {
+            "type": { "const": "channel" },
+            "id": { "description": "The target's id.", "$ref": "#/$defs/id" },
+            "claim": {
+              "description": "The accepted claim whose work must run there, by its version.",
+              "$ref": "#/$defs/record"
+            },
+            "repository": { "$ref": "#/$defs/repository" },
+            "component": { "$ref": "#/$defs/component" },
+            "channel": { "$ref": "#/$defs/channel" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "id", "claim", "repository", "component", "installation"],
+          "properties": {
+            "type": { "const": "installation" },
+            "id": { "description": "The target's id.", "$ref": "#/$defs/id" },
+            "claim": {
+              "description": "The accepted claim whose work must run there, by its version.",
+              "$ref": "#/$defs/record"
+            },
+            "repository": { "$ref": "#/$defs/repository" },
+            "component": { "$ref": "#/$defs/component" },
+            "installation": { "$ref": "#/$defs/installation" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "id", "words", "by"],
+          "properties": {
+            "type": { "const": "words" },
+            "id": { "description": "The target's id.", "$ref": "#/$defs/id" },
+            "words": {
+              "description": "The target, in one sentence.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^\\r\\n]+$"
+            },
+            "by": {
+              "description": "The member who ends it, by their id.",
+              "$ref": "#/$defs/member"
+            }
+          }
+        }
+      ]
+    },
+    "milestone": {
+      "description": "A milestone whole, as a member makes it: its id, its name, one sentence and one target or more. It names no unit and no bolt.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["milestone", "name", "says", "targets"],
+      "properties": {
+        "milestone": { "$ref": "#/$defs/id" },
+        "name": { "description": "The milestone's name, in kebab case.", "$ref": "#/$defs/name" },
+        "says": {
+          "description": "What the milestone is, in one sentence.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[^\\r\\n]+$"
+        },
+        "targets": {
+          "description": "Its targets, one or more, no two with one id.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/target" }
+        }
+      }
+    },
+    "milestones": {
+      "description": "The places in milestones that a proposal offers the claims that it plans, and the new milestones that it makes for them. Both lists are empty on a drive with no open milestone.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["new", "places"],
+      "properties": {
+        "new": {
+          "description": "The milestones that the yes makes, each last in the drive's order, in the order of this list. Its targets are its places.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["milestone", "name", "says"],
+            "properties": {
+              "milestone": { "$ref": "#/$defs/id" },
+              "name": {
+                "description": "The milestone's name, in kebab case.",
+                "$ref": "#/$defs/name"
+              },
+              "says": {
+                "description": "What the milestone is, in one sentence.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "pattern": "^[^\\r\\n]+$"
+              }
+            }
+          }
+        },
+        "places": {
+          "description": "The places, by the tag `type`. `channel` and `installation`: the yes gives the milestone a target of the claim, with the channel or the installation where its work must run. It adds none where the milestone has a target with the same claim, by name, and the same channel or installation already. `none`: the claim gets no place, for the reason that `why` gives.",
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "type",
+                  "claim",
+                  "milestone",
+                  "target",
+                  "repository",
+                  "component",
+                  "channel"
+                ],
+                "properties": {
+                  "type": { "const": "channel" },
+                  "claim": {
+                    "description": "A claim that a unit of the proposal names, by its version.",
+                    "$ref": "#/$defs/record"
+                  },
+                  "milestone": {
+                    "description": "The milestone that the claim gets a place in: an open one, or one of `new`.",
+                    "$ref": "#/$defs/id"
+                  },
+                  "target": {
+                    "description": "The id that the target has once the plan has its yes, so that every computer gives it the same one.",
+                    "$ref": "#/$defs/id"
+                  },
+                  "repository": { "$ref": "#/$defs/repository" },
+                  "component": { "$ref": "#/$defs/component" },
+                  "channel": { "$ref": "#/$defs/channel" }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "type",
+                  "claim",
+                  "milestone",
+                  "target",
+                  "repository",
+                  "component",
+                  "installation"
+                ],
+                "properties": {
+                  "type": { "const": "installation" },
+                  "claim": {
+                    "description": "A claim that a unit of the proposal names, by its version.",
+                    "$ref": "#/$defs/record"
+                  },
+                  "milestone": {
+                    "description": "The milestone that the claim gets a place in: an open one, or one of `new`.",
+                    "$ref": "#/$defs/id"
+                  },
+                  "target": {
+                    "description": "The id that the target has once the plan has its yes, so that every computer gives it the same one.",
+                    "$ref": "#/$defs/id"
+                  },
+                  "repository": { "$ref": "#/$defs/repository" },
+                  "component": { "$ref": "#/$defs/component" },
+                  "installation": { "$ref": "#/$defs/installation" }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["type", "claim", "why"],
+                "properties": {
+                  "type": { "const": "none" },
+                  "claim": {
+                    "description": "A claim that a unit of the proposal names, by its version.",
+                    "$ref": "#/$defs/record"
+                  },
+                  "why": {
+                    "description": "Why the claim gets no place.",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 400
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "milestones_hash": {
+      "description": "The drive's milestones as the maker of an act read them, by one hash: the SHA-256, in 64 lowercase hexadecimal digits, of the RFC 8785 JSON, in UTF-8, of one object. Its fields are `format`, `rollway-milestones/1`, and `milestones`: every milestone that isn't dropped, in the drive's order, each with `milestone`, `name`, `says`, `targets` and `reached`, true or false. The targets stand in the order of their ids, each as the event that set it has it: a claim that moved to a newer version since then changes no hash. A target that a proposal's place gave stands in the form of `$defs/target`: its `id` is the place's `target`, and the place's `milestone` isn't in it. An act on milestones that changed after its maker read them is refused, since the hash is then another.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
     },
     "answered_unit": {
       "description": "A unit that a proposal's yes makes or changes, with the claims it makes hold, each by its version.",
@@ -206,7 +506,7 @@
       }
     },
     "change": {
-      "description": "One member's or agent's act on a waiting proposal: move a unit to a bolt of its repository or make it a chore, make a new bolt, rename a unit or a bolt, change a unit's kind, points or waits, drop a unit, or add new work that joins the proposal.",
+      "description": "One member's or agent's act on a waiting proposal: move a unit to a bolt of its repository or out of its bolt, make a new bolt, rename a unit or a bolt, change a unit's kind, points or waits, drop a unit, add new work that joins the proposal, or give anew its reasons that nothing is needed or its places in milestones.",
       "oneOf": [
         {
           "type": "object",
@@ -216,7 +516,7 @@
             "act": { "const": "move" },
             "unit": { "$ref": "#/$defs/id" },
             "bolt": {
-              "description": "The bolt of its repository it moves to, or null to make it a chore.",
+              "description": "The bolt of its repository it moves to, or null to stand in none.",
               "type": ["string", "null"],
               "pattern": "^[0-9a-f]{32}$"
             }
@@ -282,8 +582,9 @@
             "act": { "const": "waits" },
             "unit": { "$ref": "#/$defs/id" },
             "waits": {
+              "description": "What it waits for from now on, whole: no two equal, and empty where it waits for nothing.",
               "type": "array",
-              "items": { "$ref": "#/$defs/id" }
+              "items": { "$ref": "#/$defs/wait" }
             }
           }
         },
@@ -305,6 +606,31 @@
             "unit": {
               "description": "The new work, whole, which joins the waiting proposal marked as added.",
               "$ref": "#/$defs/unit"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["act", "no_work"],
+          "properties": {
+            "act": { "const": "no-work" },
+            "no_work": {
+              "description": "The proposal's reasons that a claim needs no work, given anew and whole: a reason that no longer holds is gone.",
+              "type": "array",
+              "items": { "$ref": "#/$defs/no_work" }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["act", "milestones"],
+          "properties": {
+            "act": { "const": "milestones" },
+            "milestones": {
+              "description": "The proposal's places in milestones, given anew and whole.",
+              "$ref": "#/$defs/milestones"
             }
           }
         }
@@ -351,7 +677,7 @@
       "required": ["owner", "intents", "bolts", "units"],
       "properties": {
         "owner": {
-          "description": "The owner of the intents its work comes from, by their id, or null for work of no owner, such as a chore from a signal. The owner names the part, and never who may answer it.",
+          "description": "The owner of the intents its work comes from, by their id, or null for work of no owner, such as a unit from a signal. The owner names the part, and never who may answer it.",
           "type": ["string", "null"],
           "minLength": 1,
           "maxLength": 200
@@ -389,12 +715,12 @@
       }
     },
     "launch_id": {
-      "description": "The id of a launch of the plan: `lch-` and the first 32 hexadecimal digits of the SHA-256 digest of a text in UTF-8, `unit:<drive>:<unit>:<n>` for a unit or a chore, or `bolt:<drive>:<bolt>:<n>` for a bolt. The drive, the unit and the bolt are each by their id, and n is the number of the attempt, in decimal, from 1. So a launch asked for again within one attempt has one id, and a retry has a new one.",
+      "description": "The id of a launch of the plan or of an elaboration: `lch-` and the first 32 hexadecimal digits of the SHA-256 digest of a text in UTF-8, `unit:<drive>:<unit>:<n>` for a unit, or `bolt:<drive>:<bolt>:<n>` for a bolt. The drive, the unit, the bolt and the elaboration are each by their id, and n is the number of the attempt, in decimal, from 1. So a launch asked for again within one attempt has one id, and a retry has a new one. For an elaboration the text is `elaboration:<drive>:<elaboration>:yes:<sha256>`, or it ends in `intent:<name>@<version>` or `send:<entry>` in place of `yes:<sha256>`, as the start's `cause` has it. So one act gives one launch on every computer.",
       "type": "string",
       "pattern": "^lch-[0-9a-f]{32}$"
     },
     "work": {
-      "description": "A piece of work of the plan: a unit or a bolt, by its type and the id Rollway gives it. A chore is a unit.",
+      "description": "A piece of work of the plan: a unit or a bolt, by its type and the id Rollway gives it.",
       "type": "object",
       "additionalProperties": false,
       "required": ["type", "id"],
@@ -456,17 +782,17 @@
       "pattern": "^-----BEGIN SSH SIGNATURE-----\n[A-Za-z0-9+/=\n]+\n-----END SSH SIGNATURE-----\n?$"
     },
     "proposal_hash": {
-      "description": "A proposal as its last change leaves it, by its hash: the SHA-256, in 64 lowercase hexadecimal digits, of the RFC 8785 JSON, in UTF-8, of one object. Its fields are `format`, `rollway-proposal/1`; `proposal`, the proposal's id; `repositories`, in the order of their text; `changes`, the number of the proposal's last change, or 0; `bolts`, in the order of their ids, each with `bolt`, `repository`, `name`, `goal` and `new`; and `units`, in the order of their ids, each with `does`, `id`, `repository`, `bolt`, `name`, `kind`, `words`, `points`, `claims` and `waits`, its claims and its waits in the order of their text. A field with no value is null, and a list with none is empty: neither is left out. The order is that of the bytes. The proposal's answers and its parts are not in it, so an answer to one part refuses no answer to another; nor are its reasons, its point and its place, which no event changes.",
+      "description": "A proposal as its last change leaves it, by its hash: the SHA-256, in 64 lowercase hexadecimal digits, of the RFC 8785 JSON, in UTF-8, of one object. Its fields are `format`, `rollway-proposal/1`; `proposal`, the proposal's id; `repositories`, in the order of their text; `changes`, the number of the proposal's last change, or 0; `bolts`, in the order of their ids, each with `bolt`, `repository`, `name`, `goal` and `new`; `units`, in the order of their ids, each with `does`, `id`, `repository`, `bolt`, `name`, `kind`, `words`, `points`, `claims` and `waits`, its claims in the order of their text, and its waits whole, in the order of the bytes of each one's own RFC 8785 JSON; `no_work`, the proposal's reasons that nothing is needed, whole, in the order of `repository` and then `claim`; and `milestones`, with `new` in the order of the event's own list, which nobody sorts, since the yes gives the new milestones that order, and `places` in the order of `claim` and then of the bytes of each one's own RFC 8785 JSON, each whole. A field with no value is null, and a list with none is empty: neither is left out. The order is that of the bytes. The proposal's answers and its parts are not in it, so an answer to one part refuses no answer to another; nor are its reasons, its point and its place, which no event changes.",
       "type": "string",
       "pattern": "^[0-9a-f]{64}$"
     },
     "part_hash": {
-      "description": "A part of a proposal as the proposal's last change leaves it, by its hash: the SHA-256, in 64 lowercase hexadecimal digits, of the RFC 8785 JSON, in UTF-8, of one object. Its fields are `format`, `rollway-part/1`; `proposal`, the proposal's id; `owner`, the part's owner, or null; `intents`, in the order of their text; and the part's `bolts` and `units`, each whole and in its order as `proposal_hash` has them. A field with no value is null, and a list with none is empty: neither is left out. A unit that no part names is in the part of no owner.",
+      "description": "A part of a proposal as the proposal's last change leaves it, by its hash: the SHA-256, in 64 lowercase hexadecimal digits, of the RFC 8785 JSON, in UTF-8, of one object. Its fields are `format`, `rollway-part/1`; `proposal`, the proposal's id; `owner`, the part's owner, or null; `intents`, in the order of their text; the part's `bolts` and `units`, each whole and in its order as `proposal_hash` has them; `no_work`, the proposal's whole list as `proposal_hash` has it, the same in each part; and `milestones`, whose `places` are those of the claims whose units are in the part, and whose `new` are the new milestones that those places name, each in its order as `proposal_hash` has them. So a changed reason asks each part for its yes again. A field with no value is null, and a list with none is empty: neither is left out. A unit that no part names is in the part of no owner.",
       "type": "string",
       "pattern": "^[0-9a-f]{64}$"
     },
     "work_hash": {
-      "description": "A unit or a bolt as the plan holds it, with each unit that goes with it, by one hash: the SHA-256, in 64 lowercase hexadecimal digits, of the RFC 8785 JSON, in UTF-8, of one object. Its fields are `format`, `rollway-work/1`; `type`, `unit` or `bolt`; `work`, for a unit its `id`, `repository`, `bolt`, `name`, `kind`, `words`, `points`, `claims` and `waits`, its claims and its waits in the order of their text, and for a bolt its `bolt`, `repository`, `name` and `goal`; and `dependents`, each unit that the event's `dependents` names, whole as a unit of `work` is, in the order of their ids. A field with no value is null, and a list with none is empty: neither is left out. Where the work stands, its owner, its landing policy and its place in line are not in it.",
+      "description": "A unit or a bolt as the plan holds it, with each unit that goes with it, by one hash: the SHA-256, in 64 lowercase hexadecimal digits, of the RFC 8785 JSON, in UTF-8, of one object. Its fields are `format`, `rollway-work/1`; `type`, `unit` or `bolt`; `work`, for a unit its `id`, `repository`, `bolt`, `name`, `kind`, `words`, `points`, `claims` and `waits`, its claims in the order of their text, and its waits whole, in the order of the bytes of each one's own RFC 8785 JSON, and for a bolt its `bolt`, `repository`, `name` and `goal`; and `dependents`, each unit that the event's `dependents` names, whole as a unit of `work` is, in the order of their ids. A field with no value is null, and a list with none is empty: neither is left out. Where the work stands, its owner, its landing policy and its place in line are not in it.",
       "type": "string",
       "pattern": "^[0-9a-f]{64}$"
     },
@@ -476,10 +802,10 @@
       "pattern": "^[0-9a-f]{64}$"
     },
     "elaboration_hash": {
-      "description": "An intent's next elaboration as its last change leaves it, by its hash: the SHA-256, in 64 lowercase hexadecimal digits, of the RFC 8785 JSON, in UTF-8, of one object. Its fields are `format`, `rollway-elaboration/1`; `elaboration`, its id; `subject`; `intents`, in the order of the elaboration's own event, which nobody sorts; and `kind`, as that event names it, with no version. No repository is in it. For example, `{\"elaboration\":\"0c5e7a1b2d3f4a5b6c7d8e9f00112233\",\"format\":\"rollway-elaboration/1\",\"intents\":[\"refunds-reach-the-buyer@51f7d3e8a2c6\",\"checkout-in-under-a-minute@7c41d0e2a9b3\"],\"kind\":\"ruling\",\"subject\":\"Who checks a refund\"}` gives `6f66cf9297a65b1b0a5a4f30fe71794b40e629956b7429b6b80664e4ab08bc55`.",
+      "description": "An elaboration as it stands, by its hash: the SHA-256, in 64 lowercase hexadecimal digits, of the RFC 8785 JSON, in UTF-8, of one object. Its fields are `format`, `rollway-elaboration/1`; `elaboration`, its id; `subject`, its newest name; `intents`, in the order of the elaboration's own event, which nobody sorts, with those that joined at the end and without those that left; `kind`, as that event names it, with no version; `based_on`, in the order of that event; and `last_event`, the number, in this store, of the newest event about the elaboration that Rollway took, `v1.ElaborationSignalsRead` among them: an event that Rollway refused doesn't count. So of two members who press at once one counts, and a yes that was signed before a close opens nothing after it. No repository is in it. For example, `{\"based_on\":[\"9d1f3b5c7e902a4c6e8b0d2f4a6c8e1b\"],\"elaboration\":\"0c5e7a1b2d3f4a5b6c7d8e9f00112233\",\"format\":\"rollway-elaboration/1\",\"intents\":[\"refunds-reach-the-buyer@51f7d3e8a2c6\",\"checkout-in-under-a-minute@7c41d0e2a9b3\"],\"kind\":\"ruling\",\"last_event\":112,\"subject\":\"Who checks a refund\"}` gives `961bf8b2c1077f1828364d486b8816e673e6c836db4b2592f6604f29a726e413`.",
       "type": "string",
       "pattern": "^[0-9a-f]{64}$",
-      "examples": ["6f66cf9297a65b1b0a5a4f30fe71794b40e629956b7429b6b80664e4ab08bc55"]
+      "examples": ["961bf8b2c1077f1828364d486b8816e673e6c836db4b2592f6604f29a726e413"]
     },
     "unit_amendment": {
       "description": "An amendment to a unit whose work has started, whole: its id, the amendment of the same attempt that it follows, the planning run that made it or none, each claim that caused it with the version that this replaced, the unit's new words, and what to change. A claim's difference is between its two versions, whose words Boom keeps. What approves an amendment is the person's signed accept of each claim's newer version, so it carries no signature of its own.",

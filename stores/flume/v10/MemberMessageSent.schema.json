@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "A member's words to the agent of an open elaboration, such as by \"Go on\". The store's own method writes it in the member's name. It is signed, since an agent works from it, and flume checks the signature against its copy of the account's keys. A sleeping agent wakes in its session, and a working one gets the words at the end of its turn. It answers no question. While the computer is away, the message waits for it.",
+  "x-permission": "boomdrive.rail.answer",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["message_id", "launch_id", "said", "words", "by", "envelope", "at"],
+  "properties": {
+    "message_id": {
+      "$ref": "shared.schema.json#/$defs/message_id"
+    },
+    "launch_id": {
+      "description": "The launch that runs the elaboration.",
+      "$ref": "shared.schema.json#/$defs/launch_id"
+    },
+    "said": {
+      "$ref": "shared.schema.json#/$defs/said"
+    },
+    "words": {
+      "description": "What the member adds, or empty. One of `said` and `words` is not empty: the writer holds that, since the form can't.",
+      "type": "string",
+      "maxLength": 8000
+    },
+    "by": {
+      "description": "The member's id.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "envelope": {
+      "description": "The message as the member signed it, in the form of `v9.MoveSigned.envelope`: DSSE's JSON envelope of the statement, with one signature. Its statement has the predicate type `https://boomdrive.dev/claim/message/v1`, and its predicate holds `body` alone: `drive`, `launch` and `message`. Its one subject is the message: `name` is the message's id, and `digest.sha256` the SHA-256, in 64 lowercase hexadecimal digits, of the RFC 8785 JSON, in UTF-8, of `{ \"said\", \"words\" }`.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["payloadType", "payload", "signatures"],
+      "properties": {
+        "payloadType": {
+          "description": "The payload type of an in-toto statement.",
+          "type": "string",
+          "const": "application/vnd.in-toto+json"
+        },
+        "payload": {
+          "description": "The statement's bytes, RFC 8785's canonical JSON in UTF-8, in standard base64.",
+          "type": "string",
+          "maxLength": 65536,
+          "pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$"
+        },
+        "signatures": {
+          "description": "The one signature of the statement.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["keyid", "sig"],
+            "properties": {
+              "keyid": {
+                "description": "The signing key's fingerprint, as ssh-keygen -l prints it.",
+                "type": "string",
+                "pattern": "^SHA256:[A-Za-z0-9+/]{43}$"
+              },
+              "sig": {
+                "description": "The SSHSIG blob of the signature, in timber-claim over DSSE's encoding of the statement, in standard base64.",
+                "type": "string",
+                "pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$"
+              }
+            }
+          }
+        }
+      }
+    },
+    "at": {
+      "description": "When it was sent.",
+      "$ref": "shared.schema.json#/$defs/time"
+    }
+  },
+  "examples": [
+    {
+      "message_id": "019b6a10-0010-7c44-a155-6e7f8091a2b3",
+      "launch_id": "lch-d042409958877c573c55b4790a7bee29",
+      "said": [
+        {
+          "signal": "palette/dlv-3f9c2a7e5b1d4c8a9e0f6b2d7a4c1e85#1",
+          "words": "A refund above 300 euros waits for the lead."
+        },
+        {
+          "signal": "palette/dlv-5c7e9a1b3d5f7092b4d6e8fa1c3e5072#1",
+          "words": "The shop closes at noon on a Saturday."
+        }
+      ],
+      "words": "",
+      "by": "member-7f3a",
+      "envelope": {
+        "payloadType": "application/vnd.in-toto+json",
+        "payload": "eyJfdHlwZSI6Imh0dHBzOi8vaW4tdG90by5pby9TdGF0ZW1lbnQvdjEiLCJwcmVkaWNhdGUiOnsiYm9keSI6eyJkcml2ZSI6IjRkZGEyOTYzLTc3ZmEtODZjOS1hMDU3LTAzMzNmMDU4Nzc5MSIsImxhdW5jaCI6ImxjaC1kMDQyNDA5OTU4ODc3YzU3M2M1NWI0NzkwYTdiZWUyOSIsIm1lc3NhZ2UiOiIwMTliNmExMC0wMDEwLTdjNDQtYTE1NS02ZTdmODA5MWEyYjMifX0sInByZWRpY2F0ZVR5cGUiOiJodHRwczovL2Jvb21kcml2ZS5kZXYvY2xhaW0vbWVzc2FnZS92MSIsInN1YmplY3QiOlt7ImRpZ2VzdCI6eyJzaGEyNTYiOiI5MTRjOWU0NDVhYjc5MTIyMzBhOGI4MWIzNmE4NzhjODZlZmNhNTQ5M2NhOTE1ZmQxMzE2NTI1ODI5ZTZiMTZmIn0sIm5hbWUiOiIwMTliNmExMC0wMDEwLTdjNDQtYTE1NS02ZTdmODA5MWEyYjMifV19",
+        "signatures": [
+          {
+            "keyid": "SHA256:HwvrC2jrifxQWpjMOsNhqiUQ4MjQAbCS4gSsIWKGCKc",
+            "sig": "U1NIU0lHAAAAAQAAAIwAAAAic2stZWNkc2Etc2hhMi1uaXN0cDI1NkBvcGVuc3NoLmNvbQAAAAhuaXN0cDI1NgAAAEEEC2DHOgmoR5YmzTi/wYlFA0c07wKIcejKJsCKVugabLQIkSty8RTFBtrcfF3dgXCwLrLXqPuGO86aS+LA638tDgAAABFhcHAuYm9vbWRyaXZlLmRldgAAAAx0aW1iZXItY2xhaW0AAAAAAAAABnNoYTUxMgAAAHgAAAAic2stZWNkc2Etc2hhMi1uaXN0cDI1NkBvcGVuc3NoLmNvbQAAAEkAAAAgV4Mwi9tnbSwZwp/KPrWltp7YHS9HStx34KBDODWbhsUAAAAhAMzsVIDH8VEHN5lNhxBjtpgh3sOvbsSb3G0+aV3j8SF8AQAAAAE="
+          }
+        ]
+      },
+      "at": "2026-12-29T14:00:00Z"
+    },
+    {
+      "message_id": "019b6a14-9400-7d55-b266-7f8091a2b3c4",
+      "launch_id": "lch-d042409958877c573c55b4790a7bee29",
+      "said": [],
+      "words": "Go on with what a page shows.",
+      "by": "member-7f3a",
+      "envelope": {
+        "payloadType": "application/vnd.in-toto+json",
+        "payload": "eyJfdHlwZSI6Imh0dHBzOi8vaW4tdG90by5pby9TdGF0ZW1lbnQvdjEiLCJwcmVkaWNhdGUiOnsiYm9keSI6eyJkcml2ZSI6IjRkZGEyOTYzLTc3ZmEtODZjOS1hMDU3LTAzMzNmMDU4Nzc5MSIsImxhdW5jaCI6ImxjaC1kMDQyNDA5OTU4ODc3YzU3M2M1NWI0NzkwYTdiZWUyOSIsIm1lc3NhZ2UiOiIwMTliNmExNC05NDAwLTdkNTUtYjI2Ni03ZjgwOTFhMmIzYzQifX0sInByZWRpY2F0ZVR5cGUiOiJodHRwczovL2Jvb21kcml2ZS5kZXYvY2xhaW0vbWVzc2FnZS92MSIsInN1YmplY3QiOlt7ImRpZ2VzdCI6eyJzaGEyNTYiOiJmZjlkMmM2N2FhMzZjMzZiNGEwMmZlOGMxZjkzNGZlMjYzZmUwZGUxMmY5NzAxOTcyZjUyMGQ1MDdhNzdlZDY3In0sIm5hbWUiOiIwMTliNmExNC05NDAwLTdkNTUtYjI2Ni03ZjgwOTFhMmIzYzQifV19",
+        "signatures": [
+          {
+            "keyid": "SHA256:HwvrC2jrifxQWpjMOsNhqiUQ4MjQAbCS4gSsIWKGCKc",
+            "sig": "U1NIU0lHAAAAAQAAAIwAAAAic2stZWNkc2Etc2hhMi1uaXN0cDI1NkBvcGVuc3NoLmNvbQAAAAhuaXN0cDI1NgAAAEEEC2DHOgmoR5YmzTi/wYlFA0c07wKIcejKJsCKVugabLQIkSty8RTFBtrcfF3dgXCwLrLXqPuGO86aS+LA638tDgAAABFhcHAuYm9vbWRyaXZlLmRldgAAAAx0aW1iZXItY2xhaW0AAAAAAAAABnNoYTUxMgAAAHgAAAAic2stZWNkc2Etc2hhMi1uaXN0cDI1NkBvcGVuc3NoLmNvbQAAAEkAAAAgHMTgK+jBPkzMQqZqy1dDOZVVaDDxXhgsauGhYeSe78MAAAAhAIqbiNOp5W96wBGH3lixAbJag9C1qVB/aM2l+bD67ToiAQAAAAE="
+          }
+        ]
+      },
+      "at": "2026-12-29T14:05:00Z"
+    }
+  ]
+}

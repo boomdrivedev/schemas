@@ -4,21 +4,19 @@
   "x-permission": "boomdrive.host.report",
   "type": "object",
   "additionalProperties": false,
-  "required": [
-    "place_id",
-    "lease",
-    "amendment",
-    "cause",
-    "at"
-  ],
+  "required": ["place_id", "launch_id", "lease_number", "amendment", "cause", "at"],
   "properties": {
     "place_id": {
       "$ref": "shared.schema.json#/$defs/place_id",
       "description": "The place, by its id in flume's store."
     },
-    "lease": {
-      "$ref": "shared.schema.json#/$defs/lease_or_none",
-      "description": "The launch and the number of the lease that the place runs under, or null for a place that no lease gave."
+    "launch_id": {
+      "$ref": "shared.schema.json#/$defs/launch_id_or_none",
+      "description": "The launch that gave the place, or null where its caller gave the launch no id. It can stand without a lease: `lease_number` says whether a lease gave the place."
+    },
+    "lease_number": {
+      "$ref": "shared.schema.json#/$defs/lease_number_or_none",
+      "description": "The number of the lease that the place runs under, or null for a place that no lease gave."
     },
     "amendment": {
       "description": "The amendment that the place keeps, whole.",
@@ -26,7 +24,7 @@
     },
     "cause": {
       "$ref": "shared.schema.json#/$defs/cause_id",
-      "description": "The id of what caused the event: a request, an act, another event, or a turn of flume's own."
+      "description": "The id of what caused the event: a request, a call, another event, or a turn of flume's own."
     },
     "at": {
       "$ref": "shared.schema.json#/$defs/time",
@@ -36,10 +34,8 @@
   "examples": [
     {
       "place_id": "0af7651916cd43dd8448eb211c80319c",
-      "lease": {
-        "launch_id": "lch-7034704878bf24b504bbad616e392bb4",
-        "lease_number": 1
-      },
+      "launch_id": "lch-7034704878bf24b504bbad616e392bb4",
+      "lease_number": 1,
       "amendment": {
         "id": "6e1b9d3f5a7c4e2b8d0f6a1c3e5b7d92",
         "follows": null,
@@ -58,7 +54,8 @@
     },
     {
       "place_id": "0af7651916cd43dd8448eb211c80319c",
-      "lease": null,
+      "launch_id": null,
+      "lease_number": null,
       "amendment": {
         "id": "b4d8f2a6c0e39517d3f7a1b5c9e02468",
         "follows": "6e1b9d3f5a7c4e2b8d0f6a1c3e5b7d92",

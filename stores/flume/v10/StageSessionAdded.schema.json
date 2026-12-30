@@ -1,15 +1,16 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "description": "An entry of a statechart's stage got one more agent.",
+  "description": "An entry of a statechart's stage got one more agent or command.",
   "x-permission": "boomdrive.host.report",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "place_id",
-    "lease",
+    "launch_id",
+    "lease_number",
     "stage_path",
-    "entry",
-    "session",
+    "entry_number",
+    "session_number",
     "declaration_file",
     "cause",
     "at"
@@ -19,29 +20,33 @@
       "$ref": "shared.schema.json#/$defs/place_id",
       "description": "The place, by its id in flume's store."
     },
-    "lease": {
-      "$ref": "shared.schema.json#/$defs/lease_or_none",
-      "description": "The launch and the number of the lease that the place runs under, or null for a place that no lease gave."
+    "launch_id": {
+      "$ref": "shared.schema.json#/$defs/launch_id_or_none",
+      "description": "The launch that gave the place, or null where its caller gave the launch no id. It can stand without a lease: `lease_number` says whether a lease gave the place."
+    },
+    "lease_number": {
+      "$ref": "shared.schema.json#/$defs/lease_number_or_none",
+      "description": "The number of the lease that the place runs under, or null for a place that no lease gave."
     },
     "stage_path": {
       "$ref": "shared.schema.json#/$defs/stage",
       "description": "The stage, by its path in the statechart."
     },
-    "entry": {
+    "entry_number": {
       "$ref": "shared.schema.json#/$defs/int",
       "description": "Which entry of the stage it is."
     },
-    "session": {
+    "session_number": {
       "$ref": "shared.schema.json#/$defs/int",
-      "description": "The agent's number in the entry."
+      "description": "The number of the agent or the command in the entry."
     },
     "declaration_file": {
       "$ref": "shared.schema.json#/$defs/file",
-      "description": "The SHA-256 of the file that declares the agent's part."
+      "description": "The SHA-256 of the file that declares its part."
     },
     "cause": {
       "$ref": "shared.schema.json#/$defs/cause_id",
-      "description": "The id of what caused the event: a request, an act, another event, or a turn of flume's own."
+      "description": "The id of what caused the event: a request, a call, another event, or a turn of flume's own."
     },
     "at": {
       "$ref": "shared.schema.json#/$defs/time",
@@ -51,10 +56,11 @@
   "examples": [
     {
       "place_id": "0af7651916cd43dd8448eb211c80319c",
-      "lease": null,
+      "launch_id": null,
+      "lease_number": null,
       "stage_path": "main.move",
-      "entry": 1,
-      "session": 2,
+      "entry_number": 1,
+      "session_number": 2,
       "declaration_file": "5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c",
       "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
       "at": "2026-12-25T09:30:00Z"

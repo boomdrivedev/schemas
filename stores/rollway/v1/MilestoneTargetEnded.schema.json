@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A milestone's target in words ended",
+  "description": "The member that a target in words names ended it, by their signed word. Rollway refuses it from anybody else. Nothing else ends such a target, and a target that names a claim is met by what runs, with no event. It is a signed act of the form `rollway-act/1`: the member signs every field of it but `signature`.",
+  "x-permission": "rollway.answer",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "act",
+    "drive",
+    "milestone",
+    "target",
+    "milestones_hash",
+    "words",
+    "read_up_to",
+    "signers_last_act",
+    "signature",
+    "at"
+  ],
+  "properties": {
+    "format": {
+      "description": "The form of the signed act, with its version.",
+      "const": "rollway-act/1"
+    },
+    "act": {
+      "description": "Which act it is: the event's name without its version, so that the bytes of one act are never those of another.",
+      "const": "MilestoneTargetEnded"
+    },
+    "drive": { "$ref": "shared.schema.json#/$defs/drive" },
+    "milestone": { "description": "The milestone.", "$ref": "shared.schema.json#/$defs/id" },
+    "target": {
+      "description": "The target in words, by its id.",
+      "$ref": "shared.schema.json#/$defs/id"
+    },
+    "milestones_hash": { "$ref": "shared.schema.json#/$defs/milestones_hash" },
+    "words": {
+      "description": "What the member adds, empty where they add nothing.",
+      "$ref": "shared.schema.json#/$defs/words"
+    },
+    "read_up_to": { "$ref": "shared.schema.json#/$defs/read_up_to" },
+    "signers_last_act": {
+      "description": "The SHA-256 of the signed bytes of the signer's act before this one in this store, by any key of the same member, in 64 lowercase hexadecimal digits, or null for their first.",
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "signature": { "$ref": "shared.schema.json#/$defs/act_signature" },
+    "at": { "description": "When it was ended.", "$ref": "shared.schema.json#/$defs/time" }
+  },
+  "examples": [
+    {
+      "format": "rollway-act/1",
+      "act": "MilestoneTargetEnded",
+      "drive": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "milestone": "b10491eacae080e350872a78c41be5b5",
+      "target": "6043d162c5152d48a587961a93fbc5ff",
+      "milestones_hash": "2a60da8718f47848e2c1baa7298a4f810bc2166749914bf05447402dfd815f89",
+      "words": "",
+      "read_up_to": {
+        "number": 23,
+        "head": "156633f9c929cfdfa9ddce68726f0da40635df22a7cde9d8221a9cfecc411cf7"
+      },
+      "signers_last_act": "a9fb2764daad7edb3724412d90a474129ac8b7142f603e56e6c4983bc384a20b",
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgAdCQkPbmuGit9iNQ+OSKaBKyfH\nTgRh2/VJOo6EVEo0oAAAAHcm9sbHdheQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQy\nNTUxOQAAAEB+oLpvwaXRZ35cuZ+zCzlU37iSoVhPO6rYr1yVxLl5Ig2jfp9f8ggc7VERoq\nQFP9yel3cI9V9WAFXhF6oCia4M\n-----END SSH SIGNATURE-----\n",
+      "at": "2026-12-14T09:00:00Z"
+    }
+  ]
+}

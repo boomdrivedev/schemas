@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "flume's answer to a member's message, by the message's id: done or not, why not, the host, and when. The first answer to a message counts. Until then the signals of the message count as new, and also where `done` is false, as where the place ended before.",
+  "x-permission": "boomdrive.host.report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["message_id", "done", "words", "host", "at"],
+  "properties": {
+    "message_id": {
+      "$ref": "shared.schema.json#/$defs/message_id"
+    },
+    "done": {
+      "description": "Whether flume keeps the message for the agent.",
+      "type": "boolean"
+    },
+    "words": {
+      "description": "Why flume does not keep it, or null.",
+      "type": ["string", "null"],
+      "maxLength": 8000
+    },
+    "host": {
+      "description": "The host's own id for the store's drive, as the attachment of the account that holds the drive names it, or null where no attachment holds the drive.",
+      "type": ["string", "null"],
+      "maxLength": 200
+    },
+    "at": {
+      "description": "When flume answered.",
+      "$ref": "shared.schema.json#/$defs/time"
+    }
+  },
+  "examples": [
+    {
+      "message_id": "019b6a10-0010-7c44-a155-6e7f8091a2b3",
+      "done": true,
+      "words": null,
+      "host": "hst-0123456789abcdef0123456789abcdef",
+      "at": "2026-12-29T14:00:02Z"
+    },
+    {
+      "message_id": "019b6a14-9400-7d55-b266-7f8091a2b3c4",
+      "done": false,
+      "words": "the place ended before the message came",
+      "host": "hst-0123456789abcdef0123456789abcdef",
+      "at": "2026-12-29T14:05:03Z"
+    }
+  ]
+}

@@ -116,6 +116,28 @@
       "type": "string",
       "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
     },
+    "attach": {
+      "description": "An attach of a batch: the signal, the intent in progress in Boom that it adds the signal to, and the elaboration that its words are about.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["signal", "intent"],
+      "properties": {
+        "signal": {
+          "description": "The signal, `<key>#<n>`, as a take's join gives it.",
+          "type": "string",
+          "minLength": 1
+        },
+        "intent": {
+          "description": "The intent that the attach adds the signal to.",
+          "$ref": "#/$defs/intent"
+        },
+        "elaboration": {
+          "description": "The elaboration of that intent that the words are about, proposed, open or closed, by its id in Rollway's store. Null, or left out, where they are about none that Rollway holds. Whoever writes the event gives it, null too.",
+          "type": ["string", "null"],
+          "pattern": "^[0-9a-f]{32}$"
+        }
+      }
+    },
     "move": {
       "description": "A join or an attach of a batch: the signal it moves and the intent in Boom it names.",
       "type": "object",
@@ -466,7 +488,7 @@
       ]
     },
     "answer_kind": {
-      "description": "How a person answers a part, in lowercase words joined by `_`: `words`, in words, `one`, by one option, `several`, by several, or `number`, by a number. Their own words are always possible. The list can grow: a reader that does not know the word shows the part's text and takes words, and shows each option that the part has as a line with its detail, to read and not to pick. It hides no part of the question for that, also none that waits on an option of this part, and the answer in own words counts. The writer refuses a word that its list lacks, and names it.",
+      "description": "How a person answers a part, in lowercase words joined by `_`: `words`, in words, `one`, by one option, `several`, by several, `number`, by a number, or `steps`, by the steps that they did. Their own words are always possible. The list can grow: a reader that does not know the word shows the part's text and takes words, and shows each option that the part has as a line with its detail, to read and not to pick. It hides no part of the question for that, also none that waits on an option of this part, and the answer in own words counts. The writer refuses a word that its list lacks, and names it.",
       "type": "string",
       "maxLength": 64,
       "pattern": "^[a-z0-9]+(_[a-z0-9]+)*$"

@@ -54,6 +54,25 @@
         }
       ],
       "at": "2026-12-14T09:05:00Z"
+    },
+    {
+      "proposal": "5af3edf50f8d495d4442969063410e6e",
+      "change": 3,
+      "parts": [
+        {
+          "owner": "mbr-0b6f4d2e-5c1a-4e8b-9f3d-7a2c6e1b8d40",
+          "intents": ["a-person-signs-in-with-no-password@6b0d2f4a8c1e"],
+          "bolts": ["720769f60507535218cfec20b822a5aa", "4932d7dd30cbdcc2ac6985093e1718db"],
+          "units": ["ff6876beda40a049a95688115890ae75", "71ae6715148aeb8b7325e9144fe673d2"]
+        },
+        {
+          "owner": "mbr-7e2a9c4b-1d6f-4b8e-a3c5-9f0d2e6b4a18",
+          "intents": ["a-screen-says-what-went-wrong@9e1c3a5f7b2d"],
+          "bolts": ["4932d7dd30cbdcc2ac6985093e1718db"],
+          "units": ["c78c4796f3b90d320817e299aa9aa3b8"]
+        }
+      ],
+      "at": "2026-12-29T09:07:00Z"
     }
   ]
 }

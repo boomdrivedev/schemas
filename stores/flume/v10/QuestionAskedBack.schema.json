@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "A person asked something back in place of an answer to a place's question. It ends the question under its id, and neither `QuestionAnswered` nor `AnswerReceived` is written for it. The agent gets the words as it gets a message, and asks the set again.",
+  "x-permission": "boomdrive.host.report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "place_id",
+    "launch_id",
+    "lease_number",
+    "question_id",
+    "words",
+    "picked",
+    "asked_by",
+    "cause",
+    "at"
+  ],
+  "properties": {
+    "place_id": {
+      "$ref": "shared.schema.json#/$defs/place_id",
+      "description": "The place, by its id in flume's store."
+    },
+    "launch_id": {
+      "$ref": "shared.schema.json#/$defs/launch_id_or_none",
+      "description": "The launch that gave the place, or null where its caller gave the launch no id. It can stand without a lease: `lease_number` says whether a lease gave the place."
+    },
+    "lease_number": {
+      "$ref": "shared.schema.json#/$defs/lease_number_or_none",
+      "description": "The number of the lease that the place runs under, or null for a place that no lease gave."
+    },
+    "question_id": {
+      "$ref": "shared.schema.json#/$defs/question_id",
+      "description": "The question that the person asked back on."
+    },
+    "words": {
+      "$ref": "shared.schema.json#/$defs/text",
+      "description": "What the person asked back."
+    },
+    "picked": {
+      "$ref": "shared.schema.json#/$defs/answers",
+      "description": "What the person had picked till then, by each part of the set, in the form of an answer: `{}` where nothing. It is no answer. Each secret and each path is taken out of its words."
+    },
+    "asked_by": {
+      "$ref": "shared.schema.json#/$defs/address_or_none",
+      "description": "Who asked back, or null where the caller gave no name."
+    },
+    "cause": {
+      "$ref": "shared.schema.json#/$defs/cause_id",
+      "description": "The id of what caused the event: a request, a call, another event, or a turn of flume's own."
+    },
+    "at": {
+      "$ref": "shared.schema.json#/$defs/time",
+      "description": "When it happened."
+    }
+  },
+  "examples": [
+    {
+      "place_id": "0af7651916cd43dd8448eb211c80319c",
+      "launch_id": null,
+      "lease_number": null,
+      "question_id": "019b5404-0011-7a3c-9e21-4f0d6b7c8a91",
+      "words": { "text": "Does a second person cost us a day?", "full_text_file": null },
+      "picked": { "who": { "options": ["second"] } },
+      "asked_by": "ada",
+      "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
+      "at": "2026-12-25T09:30:00Z"
+    },
+    {
+      "place_id": "0af7651916cd43dd8448eb211c80319c",
+      "launch_id": null,
+      "lease_number": null,
+      "question_id": "019b5404-0011-7a3c-9e21-4f0d6b7c8a91",
+      "words": { "text": "What is a refund here?", "full_text_file": null },
+      "picked": {},
+      "asked_by": null,
+      "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
+      "at": "2026-12-25T09:30:00Z"
+    }
+  ]
+}

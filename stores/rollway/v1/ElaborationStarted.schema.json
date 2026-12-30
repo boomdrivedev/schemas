@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "An elaboration started",
+  "description": "An elaboration started in flume's place: read from the place's launch in flume's store of the drive. A start ends the one before it. Rollway takes a start only where its cause is what opened the elaboration last, so a computer that comes back late with an older launch starts nothing.",
+  "x-permission": "rollway.run",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["elaboration", "cause", "launch", "place", "at", "seq"],
+  "properties": {
+    "elaboration": { "$ref": "shared.schema.json#/$defs/id" },
+    "cause": {
+      "description": "The member's act that the start rests on, by the tag `type`. `yes`: the newest yes for this elaboration, with no end after it and nothing started by it yet. `intent`: the accept of an intent, for the intent's first elaboration, whose id is worked out from the intent's name and which has no start, no end and no yes of its own. `send`: a member sent notes, or sent a proposal back, which opens a closed elaboration again. It counts only where the elaboration's newest event among its yeses, starts and ends is an end, and the entry is above that end's `boom_entry`.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "act"],
+          "properties": {
+            "type": { "const": "yes" },
+            "act": {
+              "description": "The yes, by the SHA-256 of the signed bytes of its `v1.ElaborationAnswered`, in 64 lowercase hexadecimal digits.",
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "intent"],
+          "properties": {
+            "type": { "const": "intent" },
+            "intent": {
+              "description": "The intent that was accepted, by its version.",
+              "$ref": "shared.schema.json#/$defs/record"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "entry"],
+          "properties": {
+            "type": { "const": "send" },
+            "entry": {
+              "description": "The entry of Boom's log in which the member sent it.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
+        }
+      ]
+    },
+    "launch": {
+      "description": "The launch that runs it, whose id is made from the cause.",
+      "$ref": "shared.schema.json#/$defs/launch_id"
+    },
+    "place": {
+      "description": "flume's place that runs it.",
+      "$ref": "shared.schema.json#/$defs/place_id"
+    },
+    "at": { "description": "When it started.", "$ref": "shared.schema.json#/$defs/time" },
+    "seq": {
+      "description": "The number in flume's store of the drive of the place's launch, its `PlaceLaunched`, that the start was read from.",
+      "$ref": "shared.schema.json#/$defs/seq"
+    }
+  },
+  "examples": [
+    {
+      "elaboration": "4e6a8c0b2d4f6a8c1e3b5d7f9a0c2e4b",
+      "cause": {
+        "type": "yes",
+        "act": "fe0633bc9c9564fe5f526a9dc2ae1845c218366c76f0f831871b31fa2691ea38"
+      },
+      "launch": "lch-d042409958877c573c55b4790a7bee29",
+      "place": "6ead3efd7912a3fe41d808ae5b985226",
+      "at": "2026-12-10T10:06:00Z",
+      "seq": 12
+    },
+    {
+      "elaboration": "9c978ff430463f2084c97610d0463ce5",
+      "cause": { "type": "intent", "intent": "refunds-reach-the-buyer@51f7d3e8a2c6" },
+      "launch": "lch-e6ba5e5a62452ca753d075e043efb54d",
+      "place": "2c56bd251b61be155c0cb09570c3d2db",
+      "at": "2026-12-27T09:01:00Z",
+      "seq": 140
+    },
+    {
+      "elaboration": "9c978ff430463f2084c97610d0463ce5",
+      "cause": { "type": "send", "entry": 10555 },
+      "launch": "lch-cf7779aa1b6e28f0a6ef0367ef0c7fdf",
+      "place": "6e919df69c72bdc9b24520ad356ef644",
+      "at": "2026-12-28T10:00:00Z",
+      "seq": 171
+    }
+  ]
+}

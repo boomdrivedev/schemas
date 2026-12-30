@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "An elaboration's new words left as read",
+  "description": "A member left new words of an elaboration as read. The words stay with the elaboration, count as new no more, and start nothing. It carries no signature: nothing starts by it and nothing merges.",
+  "x-permission": "rollway.plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "elaboration",
+    "signals",
+    "by",
+    "at"
+  ],
+  "properties": {
+    "elaboration": {
+      "$ref": "shared.schema.json#/$defs/id"
+    },
+    "signals": {
+      "description": "The signals whose words the member left, each as `<key>#<n>`, one or more, no two the same.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "by": {
+      "description": "The member who left them, by their id.",
+      "$ref": "shared.schema.json#/$defs/member"
+    },
+    "at": {
+      "description": "When they were left.",
+      "$ref": "shared.schema.json#/$defs/time"
+    }
+  },
+  "examples": [
+    {
+      "elaboration": "4e6a8c0b2d4f6a8c1e3b5d7f9a0c2e4b",
+      "signals": [
+        "palette/dlv-3f9c2a7e5b1d4c8a9e0f6b2d7a4c1e85#1"
+      ],
+      "by": "mbr-0b6f4d2e-5c1a-4e8b-9f3d-7a2c6e1b8d40",
+      "at": "2026-12-18T09:00:00Z"
+    }
+  ]
+}

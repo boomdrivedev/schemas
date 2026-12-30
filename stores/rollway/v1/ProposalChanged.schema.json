@@ -66,20 +66,16 @@
       "act": "ProposalChanged",
       "drive": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "proposal": "89f0cad36ea1fe11fd97be48c0be6a84",
-      "proposal_hash": "ed62b8768685639746e800327c6025ef3ea083219119e845ba66fbced1dcec3b",
+      "proposal_hash": "2dfb892c8432714fda05be59b6cda608deb611f8bb03e77724ff72085c1857eb",
       "number": 1,
-      "change": {
-        "act": "points",
-        "unit": "c03bb9317777ad1c77de97aebe4b6ce5",
-        "points": 2
-      },
+      "change": { "act": "points", "unit": "c03bb9317777ad1c77de97aebe4b6ce5", "points": 2 },
       "place": null,
       "read_up_to": {
         "number": 38,
         "head": "fdd49a2e440ba6d61b3c14a716d9fbcd3160940e782f4fc4778fb914dc14452c"
       },
       "signers_last_act": null,
-      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAguSezpA5uuLWMPL6tqmrtp9Y8Mp\nzotAN3VOLu28M22f4AAAAHcm9sbHdheQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQy\nNTUxOQAAAEBpeRzKPS+VocJiTDtZJfZ7Owz5ii6RIBmVQc2ouRvgB3284H2KAGayKTHvDG\nvHplMq53C3u196kOfRqsZE35gB\n-----END SSH SIGNATURE-----\n",
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgAdCQkPbmuGit9iNQ+OSKaBKyfH\nTgRh2/VJOo6EVEo0oAAAAHcm9sbHdheQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQy\nNTUxOQAAAECWDh5aYTU7jVgCKIk1xLjwzXpbr98cZVemB3PvGLTrx8wkLcbTKejuQKzKRb\n34v3fihTissEIMljU4Ca7wZecE\n-----END SSH SIGNATURE-----\n",
       "at": "2026-12-24T08:55:00Z"
     },
     {
@@ -87,7 +83,7 @@
       "act": "ProposalChanged",
       "drive": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "proposal": "89f0cad36ea1fe11fd97be48c0be6a84",
-      "proposal_hash": "c00cc71bc7c356cf77060abae2867b0fae28d3a101f01b902372783e00b54a70",
+      "proposal_hash": "172607ebe63721e5c249a8f8ae272c5400e7ef4c56af1257de78b6884b99539c",
       "number": 2,
       "change": {
         "act": "add",
@@ -100,7 +96,7 @@
           "words": "Show when each export was made.",
           "points": 1,
           "claims": [],
-          "waits": ["554bbe2532433dc4b4c79ab0d4fa6780"]
+          "waits": [{ "type": "merged", "unit": "554bbe2532433dc4b4c79ab0d4fa6780" }]
         }
       },
       "place": "c2498615d2f47c625219c26200f608c1",
@@ -111,6 +107,137 @@
       "signers_last_act": null,
       "signature": null,
       "at": "2026-12-24T08:57:00Z"
+    },
+    {
+      "format": "rollway-act/1",
+      "act": "ProposalChanged",
+      "drive": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "proposal": "5af3edf50f8d495d4442969063410e6e",
+      "proposal_hash": "89ddd302a484d136023d59a87ac398ab6063def10ce15eae95b6f4bd8e73d90f",
+      "number": 1,
+      "change": {
+        "act": "waits",
+        "unit": "71ae6715148aeb8b7325e9144fe673d2",
+        "waits": [
+          {
+            "type": "installation",
+            "unit": "ff6876beda40a049a95688115890ae75",
+            "repository": "acme/api",
+            "component": "api",
+            "installation": "production",
+            "soak_seconds": null
+          }
+        ]
+      },
+      "place": "aceb977ec82994ff5343cef7f3b69cd2",
+      "read_up_to": {
+        "number": 60,
+        "head": "b6497014f465676f17e6fb35f491234354cebc4ec854157634d225926936abab"
+      },
+      "signers_last_act": null,
+      "signature": null,
+      "at": "2026-12-29T09:05:00Z"
+    },
+    {
+      "format": "rollway-act/1",
+      "act": "ProposalChanged",
+      "drive": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "proposal": "5af3edf50f8d495d4442969063410e6e",
+      "proposal_hash": "157d9782e7175f7e9b0953cb9cb6e18deb901e967a840cb30df23634cfba5cda",
+      "number": 2,
+      "change": {
+        "act": "no-work",
+        "no_work": [
+          {
+            "repository": "acme/api",
+            "claim": "a-receipt-comes-within-a-minute@3c4d5e6f7a8b",
+            "why": "The queue already sends each receipt at once.",
+            "looked_at": {
+              "revision": "4f2a9c1e0b7d3a5f6c8e9d0a1b2c3d4e5f6a7b8c",
+              "paths": ["src/mail/queue.ts"]
+            }
+          },
+          {
+            "repository": "acme/client",
+            "claim": "each-screen-has-a-title@0a1b2c3d4e5f",
+            "why": "The client has no screen without a title.",
+            "looked_at": {
+              "revision": "8d1e07b3c4f5a6978869504132b3c4d5e6f70819",
+              "paths": ["src/screens/index.ts", "src/screens/title.ts"]
+            }
+          }
+        ]
+      },
+      "place": "aceb977ec82994ff5343cef7f3b69cd2",
+      "read_up_to": {
+        "number": 61,
+        "head": "2d40a8cbba72597a2d36aeabdc41fd96836065c8b43005c08fd140a843ec8f41"
+      },
+      "signers_last_act": null,
+      "signature": null,
+      "at": "2026-12-29T09:06:00Z"
+    },
+    {
+      "format": "rollway-act/1",
+      "act": "ProposalChanged",
+      "drive": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "proposal": "5af3edf50f8d495d4442969063410e6e",
+      "proposal_hash": "93bddbfa4e9c56e946d4e93f6433928d1c9cba53446ae52b68e5e84c433cb7c3",
+      "number": 3,
+      "change": {
+        "act": "milestones",
+        "milestones": {
+          "new": [
+            {
+              "milestone": "d27c6a0f4b8e1c3a5f7092b4d6e8fa1c",
+              "name": "codes-are-sent",
+              "says": "The server sends each code within a minute."
+            },
+            {
+              "milestone": "b10491eacae080e350872a78c41be5b5",
+              "name": "sign-in-by-code",
+              "says": "A person signs in with a code."
+            }
+          ],
+          "places": [
+            {
+              "type": "installation",
+              "claim": "a-code-is-sent-within-a-minute@5d0c1e2f3a4b",
+              "milestone": "d27c6a0f4b8e1c3a5f7092b4d6e8fa1c",
+              "target": "3eb54ccacdbfeaed8cddf43a78d3d24e",
+              "repository": "acme/api",
+              "component": "api",
+              "installation": "production"
+            },
+            {
+              "type": "channel",
+              "claim": "a-person-signs-in-with-a-code@1f0c2b3a4d5e",
+              "milestone": "b10491eacae080e350872a78c41be5b5",
+              "target": "a5a0980a82d25180c5c27179a6128bf4",
+              "repository": "acme/client",
+              "component": "client",
+              "channel": "stable"
+            },
+            {
+              "type": "installation",
+              "claim": "a-wrong-code-says-what-to-do@7a8b9c0d1e2f",
+              "milestone": "b10491eacae080e350872a78c41be5b5",
+              "target": "0ca18cef79c7a2d97375b6aa108e98b7",
+              "repository": "acme/client",
+              "component": "client",
+              "installation": "app-store"
+            }
+          ]
+        }
+      },
+      "place": "aceb977ec82994ff5343cef7f3b69cd2",
+      "read_up_to": {
+        "number": 62,
+        "head": "4323ba5fc0d88ad2cbf65fef1aa34bf680edd32f9484e726816e634c0bc23bfd"
+      },
+      "signers_last_act": null,
+      "signature": null,
+      "at": "2026-12-29T09:07:00Z"
     }
   ]
 }

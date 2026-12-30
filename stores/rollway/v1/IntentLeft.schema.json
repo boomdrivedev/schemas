@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "An intent left an elaboration",
+  "description": "An intent left an elaboration: a member took it off, or the intent was rejected. An intent that a member leaves out before the yes leaves before that yes. Rollway refuses a member who takes off the last one. Where the last one was rejected, the elaboration ends by `v1.ElaborationEnded` with `intents`. It carries no signature: nothing starts by it and nothing merges, and a member can undo it.",
+  "x-permission": "rollway.plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["elaboration", "intent", "by", "at"],
+  "properties": {
+    "elaboration": { "$ref": "shared.schema.json#/$defs/id" },
+    "intent": {
+      "description": "The intent, by its name and version, as the elaboration holds it: Rollway refuses one at another version.",
+      "$ref": "shared.schema.json#/$defs/record"
+    },
+    "by": {
+      "description": "The member who took it off, by their id, or null where it left because a member rejected the intent.",
+      "type": ["string", "null"],
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "at": { "description": "When it left.", "$ref": "shared.schema.json#/$defs/time" }
+  },
+  "examples": [
+    {
+      "elaboration": "f2852deb9772e669914954a14e171790",
+      "intent": "checkout-in-under-a-minute@7c41d0e2a9b3",
+      "by": "mbr-0b6f4d2e-5c1a-4e8b-9f3d-7a2c6e1b8d40",
+      "at": "2026-12-28T09:30:00Z"
+    },
+    {
+      "elaboration": "f2852deb9772e669914954a14e171790",
+      "intent": "refunds-reach-the-buyer@51f7d3e8a2c6",
+      "by": null,
+      "at": "2026-12-28T12:00:00Z"
+    }
+  ]
+}

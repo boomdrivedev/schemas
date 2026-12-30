@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "A start",
-  "description": "An apply of an installation was started by timber's rule of when, by the cloud or by timber's command line: the index it converges the installation on, its try and when the try's wait ends, its id, the start that it replaces, and the member's ask where it carries one.",
+  "description": "An apply of an installation was started by timber's rule of when, by the cloud or by timber's command line: the index it converges the installation on, its try and when the try's wait ends, its id, the start that it replaces, and a person's ask where it carries one.",
   "x-permission": "timber.start",
   "type": "object",
   "additionalProperties": false,
@@ -42,7 +42,7 @@
       "$ref": "shared.schema.json#/$defs/digest"
     },
     "try": {
-      "description": "The start's try: 1 for a first start and the first after a report of the installation, and one more than the installation's last start otherwise.",
+      "description": "The start's try: 1 for the first start on a move, a new fact or an ask, and one more than the start that it follows where that one lapsed or ended unreadable.",
       "type": "integer",
       "minimum": 1,
       "maximum": 9007199254740991
@@ -68,7 +68,7 @@
       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
     },
     "asked": {
-      "description": "The member's ask to try again that this start carries, by its id, or null where it carries none: a UUID version 7, hyphenated and in lower case.",
+      "description": "A person's ask to try again that this start carries, by its id, or null where it carries none: a UUID version 7, hyphenated and in lower case.",
       "type": ["string", "null"],
       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
     }
@@ -112,6 +112,20 @@
       "try": 1,
       "wait_until": "2026-12-16T09:45:00Z",
       "at": "2026-12-16T09:30:00Z",
+      "by": "cloud",
+      "replaces": null,
+      "asked": null
+    },
+    {
+      "id": "019b3e31-0b40-7f77-8488-91a2b3c4d5e6",
+      "repository": "acme/app",
+      "component": "srv",
+      "installation": "staging",
+      "channel": "beta",
+      "index": "sha256:4d967a30111bf29f0eba01c448b375c1629b2fed01cdfcc3aed91f1b57d5dd5e",
+      "try": 1,
+      "wait_until": "2026-12-07T10:55:00Z",
+      "at": "2026-12-07T10:40:00Z",
       "by": "cloud",
       "replaces": null,
       "asked": "019b3e31-0a80-7c44-a155-6e7f8091a2b3"

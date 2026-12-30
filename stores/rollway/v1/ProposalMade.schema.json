@@ -1,11 +1,22 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "A proposal made",
-  "description": "A planning run or an agent proposed a change to the plan: the repositories it covers, why each is due, each bolt it touches, new or open, and each unit it adds, changes, moves or drops, as it leaves them. It waits for a member's answer.",
+  "description": "A planning run or an agent proposed a change to the plan: the repositories it covers, why each is due, each bolt it touches, new or open, and each unit it adds, changes, moves or drops, as it leaves them. It gives a reason for each claim that a repository needs no work for, and offers the claims that it plans their places in milestones. A yes approves these too. It waits for a member's answer.",
   "x-permission": "rollway.propose",
   "type": "object",
   "additionalProperties": false,
-  "required": ["proposal", "repositories", "place", "point", "reasons", "bolts", "units", "at"],
+  "required": [
+    "proposal",
+    "repositories",
+    "place",
+    "point",
+    "reasons",
+    "bolts",
+    "units",
+    "no_work",
+    "milestones",
+    "at"
+  ],
   "properties": {
     "proposal": { "$ref": "shared.schema.json#/$defs/id" },
     "repositories": {
@@ -40,6 +51,12 @@
       "type": "array",
       "items": { "$ref": "shared.schema.json#/$defs/proposed_unit" }
     },
+    "no_work": {
+      "description": "Why a claim needs no work in a repository that it covers, one for each such claim and repository, and empty where there is none. The reasons stand once the proposal has its yes, and not after a drop or a send back.",
+      "type": "array",
+      "items": { "$ref": "shared.schema.json#/$defs/no_work" }
+    },
+    "milestones": { "$ref": "shared.schema.json#/$defs/milestones" },
     "at": { "description": "When it was made.", "$ref": "shared.schema.json#/$defs/time" }
   },
   "examples": [
@@ -91,7 +108,7 @@
           "words": "Send back and Drop sign as Accept does.",
           "points": 2,
           "claims": ["a-member-signs-every-act-with-a-passkey@0c1d2e3f4a5b"],
-          "waits": ["c3e5a7b9d1f2a4c6e8b0d2f4a6c8e1b3"]
+          "waits": [{ "type": "merged", "unit": "c3e5a7b9d1f2a4c6e8b0d2f4a6c8e1b3" }]
         },
         {
           "does": "add",
@@ -106,6 +123,8 @@
           "waits": []
         }
       ],
+      "no_work": [],
+      "milestones": { "new": [], "places": [] },
       "at": "2026-12-10T09:00:00Z"
     },
     {
@@ -113,9 +132,7 @@
       "repositories": ["boomdrivedev/flume"],
       "place": null,
       "point": 57,
-      "reasons": [
-        { "why": "signal", "link": "https://github.com/boomdrivedev/flume/issues/12" }
-      ],
+      "reasons": [{ "why": "signal", "link": "https://github.com/boomdrivedev/flume/issues/12" }],
       "bolts": [],
       "units": [
         {
@@ -131,7 +148,173 @@
           "waits": []
         }
       ],
+      "no_work": [],
+      "milestones": { "new": [], "places": [] },
       "at": "2026-12-10T09:05:00Z"
+    },
+    {
+      "proposal": "5af3edf50f8d495d4442969063410e6e",
+      "repositories": ["acme/api", "acme/client"],
+      "place": "aceb977ec82994ff5343cef7f3b69cd2",
+      "point": 59,
+      "reasons": [
+        { "why": "not-holding", "link": "a-code-is-sent-within-a-minute@5d0c1e2f3a4b" },
+        { "why": "milestone", "link": "b10491eacae080e350872a78c41be5b5" }
+      ],
+      "bolts": [
+        {
+          "bolt": "720769f60507535218cfec20b822a5aa",
+          "repository": "acme/api",
+          "name": "codes-are-sent",
+          "goal": "The server sends a code to sign in with.",
+          "new": true
+        },
+        {
+          "bolt": "4932d7dd30cbdcc2ac6985093e1718db",
+          "repository": "acme/client",
+          "name": "sign-in-by-code",
+          "goal": "A person signs in with a code.",
+          "new": true
+        }
+      ],
+      "units": [
+        {
+          "does": "add",
+          "id": "ff6876beda40a049a95688115890ae75",
+          "repository": "acme/api",
+          "bolt": "720769f60507535218cfec20b822a5aa",
+          "name": "send-the-code",
+          "kind": "change",
+          "words": "Send a code of six digits to the address.",
+          "points": 3,
+          "claims": ["a-code-is-sent-within-a-minute@5d0c1e2f3a4b"],
+          "waits": []
+        },
+        {
+          "does": "add",
+          "id": "71ae6715148aeb8b7325e9144fe673d2",
+          "repository": "acme/client",
+          "bolt": "4932d7dd30cbdcc2ac6985093e1718db",
+          "name": "the-client-signs-in-by-code",
+          "kind": "change",
+          "words": "Ask for the code, and sign the person in with it.",
+          "points": 3,
+          "claims": ["a-person-signs-in-with-a-code@1f0c2b3a4d5e"],
+          "waits": [
+            {
+              "type": "installation",
+              "unit": "ff6876beda40a049a95688115890ae75",
+              "repository": "acme/api",
+              "component": "api",
+              "installation": "production",
+              "soak_seconds": 86400
+            }
+          ]
+        },
+        {
+          "does": "add",
+          "id": "c78c4796f3b90d320817e299aa9aa3b8",
+          "repository": "acme/client",
+          "bolt": "4932d7dd30cbdcc2ac6985093e1718db",
+          "name": "say-that-a-code-is-wrong",
+          "kind": "change",
+          "words": "Say that the code is wrong, and offer a new one.",
+          "points": 1,
+          "claims": ["a-wrong-code-says-what-to-do@7a8b9c0d1e2f"],
+          "waits": [
+            { "type": "merged", "unit": "71ae6715148aeb8b7325e9144fe673d2" },
+            {
+              "type": "channel",
+              "unit": "ff6876beda40a049a95688115890ae75",
+              "repository": "acme/api",
+              "component": "api",
+              "channel": "stable"
+            }
+          ]
+        }
+      ],
+      "no_work": [
+        {
+          "repository": "acme/api",
+          "claim": "a-receipt-comes-within-a-minute@3c4d5e6f7a8b",
+          "why": "The queue already sends each receipt at once.",
+          "looked_at": {
+            "revision": "4f2a9c1e0b7d3a5f6c8e9d0a1b2c3d4e5f6a7b8c",
+            "paths": ["src/mail/queue.ts"]
+          }
+        }
+      ],
+      "milestones": {
+        "new": [
+          {
+            "milestone": "b10491eacae080e350872a78c41be5b5",
+            "name": "sign-in-by-code",
+            "says": "A person signs in with a code."
+          }
+        ],
+        "places": [
+          {
+            "type": "installation",
+            "claim": "a-code-is-sent-within-a-minute@5d0c1e2f3a4b",
+            "milestone": "b10491eacae080e350872a78c41be5b5",
+            "target": "3eb54ccacdbfeaed8cddf43a78d3d24e",
+            "repository": "acme/api",
+            "component": "api",
+            "installation": "production"
+          },
+          {
+            "type": "channel",
+            "claim": "a-person-signs-in-with-a-code@1f0c2b3a4d5e",
+            "milestone": "b10491eacae080e350872a78c41be5b5",
+            "target": "a5a0980a82d25180c5c27179a6128bf4",
+            "repository": "acme/client",
+            "component": "client",
+            "channel": "stable"
+          },
+          {
+            "type": "none",
+            "claim": "a-wrong-code-says-what-to-do@7a8b9c0d1e2f",
+            "why": "It holds for all work on the screen."
+          }
+        ]
+      },
+      "at": "2026-12-29T09:00:00Z"
+    },
+    {
+      "proposal": "7b3e9d1f5a2c4e6088b0d2f4a6c8e0a2",
+      "repositories": ["acme/site"],
+      "place": "0af7651916cd43dd8448eb211c80319c",
+      "point": 71,
+      "reasons": [
+        {
+          "why": "not-holding",
+          "link": "an-order-shows-its-receipt@2f4b6d8e0a1c"
+        }
+      ],
+      "bolts": [],
+      "units": [
+        {
+          "does": "add",
+          "id": "3d5f7092b4c6e8fa1c3e50729b4d6f81",
+          "repository": "acme/site",
+          "bolt": null,
+          "name": "show-the-receipt",
+          "kind": "change",
+          "words": "Show the receipt of an order, and name each of its lines.",
+          "points": 2,
+          "claims": [
+            "an-order-shows-its-receipt@2f4b6d8e0a1c",
+            "a-receipt-names-each-line@9a7c5e3b1d0f"
+          ],
+          "waits": []
+        }
+      ],
+      "no_work": [],
+      "milestones": {
+        "new": [],
+        "places": []
+      },
+      "at": "2026-12-29T10:30:00Z"
     }
   ]
 }

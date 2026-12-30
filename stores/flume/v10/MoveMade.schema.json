@@ -1,0 +1,167 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "A member's move on a place's question, by the question's id: the move, its words, what the member had picked where they asked something back, the new words that go with it, the member who made it, and when. It stands in place of version 1's: `v9.MoveSigned` names it, and `v1.MoveAnswered` answers it. The statement that the member signs, which `v9.MoveSigned.envelope` holds, keeps the names of `v1.MoveMade` for its fields. Its body holds `drive`, `id`, `place`, `lease`, `question`, `move`, `words`, `answers`, `picked`, `said`, `by` and `made_at`, and each of them always stands: `answers` and `picked` as null, and `said` as an empty list, where they hold nothing. `lease` is `{ \"launch\", \"number\" }`, or null where `lease_number` is null. The third and the fourth example of `v9.MoveSigned` are the claims of the first and the fifth example here.",
+  "x-permission": "boomdrive.rail.answer",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "move_id",
+    "place_id",
+    "launch_id",
+    "lease_number",
+    "question_id",
+    "move",
+    "words",
+    "answers",
+    "picked",
+    "said",
+    "by",
+    "made_at"
+  ],
+  "properties": {
+    "move_id": {
+      "description": "The move's id, which its member's page makes: `move` of `v9.MoveSigned` and `id` of `v1.MoveAnswered`.",
+      "$ref": "shared.schema.json#/$defs/move_id"
+    },
+    "place_id": {
+      "description": "The place, by its id in flume's store: `place` of `v9.MoveSigned` and of `v1.MoveAnswered`.",
+      "$ref": "shared.schema.json#/$defs/place_id"
+    },
+    "launch_id": {
+      "$ref": "shared.schema.json#/$defs/launch_id_or_none",
+      "description": "The launch that gave the place, or null where its caller gave the launch no id. It can stand without a lease: `lease_number` says whether a lease gave the place."
+    },
+    "lease_number": {
+      "$ref": "shared.schema.json#/$defs/lease_number_or_none",
+      "description": "The number of the lease that the place runs under, or null for a place that no lease gave."
+    },
+    "question_id": {
+      "description": "The question that the move answers: `question` of `v9.MoveSigned`.",
+      "$ref": "shared.schema.json#/$defs/question_id"
+    },
+    "move": {
+      "$ref": "shared.schema.json#/$defs/move",
+      "description": "The move. Flume does it only where the question's `allowed_moves` holds it. An `ask` ends the question under its id, and flume writes `v10.QuestionAskedBack` for it."
+    },
+    "words": {
+      "description": "The answer's words, or what an `ask` asks back; null for a retry, for a drop and for an answer that gives `answers`, so that the answer is said once. Flume then writes the one text of the answer itself, from the question's set and `answers`, and so does the page where it shows the answer.",
+      "type": ["string", "null"],
+      "minLength": 1,
+      "maxLength": 8000
+    },
+    "answers": {
+      "description": "The answer to a question that was asked as a set, the `question_set` of its `v10.QuestionAsked`, whole, by each part. Null for each other move, for a question with its text alone, and where the member answered in one text, which `words` then holds. All of it fits the claim that the member signs, whose payload `v9.MoveSigned` limits. Flume holds it to the question's set: each part and each option is there; each part that is asked and is not `optional` has an answer; a part whose `only_if` is not picked has none; a number is within `least` and `most`, and so is the count of the options picked of `several`; `one` takes one option; no option stands twice; and an entry holds an option, a number, words, steps or files. The cloud writes an answer with `steps`, `failed` or `files` as this event alone: a flume that reads the older form of an answer refuses a `v1.MoveMade` that holds one of them. Own words alone answer any part. Where one of these fails, `v1.MoveAnswered` has `done` false and says why in its words.",
+      "type": ["object", "null"],
+      "additionalProperties": {
+        "$ref": "shared.schema.json#/$defs/answer"
+      }
+    },
+    "picked": {
+      "description": "For an `ask`, what the member had picked till then, by each part of the set, in the form of `answers`: `{}` where nothing. It is no answer. Null for each other move.",
+      "type": ["object", "null"],
+      "additionalProperties": {
+        "$ref": "shared.schema.json#/$defs/answer"
+      }
+    },
+    "said": {
+      "description": "The new words that go to the agent with this answer, in the order that the card shows them, no signal twice, empty where there are none. The words of a move that flume did not do count as new again.",
+      "$ref": "shared.schema.json#/$defs/said"
+    },
+    "by": {
+      "description": "The member's id.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "made_at": {
+      "description": "When the member made it.",
+      "$ref": "shared.schema.json#/$defs/time"
+    }
+  },
+  "examples": [
+    {
+      "move_id": "019b5406-0030-7a3c-9e21-4f0d6b7c8a93",
+      "place_id": "0af7651916cd43dd8448eb211c80319c",
+      "launch_id": null,
+      "lease_number": null,
+      "question_id": "019b5404-0010-7a3c-9e21-4f0d6b7c8a91",
+      "move": "answer",
+      "words": "The second form.",
+      "answers": null,
+      "picked": null,
+      "said": [],
+      "by": "member-7f3a",
+      "made_at": "2026-12-25T09:29:57Z"
+    },
+    {
+      "move_id": "019ad3b1-0460-7c22-9d33-4e55f6607182",
+      "place_id": "0af7651916cd43dd8448eb211c80319c",
+      "launch_id": null,
+      "lease_number": null,
+      "question_id": "019ad3a9-7c00-7d44-a1b2-3c4d5e6f7081",
+      "move": "retry",
+      "words": null,
+      "answers": null,
+      "picked": null,
+      "said": [],
+      "by": "member-7f3a",
+      "made_at": "2026-11-30T09:31:00Z"
+    },
+    {
+      "move_id": "019ad3b2-d920-7e44-bf55-6077182930a4",
+      "place_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+      "launch_id": "c0ffee00-1234-4abc-9def-0123456789ab",
+      "lease_number": 1,
+      "question_id": "019ad3a6-ec80-7f02-8b5d-2c4e6a8b0d13",
+      "move": "drop",
+      "words": null,
+      "answers": null,
+      "picked": null,
+      "said": [],
+      "by": "member-2b9c",
+      "made_at": "2026-11-30T09:33:00Z"
+    },
+    {
+      "move_id": "019b5406-0010-7a3c-9e21-4f0d6b7c8a91",
+      "place_id": "0af7651916cd43dd8448eb211c80319c",
+      "launch_id": null,
+      "lease_number": null,
+      "question_id": "019b5404-0011-7a3c-9e21-4f0d6b7c8a91",
+      "move": "answer",
+      "words": null,
+      "answers": {
+        "who": {
+          "options": ["second"],
+          "words": "On a weekend, the lead."
+        }
+      },
+      "picked": null,
+      "said": [
+        {
+          "signal": "palette/dlv-3f9c2a7e5b1d4c8a9e0f6b2d7a4c1e85#1",
+          "words": "A refund above 300 euros waits for the lead."
+        }
+      ],
+      "by": "member-7f3a",
+      "made_at": "2026-12-25T09:29:58Z"
+    },
+    {
+      "move_id": "019b5406-0020-7a3c-9e21-4f0d6b7c8a92",
+      "place_id": "0af7651916cd43dd8448eb211c80319c",
+      "launch_id": null,
+      "lease_number": null,
+      "question_id": "019b5404-0011-7a3c-9e21-4f0d6b7c8a91",
+      "move": "ask",
+      "words": "Does a second person cost us a day?",
+      "answers": null,
+      "picked": {
+        "who": {
+          "options": ["second"]
+        }
+      },
+      "said": [],
+      "by": "member-7f3a",
+      "made_at": "2026-12-25T09:29:59Z"
+    }
+  ]
+}

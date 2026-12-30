@@ -37,6 +37,27 @@
       "description": "The store's tree's root at that size.",
       "$ref": "shared.schema.json#/$defs/root"
     },
+    "startedOverFrom": {
+      "description": "The last head of this store that the ledger held before the store started over. It stands on the first head of the new store alone. Left out, this head goes on from the store's head before it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "size",
+        "root"
+      ],
+      "properties": {
+        "size": {
+          "description": "The size of the store's tree at that head.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "root": {
+          "description": "The store's tree's root at that size.",
+          "$ref": "shared.schema.json#/$defs/root"
+        }
+      }
+    },
     "checkpoint": {
       "description": "The head as its writer signed it, a signed note, as text; where the store's object wrote it, its origin is `boomdrive.dev/<class>/<store id>`. The ledger keeps it as written and verifies none of it.",
       "type": "string",
@@ -94,6 +115,21 @@
       "root": "3T/siCPoeocWVIUzAS+gvLdeXtFGE3SYJdk8j1SlwTM=",
       "checkpoint": "boomdrive.dev/BoomStore/boom_7c9e6679-7425-40de-944b-e07fc1f90ae7\n12\n3T/siCPoeocWVIUzAS+gvLdeXtFGE3SYJdk8j1SlwTM=\n\n— boomdrive.dev/BoomStore/boom_7c9e6679-7425-40de-944b-e07fc1f90ae7 IJDBOEQDR+Sm5pT0wr1GMQHrNVUt8NS/duCvoljt0yjvxKHQ5SNdQKusYfZSongIGos/TR40owbql9YDmdDPTMFr4AQ=\n",
       "at": "2026-12-12T10:05:00Z"
+    },
+    {
+      "store": "flume",
+      "drive": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "writtenBy": {
+        "is": "cloud"
+      },
+      "size": 1,
+      "root": "hmoUc8SgDQ24HVXBXPPMjROPpohhiUNLCHoeAlR2rAE=",
+      "startedOverFrom": {
+        "size": 175,
+        "root": "Hc0AOuQ579tKNy52y1pPuyaWDqugNYvyZ6v+n+Jl7Ts="
+      },
+      "checkpoint": "boomdrive.dev/FlumeStore/flume_7c9e6679-7425-40de-944b-e07fc1f90ae7\n1\nhmoUc8SgDQ24HVXBXPPMjROPpohhiUNLCHoeAlR2rAE=\n\n— boomdrive.dev/FlumeStore/flume_7c9e6679-7425-40de-944b-e07fc1f90ae7 a+yQ3qNCMYeH2KuxiCuTX5RDI2bYusYyKfd+m+dYNFUZmZR+iG7UVq5CtWeXEUG15nnfjGmc5zswciHj4yvMXxkXawg=\n",
+      "at": "2026-12-30T09:00:00Z"
     }
   ]
 }

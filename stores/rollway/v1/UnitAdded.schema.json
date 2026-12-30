@@ -54,15 +54,15 @@
         "words": "The page shows the member whose key signed each act.",
         "points": 2,
         "claims": ["a-member-signs-every-act-with-a-passkey@0c1d2e3f4a5b"],
-        "waits": ["c3e5a7b9d1f2a4c6e8b0d2f4a6c8e1b3"]
+        "waits": [{ "type": "merged", "unit": "c3e5a7b9d1f2a4c6e8b0d2f4a6c8e1b3" }]
       },
       "bolt_hash": "b28e5c560279253111ccbbacef9b3dd455b355c42654c327c48427e96b9c473b",
       "read_up_to": {
         "number": 5,
         "head": "4a8a6a317a7d9f89d796453e97da71e7a0308e1521035945d0ea6169a694a37a"
       },
-      "signers_last_act": "f1c174cadfde8c45f016d7c3e61bd25555a86918090c2a7aaf4d01dbb9a50b35",
-      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAguSezpA5uuLWMPL6tqmrtp9Y8Mp\nzotAN3VOLu28M22f4AAAAHcm9sbHdheQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQy\nNTUxOQAAAEBIcGzhLw+6tGqrRbdX/uUCABP5Y8txafiNf4MdgZ4tigYr3NG2rRbZWTzXuJ\n8ebD/QqILYz38tS1PuxaXwdk0I\n-----END SSH SIGNATURE-----\n",
+      "signers_last_act": "fe0633bc9c9564fe5f526a9dc2ae1845c218366c76f0f831871b31fa2691ea38",
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgAdCQkPbmuGit9iNQ+OSKaBKyfH\nTgRh2/VJOo6EVEo0oAAAAHcm9sbHdheQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQy\nNTUxOQAAAEDnzIvcVKdB0s2WdI6x2jSnT+ui4dAeYpW46gxX5e8BKKDwkSkUIsCDXzIxPe\ny1jeNvoiG1HtSrE+ZGcim4O9AO\n-----END SSH SIGNATURE-----\n",
       "at": "2026-12-10T11:00:00Z"
     }
   ]

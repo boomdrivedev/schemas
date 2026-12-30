@@ -6,8 +6,9 @@
   "additionalProperties": false,
   "required": [
     "place_id",
-    "lease",
-    "target",
+    "launch_id",
+    "lease_number",
+    "retry_target",
     "stage",
     "instructions",
     "prerequisites",
@@ -21,17 +22,21 @@
       "$ref": "shared.schema.json#/$defs/place_id",
       "description": "The place, by its id in flume's store."
     },
-    "lease": {
-      "$ref": "shared.schema.json#/$defs/lease_or_none",
-      "description": "The launch and the number of the lease that the place runs under, or null for a place that no lease gave."
+    "launch_id": {
+      "$ref": "shared.schema.json#/$defs/launch_id_or_none",
+      "description": "The launch that gave the place, or null where its caller gave the launch no id. It can stand without a lease: `lease_number` says whether a lease gave the place."
     },
-    "target": {
+    "lease_number": {
+      "$ref": "shared.schema.json#/$defs/lease_number_or_none",
+      "description": "The number of the lease that the place runs under, or null for a place that no lease gave."
+    },
+    "retry_target": {
       "$ref": "shared.schema.json#/$defs/retry_target",
       "description": "What starts again."
     },
     "stage": {
       "$ref": "shared.schema.json#/$defs/stage_or_none",
-      "description": "The stage named, or null where the target names none."
+      "description": "The stage named, or null where the retry names none."
     },
     "instructions": {
       "$ref": "shared.schema.json#/$defs/text_or_none",
@@ -53,7 +58,7 @@
     },
     "cause": {
       "$ref": "shared.schema.json#/$defs/cause_id",
-      "description": "The id of what caused the event: a request, an act, another event, or a turn of flume's own."
+      "description": "The id of what caused the event: a request, a call, another event, or a turn of flume's own."
     },
     "at": {
       "$ref": "shared.schema.json#/$defs/time",
@@ -63,8 +68,9 @@
   "examples": [
     {
       "place_id": "0af7651916cd43dd8448eb211c80319c",
-      "lease": null,
-      "target": "stage",
+      "launch_id": null,
+      "lease_number": null,
+      "retry_target": "stage",
       "stage": "code",
       "instructions": {
         "text": "Go on once the client's new names are merged.",
@@ -87,8 +93,9 @@
     },
     {
       "place_id": "0af7651916cd43dd8448eb211c80319c",
-      "lease": null,
-      "target": "current",
+      "launch_id": null,
+      "lease_number": null,
+      "retry_target": "submission",
       "stage": null,
       "instructions": null,
       "prerequisites": [],

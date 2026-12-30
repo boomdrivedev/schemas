@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "A host declined a launch's offer at a lease's number: the launch, the lease's number, the host, why, flume's words, and when. It names no place. A host declines a lease once for each thing in the way, and never twice for the same one, also where two of them come and go in turn.",
+  "x-permission": "boomdrive.host.report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["launch_id", "lease_number", "host", "reason", "words", "at"],
+  "properties": {
+    "launch_id": {
+      "$ref": "shared.schema.json#/$defs/launch_id",
+      "description": "The launch, by its id."
+    },
+    "lease_number": {
+      "$ref": "shared.schema.json#/$defs/lease_number",
+      "description": "The number of the lease whose offer the host declined."
+    },
+    "host": {
+      "description": "The host that declined, as its `host.toml` names it.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "reason": {
+      "description": "The first thing in the way that the host found. `repository`: The host has no clone of the repository that a launch can use. `kind`: The host can't run the kind, or the offer can't be run as it is: its input, its name or a hold that it asks for. `stream`: The host has no stream that the place can run in. `blocked`: The repository and the kind are here, and something else stops the start: a branch or a change of the same name, a commit that can't be fetched, or settings that can't be read. `room`: A start would wait now: for room on the host or in the account, or on a paused stream.",
+      "type": "string",
+      "enum": ["repository", "kind", "stream", "blocked", "room"]
+    },
+    "words": {
+      "description": "flume's words for it. They begin with what stands in the way.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000
+    },
+    "at": { "$ref": "shared.schema.json#/$defs/time", "description": "When the host declined it." }
+  },
+  "examples": [
+    {
+      "launch_id": "c0ffee00-1234-4abc-9def-0123456789ab",
+      "lease_number": 1,
+      "host": "hst-0123456789abcdef0123456789abcdef",
+      "reason": "repository",
+      "words": "this host keeps no clone of acme/atlas",
+      "at": "2026-12-11T09:16:00Z"
+    },
+    {
+      "launch_id": "c0ffee00-1234-4abc-9def-0123456789ab",
+      "lease_number": 1,
+      "host": "hst-0123456789abcdef0123456789abcdef",
+      "reason": "kind",
+      "words": "the kind acme/bolt@2 is not on this host",
+      "at": "2026-12-11T09:17:00Z"
+    },
+    {
+      "launch_id": "c0ffee00-1234-4abc-9def-0123456789ab",
+      "lease_number": 1,
+      "host": "hst-0123456789abcdef0123456789abcdef",
+      "reason": "stream",
+      "words": "this host declares no stream for acme/atlas",
+      "at": "2026-12-11T09:18:00Z"
+    },
+    {
+      "launch_id": "c0ffee00-1234-4abc-9def-0123456789ab",
+      "lease_number": 1,
+      "host": "hst-0123456789abcdef0123456789abcdef",
+      "reason": "blocked",
+      "words": "the branch change/write-the-rows exists already",
+      "at": "2026-12-11T09:19:00Z"
+    },
+    {
+      "launch_id": "c0ffee00-1234-4abc-9def-0123456789ab",
+      "lease_number": 2,
+      "host": "hst-fedcba9876543210fedcba9876543210",
+      "reason": "room",
+      "words": "a stage waits for room in the stream work",
+      "at": "2026-12-11T09:46:00Z"
+    }
+  ]
+}

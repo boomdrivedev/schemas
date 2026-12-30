@@ -4,15 +4,28 @@
   "x-permission": "boomdrive.host.report",
   "type": "object",
   "additionalProperties": false,
-  "required": ["place_id", "lease", "checkout_number", "revision", "source", "cause", "at"],
+  "required": [
+    "place_id",
+    "launch_id",
+    "lease_number",
+    "checkout_number",
+    "revision",
+    "source",
+    "cause",
+    "at"
+  ],
   "properties": {
     "place_id": {
       "$ref": "shared.schema.json#/$defs/place_id",
       "description": "The place, by its id in flume's store."
     },
-    "lease": {
-      "$ref": "shared.schema.json#/$defs/lease_or_none",
-      "description": "The launch and the number of the lease that the place runs under, or null for a place that no lease gave."
+    "launch_id": {
+      "$ref": "shared.schema.json#/$defs/launch_id_or_none",
+      "description": "The launch that gave the place, or null where its caller gave the launch no id. It can stand without a lease: `lease_number` says whether a lease gave the place."
+    },
+    "lease_number": {
+      "$ref": "shared.schema.json#/$defs/lease_number_or_none",
+      "description": "The number of the lease that the place runs under, or null for a place that no lease gave."
     },
     "checkout_number": {
       "$ref": "shared.schema.json#/$defs/int",
@@ -28,7 +41,7 @@
     },
     "cause": {
       "$ref": "shared.schema.json#/$defs/cause_id",
-      "description": "The id of what caused the event: a request, an act, another event, or a turn of flume's own."
+      "description": "The id of what caused the event: a request, a call, another event, or a turn of flume's own."
     },
     "at": {
       "$ref": "shared.schema.json#/$defs/time",
@@ -38,7 +51,8 @@
   "examples": [
     {
       "place_id": "0af7651916cd43dd8448eb211c80319c",
-      "lease": null,
+      "launch_id": null,
+      "lease_number": null,
       "checkout_number": 2,
       "revision": "4e1f0a2c9d8b7a6f5e4d3c2b1a0f9e8d7c6b5a4f",
       "source": "origin",

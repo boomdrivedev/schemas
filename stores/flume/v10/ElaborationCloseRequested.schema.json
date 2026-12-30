@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "The close of an elaboration was requested of a computer that a launch of it was offered to, once Rollway's store holds an `ElaborationEnded`: for the launch that this names, and for each other launch of the elaboration that was offered and has not ended. A second request for the same launch is the same request, and the first counts. The computer that holds the launch's place writes its own `FinishRequested`. A computer that has not launched it yet launches nothing. An elaboration that is opened again has a new launch, so a late request never ends its new place.",
+  "x-permission": "rollway.run",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["launch_id", "runs_later_stages", "boom_entry", "requested_by", "at"],
+  "properties": {
+    "launch_id": {
+      "description": "A launch of the elaboration.",
+      "$ref": "shared.schema.json#/$defs/launch_id"
+    },
+    "runs_later_stages": {
+      "$ref": "shared.schema.json#/$defs/bool",
+      "description": "Whether the stages of its kind that come after the talk run. False where the intent that closed it was canceled or rejected, and else true."
+    },
+    "boom_entry": {
+      "description": "The newest entry of Boom's log when the elaboration closed, or 0, as Rollway's `ElaborationEnded` holds it. A note opens the elaboration again only where the entry that sent it is a higher number, never by a time.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "requested_by": {
+      "description": "The member who closed it, by their id, or null where its intents or its kind did.",
+      "type": ["string", "null"],
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "at": {
+      "description": "When it was requested.",
+      "$ref": "shared.schema.json#/$defs/time"
+    }
+  },
+  "examples": [
+    {
+      "launch_id": "lch-d042409958877c573c55b4790a7bee29",
+      "runs_later_stages": true,
+      "boom_entry": 9120,
+      "requested_by": "mbr-0b6f4d2e-5c1a-4e8b-9f3d-7a2c6e1b8d40",
+      "at": "2026-12-16T16:00:01Z"
+    },
+    {
+      "launch_id": "lch-e6ba5e5a62452ca753d075e043efb54d",
+      "runs_later_stages": true,
+      "boom_entry": 10554,
+      "requested_by": null,
+      "at": "2026-12-27T18:00:01Z"
+    },
+    {
+      "launch_id": "lch-cf7779aa1b6e28f0a6ef0367ef0c7fdf",
+      "runs_later_stages": false,
+      "boom_entry": 10612,
+      "requested_by": null,
+      "at": "2026-12-28T12:00:01Z"
+    }
+  ]
+}

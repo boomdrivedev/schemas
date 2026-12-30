@@ -6,13 +6,13 @@
   "additionalProperties": false,
   "required": [
     "place_id",
-    "lease",
+    "launch_id",
+    "lease_number",
     "question_id",
     "question_key",
     "stage",
     "region_state",
     "question_text",
-    "answerer_kind",
     "addressee",
     "allowed_moves",
     "cause",
@@ -23,9 +23,13 @@
       "$ref": "shared.schema.json#/$defs/place_id",
       "description": "The place, by its id in flume's store."
     },
-    "lease": {
-      "$ref": "shared.schema.json#/$defs/lease_or_none",
-      "description": "The launch and the number of the lease that the place runs under, or null for a place that no lease gave."
+    "launch_id": {
+      "$ref": "shared.schema.json#/$defs/launch_id_or_none",
+      "description": "The launch that gave the place, or null where its caller gave the launch no id. It can stand without a lease: `lease_number` says whether a lease gave the place."
+    },
+    "lease_number": {
+      "$ref": "shared.schema.json#/$defs/lease_number_or_none",
+      "description": "The number of the lease that the place runs under, or null for a place that no lease gave."
     },
     "question_id": {
       "$ref": "shared.schema.json#/$defs/question_id",
@@ -47,16 +51,12 @@
       "$ref": "shared.schema.json#/$defs/text_or_none",
       "description": "What is asked, or null where the moves say it all."
     },
-    "answerer_kind": {
-      "$ref": "shared.schema.json#/$defs/answered_by_or_none",
-      "description": "Whether a person or an agent answers it. Null where nobody is named, so the place's recipients answer."
-    },
     "addressee": {
       "$ref": "shared.schema.json#/$defs/address_or_none",
-      "description": "The role or the person that it is for, or null for the place's recipients."
+      "description": "The role that is to answer, whose agent then does, or null where the place's recipients answer."
     },
     "allowed_moves": {
-      "description": "The moves that it takes.",
+      "description": "The moves that it takes. It holds `ask` only where an agent stands behind the question: there is nobody to ask behind a question of a statechart or of the merge queue.",
       "type": "array",
       "maxItems": 500,
       "items": { "$ref": "shared.schema.json#/$defs/move" }
@@ -67,7 +67,7 @@
     },
     "cause": {
       "$ref": "shared.schema.json#/$defs/cause_id",
-      "description": "The id of what caused the event: a request, an act, another event, or a turn of flume's own."
+      "description": "The id of what caused the event: a request, a call, another event, or a turn of flume's own."
     },
     "at": {
       "$ref": "shared.schema.json#/$defs/time",
@@ -77,7 +77,8 @@
   "examples": [
     {
       "place_id": "0af7651916cd43dd8448eb211c80319c",
-      "lease": null,
+      "launch_id": null,
+      "lease_number": null,
       "question_id": "019b5404-0010-7a3c-9e21-4f0d6b7c8a91",
       "question_key": "code/1/ended-short",
       "stage": "code",
@@ -86,7 +87,6 @@
         "text": "Which of the two forms do you want?",
         "full_text_file": null
       },
-      "answerer_kind": "person",
       "addressee": null,
       "allowed_moves": ["answer", "drop"],
       "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
@@ -94,13 +94,13 @@
     },
     {
       "place_id": "0af7651916cd43dd8448eb211c80319c",
-      "lease": null,
+      "launch_id": null,
+      "lease_number": null,
       "question_id": "019b5404-0010-7a3c-9e21-4f0d6b7c8a91",
       "question_key": "code/1/lost",
       "stage": "code",
       "region_state": null,
       "question_text": null,
-      "answerer_kind": "agent",
       "addressee": "review",
       "allowed_moves": ["retry", "drop"],
       "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
@@ -108,7 +108,8 @@
     },
     {
       "place_id": "0af7651916cd43dd8448eb211c80319c",
-      "lease": null,
+      "launch_id": null,
+      "lease_number": null,
       "question_id": "019b5404-0010-7a3c-9e21-4f0d6b7c8a91",
       "question_key": "main#1",
       "stage": null,
@@ -121,7 +122,6 @@
         "text": "Does the work go on?",
         "full_text_file": null
       },
-      "answerer_kind": null,
       "addressee": null,
       "allowed_moves": ["answer", "drop"],
       "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
@@ -129,7 +129,8 @@
     },
     {
       "place_id": "0af7651916cd43dd8448eb211c80319c",
-      "lease": null,
+      "launch_id": null,
+      "lease_number": null,
       "question_id": "019b5404-0011-7a3c-9e21-4f0d6b7c8a91",
       "question_key": "code/1/ended-short",
       "stage": "code",
@@ -138,12 +139,8 @@
         "text": "Who may give a refund over £500?",
         "full_text_file": null
       },
-      "answerer_kind": "person",
       "addressee": null,
-      "allowed_moves": [
-        "answer",
-        "drop"
-      ],
+      "allowed_moves": ["answer", "ask", "drop"],
       "question_set": {
         "questions": [
           {

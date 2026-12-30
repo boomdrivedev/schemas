@@ -1,0 +1,287 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "The milestones changed",
+  "description": "A member changed the drive's milestones by one change or more, with one signature. The changes apply in their order, and all of them or none. An act on milestones that changed after the member read them is refused, since `milestones_hash` is then another. It is a signed act of the form `rollway-act/1`: the member signs every field of it but `signature`.",
+  "x-permission": "rollway.plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "act",
+    "drive",
+    "milestones_hash",
+    "changes",
+    "read_up_to",
+    "signers_last_act",
+    "signature",
+    "at"
+  ],
+  "properties": {
+    "format": {
+      "description": "The form of the signed act, with its version.",
+      "const": "rollway-act/1"
+    },
+    "act": {
+      "description": "Which act it is: the event's name without its version, so that the bytes of one act are never those of another.",
+      "const": "MilestonesChanged"
+    },
+    "drive": { "$ref": "shared.schema.json#/$defs/drive" },
+    "milestones_hash": { "$ref": "shared.schema.json#/$defs/milestones_hash" },
+    "changes": {
+      "description": "The changes, one or more, in the order in which they apply, by the tag `act`: `make` a milestone, `describe` one with another name or sentence, `add-target` and `remove-target`, which Rollway refuses on a milestone that was reached, `move` one in the drive's order, or `drop` one.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["act", "milestone", "after"],
+            "properties": {
+              "act": { "const": "make" },
+              "milestone": { "$ref": "shared.schema.json#/$defs/milestone" },
+              "after": {
+                "description": "The milestone that it stands after in the drive's order, or null for the first place.",
+                "type": ["string", "null"],
+                "pattern": "^[0-9a-f]{32}$"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["act", "milestone", "name", "says"],
+            "properties": {
+              "act": { "const": "describe" },
+              "milestone": {
+                "description": "The milestone.",
+                "$ref": "shared.schema.json#/$defs/id"
+              },
+              "name": {
+                "description": "Its name from now on, in kebab case.",
+                "$ref": "shared.schema.json#/$defs/name"
+              },
+              "says": {
+                "description": "What it is from now on, in one sentence.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "pattern": "^[^\\r\\n]+$"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["act", "milestone", "target"],
+            "properties": {
+              "act": { "const": "add-target" },
+              "milestone": {
+                "description": "The milestone.",
+                "$ref": "shared.schema.json#/$defs/id"
+              },
+              "target": { "$ref": "shared.schema.json#/$defs/target" }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["act", "milestone", "target"],
+            "properties": {
+              "act": { "const": "remove-target" },
+              "milestone": {
+                "description": "The milestone.",
+                "$ref": "shared.schema.json#/$defs/id"
+              },
+              "target": {
+                "description": "The target, by its id.",
+                "$ref": "shared.schema.json#/$defs/id"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["act", "milestone", "after"],
+            "properties": {
+              "act": { "const": "move" },
+              "milestone": {
+                "description": "The milestone.",
+                "$ref": "shared.schema.json#/$defs/id"
+              },
+              "after": {
+                "description": "The milestone that it now stands after, or null for the first place.",
+                "type": ["string", "null"],
+                "pattern": "^[0-9a-f]{32}$"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["act", "milestone"],
+            "properties": {
+              "act": { "const": "drop" },
+              "milestone": {
+                "description": "The milestone.",
+                "$ref": "shared.schema.json#/$defs/id"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "read_up_to": { "$ref": "shared.schema.json#/$defs/read_up_to" },
+    "signers_last_act": {
+      "description": "The SHA-256 of the signed bytes of the signer's act before this one in this store, by any key of the same member, in 64 lowercase hexadecimal digits, or null for their first.",
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "signature": { "$ref": "shared.schema.json#/$defs/act_signature" },
+    "at": { "description": "When they were changed.", "$ref": "shared.schema.json#/$defs/time" }
+  },
+  "examples": [
+    {
+      "format": "rollway-act/1",
+      "act": "MilestonesChanged",
+      "drive": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "milestones_hash": "15ba5b0a7b6e9aa000da030ee7ae4e5b1cedf429caf2159f81f47735c0ae7fed",
+      "changes": [
+        {
+          "act": "make",
+          "milestone": {
+            "milestone": "b10491eacae080e350872a78c41be5b5",
+            "name": "sign-in-with-a-code",
+            "says": "A person can use a code.",
+            "targets": [
+              {
+                "type": "channel",
+                "id": "02312da9f253379e153b7b6b4e010e65",
+                "claim": "a-person-signs-in-with-a-code@1f0c2b3a4d5e",
+                "repository": "acme/client",
+                "component": "client",
+                "channel": "stable"
+              },
+              {
+                "type": "installation",
+                "id": "30f7c794fd62023d5d329e870c38523a",
+                "claim": "a-code-is-sent-within-a-minute@5d0c1e2f3a4b",
+                "repository": "acme/api",
+                "component": "api",
+                "installation": "production"
+              },
+              {
+                "type": "words",
+                "id": "6043d162c5152d48a587961a93fbc5ff",
+                "words": "The sender's address is confirmed.",
+                "by": "mbr-0b6f4d2e-5c1a-4e8b-9f3d-7a2c6e1b8d40"
+              }
+            ]
+          },
+          "after": null
+        },
+        {
+          "act": "make",
+          "milestone": {
+            "milestone": "25b02783336ec4650a5810abcb7ec641",
+            "name": "receipts-at-once",
+            "says": "A receipt comes at once.",
+            "targets": [
+              {
+                "type": "installation",
+                "id": "76353e148dd455a08f2d1fed6f0f36ca",
+                "claim": "a-receipt-comes-within-a-minute@3c4d5e6f7a8b",
+                "repository": "acme/api",
+                "component": "api",
+                "installation": "production"
+              }
+            ]
+          },
+          "after": "b10491eacae080e350872a78c41be5b5"
+        },
+        {
+          "act": "make",
+          "milestone": {
+            "milestone": "905e8932a3a2bceee105fad78d40e5bf",
+            "name": "titles-on-each-screen",
+            "says": "Each screen says what it is.",
+            "targets": [
+              {
+                "type": "channel",
+                "id": "c14f101e379d267e64889aee85248c20",
+                "claim": "each-screen-has-a-title@0a1b2c3d4e5f",
+                "repository": "acme/client",
+                "component": "client",
+                "channel": "beta"
+              }
+            ]
+          },
+          "after": "25b02783336ec4650a5810abcb7ec641"
+        }
+      ],
+      "read_up_to": {
+        "number": 21,
+        "head": "c67c50ed106d3fb250ed539784ef8e7e5762f44e6e3fb53a1859c39724bf7478"
+      },
+      "signers_last_act": "d7413fd8869f5e58e273c9ad99d9b9c8046faa1afbf7d6baed8f05454e550d8a",
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgAdCQkPbmuGit9iNQ+OSKaBKyfH\nTgRh2/VJOo6EVEo0oAAAAHcm9sbHdheQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQy\nNTUxOQAAAEBQdO2Tx6uyaQMHT6ud7fiomJ1FToLwlL+918Bv2sZ2ZifuRXoGJUoHazvMI5\no4zZi46yJADKyO8VheHnFdjPgK\n-----END SSH SIGNATURE-----\n",
+      "at": "2026-12-13T09:00:00Z"
+    },
+    {
+      "format": "rollway-act/1",
+      "act": "MilestonesChanged",
+      "drive": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "milestones_hash": "dabb9c9725f41cf114a015519b123cf2c0e0eb282507d1fceaef2663b134f647",
+      "changes": [
+        {
+          "act": "describe",
+          "milestone": "b10491eacae080e350872a78c41be5b5",
+          "name": "sign-in-by-code",
+          "says": "A person signs in with a code."
+        },
+        {
+          "act": "add-target",
+          "milestone": "905e8932a3a2bceee105fad78d40e5bf",
+          "target": {
+            "type": "installation",
+            "id": "0aeabda8bbfb5b845a2a303a15022a36",
+            "claim": "each-screen-has-a-title@0a1b2c3d4e5f",
+            "repository": "acme/client",
+            "component": "client",
+            "installation": "app-store"
+          }
+        },
+        {
+          "act": "remove-target",
+          "milestone": "b10491eacae080e350872a78c41be5b5",
+          "target": "30f7c794fd62023d5d329e870c38523a"
+        },
+        { "act": "move", "milestone": "905e8932a3a2bceee105fad78d40e5bf", "after": null },
+        { "act": "drop", "milestone": "25b02783336ec4650a5810abcb7ec641" }
+      ],
+      "read_up_to": {
+        "number": 22,
+        "head": "dc673845561c3356b5a8ab93fa5e137ca890cf5e9023823285dd8d02b5c1ed08"
+      },
+      "signers_last_act": "d6281db3f92fbd247c2f0d5a659d8f1452b718e32d7df14eda0cc06417f090a6",
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgAdCQkPbmuGit9iNQ+OSKaBKyfH\nTgRh2/VJOo6EVEo0oAAAAHcm9sbHdheQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQy\nNTUxOQAAAEATaD52yHbJO83CPbSR3GGBWutcfF93cVTEpQ7yI+gcyzssIurtlug42TwtHQ\nb5/yQewI0FIkaL3TeCUM8TFVkN\n-----END SSH SIGNATURE-----\n",
+      "at": "2026-12-13T09:10:00Z"
+    },
+    {
+      "format": "rollway-act/1",
+      "act": "MilestonesChanged",
+      "drive": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "milestones_hash": "3bb053e02cf15ccb847462ae87846303b58bfa46e8f9b8933ecabdc7d2ca3d4c",
+      "changes": [
+        { "act": "move", "milestone": "b10491eacae080e350872a78c41be5b5", "after": null }
+      ],
+      "read_up_to": {
+        "number": 25,
+        "head": "6445b784e08b42c1d4fa7fa4b6500e7fbeb416a84d7280aa9a984441051d61e1"
+      },
+      "signers_last_act": "28b799010c8c449e73deac27d4b5a5595514466ca2ba57c885907e52574a1c7f",
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgAdCQkPbmuGit9iNQ+OSKaBKyfH\nTgRh2/VJOo6EVEo0oAAAAHcm9sbHdheQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQy\nNTUxOQAAAEAZUzmOt8p5FCQXKIlGGCDy49PJJdHDQmpj5r6PVJVVJAKscRAUtb54vdCnHz\nhqaJwCfHDwyRuBnAwgWjakGxIN\n-----END SSH SIGNATURE-----\n",
+      "at": "2026-12-15T10:00:00Z"
+    }
+  ]
+}

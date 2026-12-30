@@ -2,51 +2,46 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$comment": "The definitions that version 10's events share. A question's set and its answers are word for word as `formats/questions` holds them. `<type>_or_none` is `<type>` or null.",
   "$defs": {
-    "account_on": {
-      "description": "What changed its account: a stage's work that goes on, or a launch's next start.",
-      "type": "string",
-      "enum": ["stage", "launch"]
-    },
     "account_source_or_none": {
       "description": "How flume chose the account: the program's affinity, the pool's strategy, or the conversation that the start carries. Or null.",
       "type": ["string", "null"],
       "pattern": "^(affinity|strategy|conversation)$"
     },
     "account_why": {
-      "description": "Why the account changed: its usage limit was reached, its threshold was passed, or it has no room.",
+      "description": "Why the account changed: its usage limit was reached, its usage passed the threshold, or it runs as many agents as it may.",
       "type": "string",
-      "enum": ["spent", "threshold", "full"]
+      "enum": ["usage_limit_reached", "usage_threshold_passed", "agent_limit_reached"]
     },
-    "act_id": {
-      "description": "An act's id: a UUID version 7, hyphenated and in lower case, which flume makes before the act begins.",
+    "call_id": {
+      "description": "A call's id: a UUID version 7, hyphenated and in lower case, which flume makes before the call starts.",
       "type": "string",
       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
     },
-    "act_kind": {
-      "description": "A kind of act, which is a call to something outside flume: a place's worktree, its setup, its agent, its terminal's branch, the merge queue, a checkout, a launch, a role's start, or a commit saved on the repository's remote.",
+    "call_type": {
+      "description": "The type of a call to something outside flume: about a place's worktree, its setup, its agent, its terminal's branch, the merge queue, a checkout, a launch, a role's start, or a commit saved on the repository's remote.",
       "type": "string",
       "enum": [
-        "create_place",
+        "create_worktree",
         "run_setup",
         "open_agent",
         "close_agent",
-        "hand_words",
+        "send_message",
         "end_processes",
         "submit",
         "withdraw",
-        "take_base",
+        "merge_base_branch",
         "open_branch",
         "close_branch",
         "move_checkout",
         "launch_place",
         "wake_role",
-        "remove_place",
+        "remove_worktree",
         "save_work",
         "remove_saved_work"
       ]
     },
-    "act_result": {
-      "description": "How an act ended: it was done, it failed, its time ran out, or it never started.",
+    "call_outcome": {
+      "description": "How a call ended: it was done, it failed, its time ran out, or it never started.",
       "type": "string",
       "enum": ["done", "failed", "timed_out", "not_started"]
     },
@@ -68,11 +63,6 @@
       "description": "How an answer reached the agent: as a message to the agent that was kept open, or as a retry of its stage.",
       "type": "string",
       "enum": ["message", "retry"]
-    },
-    "answered_by_or_none": {
-      "description": "Who answers a question: a person or an agent. Or null.",
-      "type": ["string", "null"],
-      "pattern": "^(person|agent)$"
     },
     "base_source": {
       "description": "Where a base's revision was read: the merge queue, the origin, the clone alone because it has no origin, or the clone because the origin lacks the branch.",
@@ -134,10 +124,17 @@
       "description": "What a stage's next start carries of an earlier run: the run and its resume, why the conversation moves on, whether it is carried, the words that say why not or null, and what resumed it or null. Or null.",
       "type": ["object", "null"],
       "additionalProperties": false,
-      "required": ["run_id", "resume", "reason", "conversation_carried", "carry_failure_reason", "resumed_by"],
+      "required": [
+        "run_id",
+        "resume_number",
+        "reason",
+        "conversation_carried",
+        "carry_failure_reason",
+        "resumed_by"
+      ],
       "properties": {
         "run_id": { "$ref": "#/$defs/run_id" },
-        "resume": { "$ref": "#/$defs/int" },
+        "resume_number": { "$ref": "#/$defs/int" },
         "reason": { "$ref": "#/$defs/carry_cause" },
         "conversation_carried": { "$ref": "#/$defs/bool" },
         "carry_failure_reason": { "$ref": "#/$defs/text_or_none" },
@@ -145,9 +142,9 @@
       }
     },
     "carry_cause": {
-      "description": "Why a conversation goes on in another start: its account was spent, its agent was lost, or it hibernated.",
+      "description": "Why a conversation goes on in another start: its account reached its usage limit, its agent was lost, or it hibernated.",
       "type": "string",
-      "enum": ["spent", "lost", "hibernated"]
+      "enum": ["usage_limit_reached", "lost", "hibernated"]
     },
     "cause_id": {
       "description": "The id of what caused an event.",
@@ -157,20 +154,20 @@
       "pattern": "^[A-Za-z0-9_-]+$"
     },
     "closed_by": {
-      "description": "Why an agent's session was closed: its time ran out, a caller stopped it, the agent ended, its account was spent, or it hibernated.",
+      "description": "Why an agent's session was closed: its time ran out, a caller stopped it, the agent ended, its account reached its limit, or it hibernated.",
       "type": "string",
-      "enum": ["time", "stopped", "agent_ended", "account_spent", "hibernated"]
+      "enum": ["time_ran_out", "stopped", "agent_ended", "account_limit_reached", "hibernated"]
     },
-    "contest_or_none": {
-      "description": "What a base place contests in the merge queue: the cause of the fix that it needs, the queue's branch, the revision it was judged onto or null, and the file of the paths in conflict or null. Or null.",
+    "merge_problem_or_none": {
+      "description": "What stops a base place's merge in the merge queue: the cause of the fix that it needs, the queue's branch, the revision it was judged onto or null, and the file of the paths in conflict or null. Or null.",
       "type": ["object", "null"],
       "additionalProperties": false,
-      "required": ["cause", "queue_branch", "base_revision", "conflict_paths_file"],
+      "required": ["cause", "queue_branch", "base_revision", "conflicting_paths_file"],
       "properties": {
         "cause": { "$ref": "#/$defs/fix_cause" },
         "queue_branch": { "$ref": "#/$defs/branch" },
         "base_revision": { "$ref": "#/$defs/revision_or_none" },
-        "conflict_paths_file": { "$ref": "#/$defs/file_or_none" }
+        "conflicting_paths_file": { "$ref": "#/$defs/file_or_none" }
       }
     },
     "control_id_or_none": {
@@ -202,7 +199,14 @@
       "description": "The start that a stage's deliverable counts from: its run's number, its time, the branch's head then, or null where it could not be read or the place has no branch, the number of things recorded as made then, the entry of Boom's log then or null, and why that log could not be read then or null. Or null.",
       "type": ["object", "null"],
       "additionalProperties": false,
-      "required": ["run_number", "started_at", "branch_head", "recorded_item_count", "boom_entry", "boom_entry_unread_reason"],
+      "required": [
+        "run_number",
+        "started_at",
+        "branch_head",
+        "recorded_item_count",
+        "boom_entry",
+        "boom_entry_unread_reason"
+      ],
       "properties": {
         "run_number": { "$ref": "#/$defs/count" },
         "started_at": { "$ref": "#/$defs/time" },
@@ -240,7 +244,7 @@
       "enum": ["landed", "dropped", "done", "refused"]
     },
     "entry": {
-      "description": "An entry of the merge queue: its id, and its branch or null.",
+      "description": "A submission in the merge queue: its number, and its branch or null.",
       "type": "object",
       "additionalProperties": false,
       "required": ["id", "branch"],
@@ -250,7 +254,7 @@
       }
     },
     "entry_id": {
-      "description": "The merge queue's id of an entry.",
+      "description": "The number that the merge queue gave a submission or a base merge.",
       "type": "string",
       "minLength": 1,
       "maxLength": 64,
@@ -274,26 +278,26 @@
       "pattern": "^[0-9a-f]{64}$"
     },
     "fix_cause": {
-      "description": "Why a fix is needed: the kind of cause, and the head, the revision it was judged onto and the merge queue's entry, each null where the cause has none.",
+      "description": "Why a fix is needed: the kind of cause, and the head, the revision it was judged onto and the number that the merge queue gave the submission, each null where the cause has none.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["kind", "branch_head", "base_revision", "queue_entry"],
+      "required": ["kind", "branch_head", "base_revision", "merge_queue_number"],
       "properties": {
         "kind": { "$ref": "#/$defs/fix_cause_kind" },
         "branch_head": { "$ref": "#/$defs/revision_or_none" },
         "base_revision": { "$ref": "#/$defs/revision_or_none" },
-        "queue_entry": { "$ref": "#/$defs/entry_id_or_none" }
+        "merge_queue_number": { "$ref": "#/$defs/entry_id_or_none" }
       }
     },
     "fix_cause_kind": {
-      "description": "What went wrong: a forecast conflict, a submission that failed or conflicted, or a take that conflicted or failed.",
+      "description": "What went wrong: a forecast conflict, a submission that failed or conflicted, or a base merge that conflicted or failed.",
       "type": "string",
       "enum": [
         "forecast",
         "submission_failed",
         "submission_conflicted",
-        "take_conflicted",
-        "take_failed"
+        "base_merge_conflicted",
+        "base_merge_failed"
       ]
     },
     "fix_outcome": {
@@ -317,7 +321,7 @@
       "type": "string",
       "enum": ["clear", "conflict"]
     },
-    "group_or_none": {
+    "task_group_or_none": {
       "description": "The task group that a repetition of a stage was given: its position from 0, its number as the tasks file writes it or null, and how many tasks it holds. Its title and its tasks are in the start's file. Or null.",
       "type": ["object", "null"],
       "additionalProperties": false,
@@ -329,14 +333,14 @@
       }
     },
     "hibernated_by": {
-      "description": "Why a conversation hibernated: it was idle, a caller asked, its kept-open time ran out, or it waits for a person's round.",
+      "description": "Why a conversation hibernated: it was idle, a caller asked, its kept-open time ran out, or it waits for a person's review of claims.",
       "type": "string",
-      "enum": ["idle", "caller", "kept_open", "round"]
+      "enum": ["idle", "caller", "kept_open", "claims_review"]
     },
     "hibernated_by_or_none": {
-      "description": "Why a conversation hibernated: it was idle, a caller asked, its kept-open time ran out, or it waits for a person's round. Or null.",
+      "description": "Why a conversation hibernated: it was idle, a caller asked, its kept-open time ran out, or it waits for a person's review of claims. Or null.",
       "type": ["string", "null"],
-      "pattern": "^(idle|caller|kept_open|round)$"
+      "pattern": "^(idle|caller|kept_open|claims_review)$"
     },
     "int": {
       "description": "A whole number from 0.",
@@ -392,9 +396,9 @@
       "pattern": "^(host_repository_kind|host_kind|host_repository|kind)$"
     },
     "landing_of": {
-      "description": "What goes through the merge queue: the place's submission, or its take of its base.",
+      "description": "What goes through the merge queue: the place's submission, or the merge of its base into its branch.",
       "type": "string",
-      "enum": ["submission", "take"]
+      "enum": ["submission", "base_merge"]
     },
     "launch_id": {
       "description": "A launch's id, as planning gives it.",
@@ -410,25 +414,53 @@
       "maxLength": 64,
       "pattern": "^[A-Za-z0-9_-]+$"
     },
-    "lease_or_none": {
-      "description": "The launch and the number of the lease that a place runs under. Or null.",
-      "type": ["object", "null"],
-      "additionalProperties": false,
-      "required": ["launch_id", "lease_number"],
-      "properties": {
-        "launch_id": { "$ref": "#/$defs/launch_id" },
-        "lease_number": { "$ref": "#/$defs/count" }
-      }
+    "lease_number": {
+      "description": "The number of a launch's lease, from 1.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "lease_number_or_none": {
+      "description": "The number of a launch's lease, from 1. Or null.",
+      "type": ["integer", "null"],
+      "minimum": 1,
+      "maximum": 9007199254740991
     },
     "move": {
-      "description": "A move that answers a place's question: answer it, retry the stage or the submission it waits on, or drop the place. Version 10 has no hold.",
+      "description": "A move on a place's question: answer it, retry the stage or the submission it waits on, drop the place, or ask something back in place of an answer. Version 10 has no hold.",
       "type": "string",
-      "enum": ["answer", "retry", "drop"]
+      "enum": ["answer", "retry", "drop", "ask"]
     },
     "move_or_none": {
-      "description": "A move that answers a place's question: answer it, retry the stage or the submission it waits on, or drop the place. Version 10 has no hold. Or null.",
+      "description": "A move on a place's question: answer it, retry the stage or the submission it waits on, drop the place, or ask something back in place of an answer. Version 10 has no hold. Or null.",
       "type": ["string", "null"],
-      "pattern": "^(answer|retry|drop)$"
+      "pattern": "^(answer|retry|drop|ask)$"
+    },
+    "message_id": {
+      "description": "The id of a member's message to an elaboration's agent: a UUID version 7, hyphenated and in lower case, which the member's page makes.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "said": {
+      "description": "The new words that a member hands on to an elaboration's agent, in the order that the card shows them, empty where there are none. The writer holds that no signal stands twice, since the form can't.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["signal", "words"],
+        "properties": {
+          "signal": {
+            "description": "The signal that holds the words, `<key>#<n>`.",
+            "type": "string",
+            "minLength": 1
+          },
+          "words": {
+            "description": "The signal's words.",
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
     },
     "move_id": {
       "description": "A member's move's id: a UUID version 7, hyphenated and in lower case, which the member's page makes when it makes the move.",
@@ -504,7 +536,7 @@
       "pattern": "^[0-9a-f]{32}$"
     },
     "planned_work_or_none": {
-      "description": "A piece of work of the drive's plan: a unit or a bolt, by its type and the id that Rollway gives it. A chore is a unit. Or null.",
+      "description": "A piece of work of the drive's plan: a unit or a bolt, by its type and the id that Rollway gives it. Or null.",
       "type": ["object", "null"],
       "additionalProperties": false,
       "required": ["work_type", "work_id"],
@@ -611,19 +643,19 @@
       "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*/[A-Za-z0-9_.-]+$"
     },
     "resumed_by": {
-      "description": "What resumed a conversation: a caller, a message, an answer, an end's delivery, or a person's round.",
+      "description": "What resumed a conversation: a caller, a message, an answer, an end's delivery, or a person's review of claims.",
       "type": "string",
-      "enum": ["caller", "message", "answer", "delivery", "round"]
+      "enum": ["caller", "message", "answer", "delivery", "claims_review"]
     },
     "resumed_by_or_none": {
-      "description": "What resumed a conversation: a caller, a message, an answer, an end's delivery, or a person's round. Or null.",
+      "description": "What resumed a conversation: a caller, a message, an answer, an end's delivery, or a person's review of claims. Or null.",
       "type": ["string", "null"],
-      "pattern": "^(caller|message|answer|delivery|round)$"
+      "pattern": "^(caller|message|answer|delivery|claims_review)$"
     },
     "retry_target": {
-      "description": "What a retry starts again: the stage that is current, a stage named, or the submission.",
+      "description": "What a retry starts again: a stage or the submission.",
       "type": "string",
-      "enum": ["current", "stage", "submission"]
+      "enum": ["stage", "submission"]
     },
     "revision": {
       "description": "A commit's full id, 40 or 64 hexadecimal digits.",
@@ -656,9 +688,9 @@
       }
     },
     "sent_back_source": {
-      "description": "What sent work back: the submission, a later stage that found work, or a decision.",
+      "description": "What sent work back: the submission, a later stage, or a decision.",
       "type": "string",
-      "enum": ["submission", "found_work", "decision"]
+      "enum": ["submission", "later_stage", "decision"]
     },
     "session_source_or_none": {
       "description": "What named the session that an agent opens in: the launch, the stream's setting for the stage or for the kind, the stream's own, the stream's name, the place's own, or the role. Or null.",
@@ -690,7 +722,14 @@
       "description": "How an agent began otherwise than its start asked: the names of the variables that are missing or differ, whether its program, its session or its process differ, and the mode it began in or null. No value is here.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["missing_variables", "differing_variables", "program_differs", "session_differs", "process_differs", "actual_mode"],
+      "required": [
+        "missing_variables",
+        "differing_variables",
+        "program_differs",
+        "session_differs",
+        "process_differs",
+        "actual_mode"
+      ],
       "properties": {
         "missing_variables": {
           "description": "The first 500. The names of the variables that are missing.",
@@ -714,7 +753,14 @@
       "description": "How an agent began otherwise than its start asked: the names of the variables that are missing or differ, whether its program, its session or its process differ, and the mode it began in or null. No value is here. Or null.",
       "type": ["object", "null"],
       "additionalProperties": false,
-      "required": ["missing_variables", "differing_variables", "program_differs", "session_differs", "process_differs", "actual_mode"],
+      "required": [
+        "missing_variables",
+        "differing_variables",
+        "program_differs",
+        "session_differs",
+        "process_differs",
+        "actual_mode"
+      ],
       "properties": {
         "missing_variables": {
           "description": "The first 500. The names of the variables that are missing.",
@@ -814,7 +860,7 @@
       "pattern": "^[^/\\r\\n][^\\r\\n]*$"
     },
     "verdict": {
-      "description": "What came of a submission or a take: it landed, it failed its checks, it conflicted, it was withdrawn, it was refused, or the merge queue holds no record of it any more.",
+      "description": "What came of a submission or a base merge: it landed, it failed its checks, it conflicted, it was withdrawn, it was refused, or the merge queue holds no record of it any more.",
       "type": "string",
       "enum": ["landed", "failed", "conflict", "withdrawn", "refused", "no_record"]
     },
@@ -824,9 +870,20 @@
       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
     },
     "wait_on": {
-      "description": "What a place waits on: a person, an agent, another work alone, which `prerequisite` names, the agent's own tasks, the places that still work on its branch, the merge queue, a person's round, or the person who stopped the work and starts it again.",
+      "description": "What a place waits on: a person; `answering_agent`, an agent that is to answer a question; `unreadable_agent`, an agent of which flume can't read something, so that flume neither finds it stuck nor ends it; `agent_still_running`, an agent that still runs after its run was closed; another work alone, which `prerequisite` names; the agent's own tasks; the places that still work on its branch; the merge queue; a person's review of claims; or the person who stopped the work and starts it again.",
       "type": "string",
-      "enum": ["person", "agent", "work", "agent_tasks", "places_on_branch", "merge_queue", "round", "stop"]
+      "enum": [
+        "person",
+        "answering_agent",
+        "unreadable_agent",
+        "agent_still_running",
+        "prerequisite",
+        "agent_tasks",
+        "places_on_branch",
+        "merge_queue",
+        "claims_review",
+        "restart_after_stop"
+      ]
     },
     "words": {
       "description": "Words for a person to read, at most 8000 characters. They hold no secret, and no file's content.",
@@ -834,7 +891,7 @@
       "maxLength": 8000
     },
     "work": {
-      "description": "Other work that must come first, in the form of a unit's `waits`: its name, with its repository and its place where they are known; and the channel or the installation where it must run, spelled as the unit's `on` spells it, with how long it must run there. With neither, the work is done once it merged. The writer sets at most one of `channel` and `installation`, and `soak_time` only beside `installation`: the schema cannot say so.",
+      "description": "Other work that must come first: its name, with its repository and its place where they are known; and the channel or the installation where it must run, with how long it must run there. With neither, the work is done once it merged. The writer sets at most one of `channel` and `installation`, and `soak_time` only beside `installation`: the schema cannot say so.",
       "type": "object",
       "additionalProperties": false,
       "required": ["place_id", "repository", "name", "channel", "installation", "soak_time"],
@@ -848,7 +905,7 @@
       }
     },
     "work_or_none": {
-      "description": "Other work that must come first, in the form of a unit's `waits`: its name, with its repository and its place where they are known; and the channel or the installation where it must run, spelled as the unit's `on` spells it, with how long it must run there. With neither, the work is done once it merged. The writer sets at most one of `channel` and `installation`, and `soak_time` only beside `installation`: the schema cannot say so. Or null.",
+      "description": "Other work that must come first: its name, with its repository and its place where they are known; and the channel or the installation where it must run, with how long it must run there. With neither, the work is done once it merged. The writer sets at most one of `channel` and `installation`, and `soak_time` only beside `installation`: the schema cannot say so. Or null.",
       "type": ["object", "null"],
       "additionalProperties": false,
       "required": ["place_id", "repository", "name", "channel", "installation", "soak_time"],
@@ -881,23 +938,31 @@
       "description": "What an agent asks a person at once: one part or more, answered together. A set never changes under its question's id: a changed set is a new question.",
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "questions"
-      ],
+      "required": ["questions"],
       "properties": {
         "questions": {
           "description": "The set's parts, in the order in which they are asked.",
           "type": "array",
           "minItems": 1,
-          "items": {
-            "$ref": "#/$defs/question"
-          }
+          "items": { "$ref": "#/$defs/question" }
         },
         "view": {
           "description": "An artifact of the work, by its name there, such as mockups to pick from. It opens over the parts, and each part that it does not show stands below it.",
           "type": "string",
           "minLength": 1,
           "maxLength": 400
+        },
+        "replies": {
+          "description": "What the person asked back about the question that this set asks again, and what the agent says to it. `replies` and `follows` stand together.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/reply" }
+        },
+        "follows": {
+          "description": "The question that this one asks again, by its id. The page takes what the person had picked there into this one.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
         }
       },
       "examples": [
@@ -1066,16 +1131,69 @@
               "text": "What is the street now?"
             }
           ]
+        },
+        {
+          "questions": [
+            {
+              "id": "mail",
+              "text": "Let the shop send mail from its own address.",
+              "answer": "steps",
+              "steps": [
+                {
+                  "id": "record",
+                  "text": "Add the record at the domain's page.",
+                  "link": "https://dns.example.com/records"
+                },
+                {
+                  "id": "check",
+                  "text": "Check that the record is there.",
+                  "command": "dig +short TXT mail.example.com"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "questions": [
+            {
+              "id": "old",
+              "text": "What becomes of the old orders?",
+              "shows": "old-orders",
+              "answer": "one",
+              "options": [
+                {
+                  "id": "keep",
+                  "label": "Keep them",
+                  "detail": "They stay where they are."
+                },
+                {
+                  "id": "delete",
+                  "label": "Delete them",
+                  "detail": "Each order from before 2020 goes.",
+                  "shows": "orders-that-go",
+                  "stakes": {
+                    "kind": "permanent",
+                    "words": "Nobody can bring them back."
+                  }
+                }
+              ]
+            }
+          ],
+          "replies": [
+            {
+              "asked": "How many orders are that old?",
+              "words": "There are 1,204, and none was opened this year."
+            }
+          ],
+          "follows": "019b3e2a-5c00-7d10-8a21-3b4c5d6e7f80"
         }
       ]
     },
     "question": {
-      "description": "One part of a set. Its text alone is a whole question, answered in words. The writer holds what the form cannot refuse: either each part of a set has an `id`, no two the same, or none has; `answer` and `takes` are each a word of its list, and a misspelled one goes back to who wrote it; `answer` stands beside the fields that belong to it; `least` is not above `most`; and `advice` and `only_if` name an option that is there.",
+      "description": "One part of a set. Its text alone is a whole question, answered in words. The writer holds what the form cannot refuse: either each part of a set has an `id`, no two the same, or none has; `answer` and `takes` are each a word of its list, and a misspelled one goes back to who wrote it; `answer` stands beside the fields that belong to it; `least` is not above `most`; no two steps have one `id`; and `advice` and `only_if` name an option that is there.",
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "text"
-      ],
+      "required": ["text"],
       "properties": {
         "id": {
           "description": "The part's name in its set, which its answer and another part's `only_if` name. Either each part of a set has one or none has.",
@@ -1085,6 +1203,12 @@
           "description": "What is asked, in plain words. A page draws it as text, so a tag shows as it was written.",
           "type": "string",
           "minLength": 1
+        },
+        "shows": {
+          "description": "An artifact of the work that shows what the part asks about, by its name there, as `view` is.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
         },
         "answer": {
           "description": "How a person answers the part. A part without it is answered in words.",
@@ -1098,9 +1222,13 @@
           "description": "For `one` and `several`, what the person can pick. None is picked beforehand, and the person can always use their own words.",
           "type": "array",
           "minItems": 1,
-          "items": {
-            "$ref": "#/$defs/question_option"
-          }
+          "items": { "$ref": "#/$defs/question_option" }
+        },
+        "steps": {
+          "description": "For `steps`, what the person does, one step or more, in their order.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/question_step" }
         },
         "least": {
           "description": "For `several`, the fewest options to pick. For `number`, the lowest number.",
@@ -1128,9 +1256,7 @@
           "description": "For `words`, texts that the person can take, each with where it was found.",
           "type": "array",
           "minItems": 1,
-          "items": {
-            "$ref": "#/$defs/suggestion"
-          }
+          "items": { "$ref": "#/$defs/suggestion" }
         },
         "unit": {
           "description": "For `number`, what is counted, such as `pounds` or `days`.",
@@ -1148,9 +1274,7 @@
           "description": "For `number`, what the design book holds after the answer. In its words, `{number}` stands where the number goes. The options of `one` and `several` each have their own.",
           "type": "array",
           "minItems": 1,
-          "items": {
-            "$ref": "#/$defs/write"
-          }
+          "items": { "$ref": "#/$defs/write" }
         },
         "advice": {
           "description": "The option that the writer would pick, with its reason. It is marked, and never picked beforehand.",
@@ -1159,7 +1283,7 @@
       }
     },
     "answer_kind": {
-      "description": "How a person answers a part, in lowercase words joined by `_`: `words`, in words, `one`, by one option, `several`, by several, or `number`, by a number. Their own words are always possible. The list can grow: a reader that does not know the word shows the part's text and takes words, and shows each option that the part has as a line with its detail, to read and not to pick. It hides no part of the question for that, also none that waits on an option of this part, and the answer in own words counts. The writer refuses a word that its list lacks, and names it.",
+      "description": "How a person answers a part, in lowercase words joined by `_`: `words`, in words, `one`, by one option, `several`, by several, `number`, by a number, or `steps`, by the steps that they did. Their own words are always possible. The list can grow: a reader that does not know the word shows the part's text and takes words, and shows each option that the part has as a line with its detail, to read and not to pick. It hides no part of the question for that, also none that waits on an option of this part, and the answer in own words counts. The writer refuses a word that its list lacks, and names it.",
       "type": "string",
       "maxLength": 64,
       "pattern": "^[a-z0-9]+(_[a-z0-9]+)*$"
@@ -1168,11 +1292,7 @@
       "description": "One thing that the person can pick.",
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "id",
-        "label",
-        "detail"
-      ],
+      "required": ["id", "label", "detail"],
       "properties": {
         "id": {
           "description": "The option's name in its part, which the answer holds.",
@@ -1186,13 +1306,82 @@
           "description": "What picking it means, in one line.",
           "$ref": "#/$defs/question_words"
         },
+        "shows": {
+          "description": "An artifact of the work that shows the option, by its name there, as `view` is.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "stakes": {
+          "description": "What is at stake where the person picks this. The page then asks for a second press.",
+          "$ref": "#/$defs/stakes"
+        },
         "writes": {
           "description": "What the design book holds once the person picks this. Left out where the words come after the answer.",
           "type": "array",
           "minItems": 1,
-          "items": {
-            "$ref": "#/$defs/write"
-          }
+          "items": { "$ref": "#/$defs/write" }
+        }
+      }
+    },
+    "stakes": {
+      "description": "What is at stake with an option.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "words"],
+      "properties": {
+        "kind": {
+          "description": "What kind it is, in lowercase words joined by `_`: `spends`, it spends money, `permanent`, it can't be undone, or `public`, others see it. The list can grow: a reader that does not know the word shows the words and asks for the second press all the same.",
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-z0-9]+(_[a-z0-9]+)*$"
+        },
+        "words": {
+          "description": "What is at stake, in plain words.",
+          "$ref": "#/$defs/question_words"
+        }
+      }
+    },
+    "question_step": {
+      "description": "One step that the person does.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "text"],
+      "properties": {
+        "id": {
+          "description": "The step's name in its part, which the answer holds.",
+          "$ref": "#/$defs/part_id"
+        },
+        "text": {
+          "description": "What to do, in plain words.",
+          "$ref": "#/$defs/question_words"
+        },
+        "link": {
+          "description": "The page where the person does it.",
+          "type": "string",
+          "pattern": "^https://"
+        },
+        "command": {
+          "description": "The command that the person runs, in one line.",
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^\\r\\n]+$"
+        }
+      }
+    },
+    "reply": {
+      "description": "What the person asked back, and what the agent says to it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["asked", "words"],
+      "properties": {
+        "asked": {
+          "description": "What the person asked, in their words.",
+          "$ref": "#/$defs/question_words"
+        },
+        "words": {
+          "description": "What the agent says to it.",
+          "$ref": "#/$defs/question_words"
         }
       }
     },
@@ -1200,11 +1389,7 @@
       "description": "What one paragraph of a claim says after the answer.",
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "claim",
-        "paragraph",
-        "words"
-      ],
+      "required": ["claim", "paragraph", "words"],
       "properties": {
         "claim": {
           "description": "The claim, by its name alone.",
@@ -1234,10 +1419,7 @@
       "description": "The option that the writer would pick, and why.",
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "option",
-        "why"
-      ],
+      "required": ["option", "why"],
       "properties": {
         "option": {
           "description": "The option, by its `id`.",
@@ -1253,10 +1435,7 @@
       "description": "A text that the person can take.",
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "text",
-        "from"
-      ],
+      "required": ["text", "from"],
       "properties": {
         "text": {
           "description": "The text.",
@@ -1272,10 +1451,7 @@
       "description": "What must be picked before a part is asked.",
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "question",
-        "option"
-      ],
+      "required": ["question", "option"],
       "properties": {
         "question": {
           "description": "The other part of the same set, by its `id`.",
@@ -1301,23 +1477,16 @@
     "answers": {
       "description": "A person's answer to a set, whole: what they gave for each part, by the part's `id`. A part with no `id` answers under its place in the set, from 1, so a question with its text alone answers under `1`. A part that they left empty has no entry.",
       "type": "object",
-      "additionalProperties": {
-        "$ref": "#/$defs/answer"
-      },
+      "additionalProperties": { "$ref": "#/$defs/answer" },
       "examples": [
         {
           "who": {
-            "options": [
-              "second"
-            ]
+            "options": ["second"]
           }
         },
         {
           "days": {
-            "options": [
-              "late",
-              "high"
-            ],
+            "options": ["late", "high"],
             "words": "And each one to another card."
           }
         },
@@ -1328,9 +1497,7 @@
         },
         {
           "told": {
-            "options": [
-              "yes"
-            ]
+            "options": ["yes"]
           },
           "from": {
             "words": "help@example.com"
@@ -1340,11 +1507,31 @@
           "1": {
             "words": "12 Mill Lane"
           }
+        },
+        {
+          "mail": {
+            "steps": ["record", "check"]
+          }
+        },
+        {
+          "mail": {
+            "steps": ["record"],
+            "failed": "check",
+            "words": "It prints nothing.",
+            "files": [
+              {
+                "name": "terminal.png",
+                "type": "image/png",
+                "size": 48213,
+                "sha256": "f0a356b6204944badade9ae8f331aa676fde0bdf5ba754b2a563cde6317edeea"
+              }
+            ]
+          }
         }
       ]
     },
     "answer": {
-      "description": "What the person gave for one part: options, a number or words, and words beside either.",
+      "description": "What the person gave for one part: options, a number, the steps that they did or words, and words and files beside any of them. The writer holds what the form cannot refuse: no step stands twice, `words` stands beside `failed`, and a whole answer has 4 files at most.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -1352,9 +1539,7 @@
           "description": "Each option that they picked, by its `id`.",
           "type": "array",
           "minItems": 1,
-          "items": {
-            "$ref": "#/$defs/part_id"
-          }
+          "items": { "$ref": "#/$defs/part_id" }
         },
         "number": {
           "description": "The number that they set. Left out where they set none.",
@@ -1365,6 +1550,55 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 8000
+        },
+        "steps": {
+          "description": "For `steps`, each step that is done, by its `id`, no two the same.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/part_id" }
+        },
+        "failed": {
+          "description": "The step that did not work, by its `id`. `words` stands beside it and says what happened.",
+          "$ref": "#/$defs/part_id"
+        },
+        "files": {
+          "description": "The files that the person gave, 1 to 4.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": { "$ref": "#/$defs/answer_file" }
+        }
+      }
+    },
+    "answer_file": {
+      "description": "A file that the person gave with their answer, by its name, its type, its size and its digest. The file itself stands elsewhere.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "type", "size", "sha256"],
+      "properties": {
+        "name": {
+          "description": "The file's name, with no folder.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[^/]+$"
+        },
+        "type": {
+          "description": "The file's media type, such as `image/png`.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[^/\\s]+/[^/\\s]+$"
+        },
+        "size": {
+          "description": "The file's size, in bytes.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10485760
+        },
+        "sha256": {
+          "description": "The SHA-256 of the file's bytes, in 64 lowercase hexadecimal digits.",
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
         }
       }
     },

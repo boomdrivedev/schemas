@@ -18,7 +18,7 @@
     },
     "at": { "description": "When it merged.", "$ref": "shared.schema.json#/$defs/time" },
     "seq": {
-      "description": "The number in flume's store of the drive of the place's end, its `v1.PlaceEnded` whose outcome is `landed`, that the merge was read from.",
+      "description": "The number in flume's store of the drive of the place's end, its `PlaceEnded` whose outcome is `landed`, that the merge was read from.",
       "$ref": "shared.schema.json#/$defs/seq"
     }
   },

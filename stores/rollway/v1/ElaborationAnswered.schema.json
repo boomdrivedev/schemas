@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "An intent's next elaboration answered",
-  "description": "A member answered an intent's next elaboration: approved it, sent it back or dropped it. An answer to an elaboration that is not as the member read it is refused, since `elaboration_hash` is then another. It is a signed act of the form `rollway-act/1`: the member signs every field of it but `signature`.",
+  "title": "An elaboration answered",
+  "description": "A member answered an elaboration: approved it, sent it back or dropped it. A yes starts a proposed one, opens a closed one again, or goes on with an open one on another computer, so an elaboration can have more than one. A send back or a drop answers a proposed one alone. An answer to an elaboration that is not as the member read it is refused, since `elaboration_hash` is then another. It is a signed act of the form `rollway-act/1`: the member signs every field of it but `signature`.",
   "x-permission": "rollway.answer",
   "type": "object",
   "additionalProperties": false,
@@ -13,6 +13,8 @@
     "elaboration_hash",
     "answer",
     "starts",
+    "host",
+    "signals",
     "notes",
     "read_up_to",
     "signers_last_act",
@@ -46,6 +48,19 @@
         "b91d480c8cc14de4f790d34af67202a5f332358c4fe25e6f953ddd1aa2ba5090"
       ]
     },
+    "host": {
+      "description": "The computer that the member picked, by its id, or null where they picked none.",
+      "type": ["string", "null"],
+      "pattern": "^hst-[0-9a-f]{32}$"
+    },
+    "signals": {
+      "description": "The words that go with this yes, each by its signal as `<key>#<n>`, no two the same, in the order that the card shows them. Empty for a send back, for a drop, and where there are none.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
     "notes": {
       "description": "The member's notes, empty where they wrote none.",
       "$ref": "shared.schema.json#/$defs/words"
@@ -65,16 +80,18 @@
       "act": "ElaborationAnswered",
       "drive": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "elaboration": "4e6a8c0b2d4f6a8c1e3b5d7f9a0c2e4b",
-      "elaboration_hash": "55db38a9cef8ebfba4e022278ae45e08cbe8173060de39ce170dfa6a51b5023f",
+      "elaboration_hash": "73e48409c89eff4b193cd53546f85060db2fd6545527f8359198b5cbc950e107",
       "answer": "approved",
       "starts": "63a2fb824a06163f74296a01ac0bf377c4136b66612cfb066bf616e0bda56556",
+      "host": null,
+      "signals": ["palette/dlv-3f9c2a7e5b1d4c8a9e0f6b2d7a4c1e85#1"],
       "notes": "",
       "read_up_to": {
         "number": 4,
         "head": "6f37d5d28dc05a5226faf38b47b06872de23d97fe3015737a20e17164a407a47"
       },
       "signers_last_act": null,
-      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAguSezpA5uuLWMPL6tqmrtp9Y8Mp\nzotAN3VOLu28M22f4AAAAHcm9sbHdheQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQy\nNTUxOQAAAEDG47RW76VrEcxexondObZ7UXYE39l7B4TCryxXROT78r1PYry1IBReK8u+bb\nPJmj1Jllr1BQiR7UwNpXTTgt4B\n-----END SSH SIGNATURE-----\n",
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgAdCQkPbmuGit9iNQ+OSKaBKyfH\nTgRh2/VJOo6EVEo0oAAAAHcm9sbHdheQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQy\nNTUxOQAAAEDDefclqmKTqhINitMhkycXKVHEB2Wnbwbw1xs7iN4rNYVei80+QjFSZHWFK/\nnaqLXOHMVyBlB+GrLvfbV46QUL\n-----END SSH SIGNATURE-----\n",
       "at": "2026-12-10T10:05:00Z"
     },
     {
@@ -82,17 +99,41 @@
       "act": "ElaborationAnswered",
       "drive": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "elaboration": "4e6a8c0b2d4f6a8c1e3b5d7f9a0c2e4b",
-      "elaboration_hash": "55db38a9cef8ebfba4e022278ae45e08cbe8173060de39ce170dfa6a51b5023f",
+      "elaboration_hash": "73e48409c89eff4b193cd53546f85060db2fd6545527f8359198b5cbc950e107",
       "answer": "dropped",
       "starts": null,
+      "host": null,
+      "signals": [],
       "notes": "Not now.",
       "read_up_to": {
         "number": 4,
         "head": "6f37d5d28dc05a5226faf38b47b06872de23d97fe3015737a20e17164a407a47"
       },
       "signers_last_act": null,
-      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAguSezpA5uuLWMPL6tqmrtp9Y8Mp\nzotAN3VOLu28M22f4AAAAHcm9sbHdheQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQy\nNTUxOQAAAEBtg9AlwHMyXWK1ZhGYKOWMN0K83/rhk6FQwwyIHStgAd44pLeeGr4Ds/KFGD\nqZ/8JUlmOydkGqADvdSpDCCoYD\n-----END SSH SIGNATURE-----\n",
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgAdCQkPbmuGit9iNQ+OSKaBKyfH\nTgRh2/VJOo6EVEo0oAAAAHcm9sbHdheQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQy\nNTUxOQAAAEDdLC17MsmTzemBNG7/diDcFLwrJkZrybRPCI/K3t2Erp4+Hwk6kZ4LjHyxOb\nEiV4Z/9dQihmXZjQAlTrs0BQEM\n-----END SSH SIGNATURE-----\n",
       "at": "2026-12-10T10:05:00Z"
+    },
+    {
+      "format": "rollway-act/1",
+      "act": "ElaborationAnswered",
+      "drive": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "elaboration": "4e6a8c0b2d4f6a8c1e3b5d7f9a0c2e4b",
+      "elaboration_hash": "9d252e2b038c2bab8bcba5fbf07a7d089c1fb0f0d9db7ba92726bcca9f2d0cc8",
+      "answer": "approved",
+      "starts": "e8a4d4d903795d6f8d51366ed761a07353b3e24fe06c4029c3cfb6247449b894",
+      "host": "hst-0123456789abcdef0123456789abcdef",
+      "signals": [
+        "palette/dlv-5c7e9a1b3d5f7092b4d6e8fa1c3e5072#1",
+        "palette/dlv-5c7e9a1b3d5f7092b4d6e8fa1c3e5072#2"
+      ],
+      "notes": "Go on with what a page shows.",
+      "read_up_to": {
+        "number": 30,
+        "head": "eabd7d0db6e908bd237d76a63fd8c010ae7be6936ce39129d72cfcdcc6fdf363"
+      },
+      "signers_last_act": "98135b6176ee87cf7ccadebf9384509891c1381e82863ea0f8c2acd01c94a710",
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgAdCQkPbmuGit9iNQ+OSKaBKyfH\nTgRh2/VJOo6EVEo0oAAAAHcm9sbHdheQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQy\nNTUxOQAAAECzPVGm9N0LYZiXlVnlQxppiLxaHAUyn040/tpy6H5qx6zIY+3pS2gmQ+IZ+T\nCLgOTIfsnhSk/bE+J9FlBF3qIL\n-----END SSH SIGNATURE-----\n",
+      "at": "2026-12-17T09:00:00Z"
     }
   ]
 }

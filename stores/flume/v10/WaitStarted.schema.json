@@ -1,12 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "description": "A place began to wait, on one person, one role, one other work or one other thing. A place that waits on three works has three waits. The writer sets `prerequisite` where `waiting_on` is `work`, and no other time, and gives `blocked_branch` as null where `waiting_on` is not `merge_queue`: the schema cannot say so.",
+  "description": "A place started to wait, on one person, one role, one other work or one other thing. A place that waits on three works has three waits. The writer sets `prerequisite` where `waiting_on` is `prerequisite`, and no other time, and gives `blocked_branch` as null where `waiting_on` is not `merge_queue`: the schema cannot say so.",
   "x-permission": "boomdrive.host.report",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "place_id",
-    "lease",
+    "launch_id",
+    "lease_number",
     "wait_id",
     "waiting_on",
     "prerequisite",
@@ -17,10 +18,10 @@
     "waiting_since_at",
     "reason",
     "agent_tasks",
-    "queue_entries",
-    "contest",
+    "conflicting_submissions",
+    "merge_problem",
     "blocked_branch",
-    "round_start_boom_entry",
+    "review_start_boom_entry",
     "claims_origin",
     "cause",
     "at"
@@ -30,9 +31,13 @@
       "$ref": "shared.schema.json#/$defs/place_id",
       "description": "The place, by its id in flume's store."
     },
-    "lease": {
-      "$ref": "shared.schema.json#/$defs/lease_or_none",
-      "description": "The launch and the number of the lease that the place runs under, or null for a place that no lease gave."
+    "launch_id": {
+      "$ref": "shared.schema.json#/$defs/launch_id_or_none",
+      "description": "The launch that gave the place, or null where its caller gave the launch no id. It can stand without a lease: `lease_number` says whether a lease gave the place."
+    },
+    "lease_number": {
+      "$ref": "shared.schema.json#/$defs/lease_number_or_none",
+      "description": "The number of the lease that the place runs under, or null for a place that no lease gave."
     },
     "wait_id": {
       "$ref": "shared.schema.json#/$defs/wait_id",
@@ -48,7 +53,7 @@
     },
     "question_id": {
       "$ref": "shared.schema.json#/$defs/question_id_or_none",
-      "description": "The question that a wait on a person or an agent asks, or the one whose answer named the work; else null."
+      "description": "The question that a wait on a person or on an answering agent asks, or the one whose answer named the work; else null."
     },
     "stage": {
       "$ref": "shared.schema.json#/$defs/stage_or_none",
@@ -60,7 +65,7 @@
     },
     "awaited_move": {
       "$ref": "shared.schema.json#/$defs/move_or_none",
-      "description": "The move that it waits for, or null where no move is asked."
+      "description": "The move that it waits for, never `ask`, or null where no move is asked."
     },
     "waiting_since_at": {
       "$ref": "shared.schema.json#/$defs/time",
@@ -76,31 +81,31 @@
       "maxItems": 500,
       "items": { "$ref": "shared.schema.json#/$defs/own_task" }
     },
-    "queue_entries": {
-      "description": "The merge queue's entries that it names.",
+    "conflicting_submissions": {
+      "description": "The submissions that it conflicts with, as the merge queue names them.",
       "type": "array",
       "maxItems": 500,
       "items": { "$ref": "shared.schema.json#/$defs/entry" }
     },
-    "contest": {
-      "$ref": "shared.schema.json#/$defs/contest_or_none",
-      "description": "What it contests in the merge queue, or null."
+    "merge_problem": {
+      "$ref": "shared.schema.json#/$defs/merge_problem_or_none",
+      "description": "What stops its merge, or null."
     },
     "blocked_branch": {
       "$ref": "shared.schema.json#/$defs/blocked_branch_or_none",
       "description": "The branch that the merge queue keeps back, the check, and the path in the repository that the check read, or null."
     },
-    "round_start_boom_entry": {
+    "review_start_boom_entry": {
       "$ref": "shared.schema.json#/$defs/int_or_none",
-      "description": "The entry of Boom's log that the round began at, or null for a wait on no round."
+      "description": "The entry of Boom's log that the review of claims began at, or null for a wait on no review."
     },
     "claims_origin": {
       "$ref": "shared.schema.json#/$defs/name_or_none",
-      "description": "The claims' origin whose round it waits for, or null."
+      "description": "The claims' origin whose review it waits for, or null."
     },
     "cause": {
       "$ref": "shared.schema.json#/$defs/cause_id",
-      "description": "The id of what caused the event: a request, an act, another event, or a turn of flume's own."
+      "description": "The id of what caused the event: a request, a call, another event, or a turn of flume's own."
     },
     "at": {
       "$ref": "shared.schema.json#/$defs/time",
@@ -110,7 +115,8 @@
   "examples": [
     {
       "place_id": "0af7651916cd43dd8448eb211c80319c",
-      "lease": null,
+      "launch_id": null,
+      "lease_number": null,
       "wait_id": "019b5406-0010-7a3c-9e21-4f0d6b7c8a91",
       "waiting_on": "person",
       "prerequisite": null,
@@ -124,19 +130,20 @@
         "full_text_file": null
       },
       "agent_tasks": [],
-      "queue_entries": [],
-      "contest": null,
+      "conflicting_submissions": [],
+      "merge_problem": null,
       "blocked_branch": null,
-      "round_start_boom_entry": null,
+      "review_start_boom_entry": null,
       "claims_origin": null,
       "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
       "at": "2026-12-25T09:30:00Z"
     },
     {
       "place_id": "0af7651916cd43dd8448eb211c80319c",
-      "lease": null,
+      "launch_id": null,
+      "lease_number": null,
       "wait_id": "019b5406-0010-7a3c-9e21-4f0d6b7c8a91",
-      "waiting_on": "agent",
+      "waiting_on": "answering_agent",
       "prerequisite": null,
       "question_id": "019b5404-0010-7a3c-9e21-4f0d6b7c8a91",
       "stage": "code",
@@ -148,19 +155,20 @@
         "full_text_file": null
       },
       "agent_tasks": [],
-      "queue_entries": [],
-      "contest": null,
+      "conflicting_submissions": [],
+      "merge_problem": null,
       "blocked_branch": null,
-      "round_start_boom_entry": null,
+      "review_start_boom_entry": null,
       "claims_origin": null,
       "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
       "at": "2026-12-25T09:30:00Z"
     },
     {
       "place_id": "0af7651916cd43dd8448eb211c80319c",
-      "lease": null,
+      "launch_id": null,
+      "lease_number": null,
       "wait_id": "019b5406-0010-7a3c-9e21-4f0d6b7c8a91",
-      "waiting_on": "work",
+      "waiting_on": "prerequisite",
       "prerequisite": {
         "place_id": null,
         "repository": "acme/api",
@@ -176,22 +184,20 @@
       "waiting_since_at": "2026-12-25T09:30:00Z",
       "reason": null,
       "agent_tasks": [],
-      "queue_entries": [],
-      "contest": null,
+      "conflicting_submissions": [],
+      "merge_problem": null,
       "blocked_branch": null,
-      "round_start_boom_entry": null,
+      "review_start_boom_entry": null,
       "claims_origin": null,
       "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
       "at": "2026-12-25T09:30:00Z"
     },
     {
       "place_id": "4bf92f3577b34da6a3ce929d0e0e4736",
-      "lease": {
-        "launch_id": "lch-6791e0ed211b1408b6d9da87523872c6",
-        "lease_number": 1
-      },
+      "launch_id": "lch-6791e0ed211b1408b6d9da87523872c6",
+      "lease_number": 1,
       "wait_id": "019b5406-0010-7a3c-9e21-4f0d6b7c8a91",
-      "waiting_on": "work",
+      "waiting_on": "prerequisite",
       "prerequisite": {
         "place_id": "7d1c5a0be2f94c6f8f0f3a5e9b2d4c61",
         "repository": "acme/site",
@@ -207,17 +213,18 @@
       "waiting_since_at": "2026-12-25T09:30:00Z",
       "reason": null,
       "agent_tasks": [],
-      "queue_entries": [],
-      "contest": null,
+      "conflicting_submissions": [],
+      "merge_problem": null,
       "blocked_branch": null,
-      "round_start_boom_entry": null,
+      "review_start_boom_entry": null,
       "claims_origin": null,
       "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
       "at": "2026-12-25T09:30:00Z"
     },
     {
       "place_id": "0af7651916cd43dd8448eb211c80319c",
-      "lease": null,
+      "launch_id": null,
+      "lease_number": null,
       "wait_id": "019b5406-0010-7a3c-9e21-4f0d6b7c8a91",
       "waiting_on": "merge_queue",
       "prerequisite": null,
@@ -228,32 +235,33 @@
       "waiting_since_at": "2026-12-25T09:30:00Z",
       "reason": null,
       "agent_tasks": [],
-      "queue_entries": [
+      "conflicting_submissions": [
         {
           "id": "0193f0a2",
           "branch": "fix/store-drives"
         }
       ],
-      "contest": {
+      "merge_problem": {
         "cause": {
           "kind": "submission_conflicted",
           "branch_head": "4e1f0a2c9d8b7a6f5e4d3c2b1a0f9e8d7c6b5a4f",
           "base_revision": "9b1d2c3e4f5061728394a5b6c7d8e9f001122334",
-          "queue_entry": "0193f0a2"
+          "merge_queue_number": "0193f0a2"
         },
         "queue_branch": "main",
         "base_revision": "9b1d2c3e4f5061728394a5b6c7d8e9f001122334",
-        "conflict_paths_file": "8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a"
+        "conflicting_paths_file": "8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a"
       },
       "blocked_branch": null,
-      "round_start_boom_entry": null,
+      "review_start_boom_entry": null,
       "claims_origin": null,
       "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
       "at": "2026-12-25T09:30:00Z"
     },
     {
       "place_id": "0af7651916cd43dd8448eb211c80319c",
-      "lease": null,
+      "launch_id": null,
+      "lease_number": null,
       "wait_id": "019b5406-0010-7a3c-9e21-4f0d6b7c8a91",
       "waiting_on": "merge_queue",
       "prerequisite": null,
@@ -264,8 +272,8 @@
       "waiting_since_at": "2026-12-25T09:30:00Z",
       "reason": null,
       "agent_tasks": [],
-      "queue_entries": [],
-      "contest": null,
+      "conflicting_submissions": [],
+      "merge_problem": null,
       "blocked_branch": {
         "branch": "fix/store-drives",
         "check": "//home/web:test",
@@ -274,16 +282,17 @@
           "full_text_file": null
         }
       },
-      "round_start_boom_entry": null,
+      "review_start_boom_entry": null,
       "claims_origin": null,
       "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
       "at": "2026-12-25T09:30:00Z"
     },
     {
       "place_id": "0af7651916cd43dd8448eb211c80319c",
-      "lease": null,
+      "launch_id": null,
+      "lease_number": null,
       "wait_id": "019b5406-0010-7a3c-9e21-4f0d6b7c8a91",
-      "waiting_on": "round",
+      "waiting_on": "claims_review",
       "prerequisite": null,
       "question_id": null,
       "stage": "propose",
@@ -292,19 +301,20 @@
       "waiting_since_at": "2026-12-25T09:30:00Z",
       "reason": null,
       "agent_tasks": [],
-      "queue_entries": [],
-      "contest": null,
+      "conflicting_submissions": [],
+      "merge_problem": null,
       "blocked_branch": null,
-      "round_start_boom_entry": 8120,
+      "review_start_boom_entry": 8120,
       "claims_origin": "api",
       "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
       "at": "2026-12-25T09:30:00Z"
     },
     {
       "place_id": "0af7651916cd43dd8448eb211c80319c",
-      "lease": null,
+      "launch_id": null,
+      "lease_number": null,
       "wait_id": "019b5406-0010-7a3c-9e21-4f0d6b7c8a91",
-      "waiting_on": "stop",
+      "waiting_on": "restart_after_stop",
       "prerequisite": null,
       "question_id": null,
       "stage": "code",
@@ -313,17 +323,18 @@
       "waiting_since_at": "2026-12-25T09:30:00Z",
       "reason": null,
       "agent_tasks": [],
-      "queue_entries": [],
-      "contest": null,
+      "conflicting_submissions": [],
+      "merge_problem": null,
       "blocked_branch": null,
-      "round_start_boom_entry": null,
+      "review_start_boom_entry": null,
       "claims_origin": null,
       "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
       "at": "2026-12-25T09:30:00Z"
     },
     {
       "place_id": "0af7651916cd43dd8448eb211c80319c",
-      "lease": null,
+      "launch_id": null,
+      "lease_number": null,
       "wait_id": "019b5406-0010-7a3c-9e21-4f0d6b7c8a91",
       "waiting_on": "agent_tasks",
       "prerequisite": null,
@@ -339,17 +350,18 @@
           "running_since_at": "2026-12-25T09:28:00Z"
         }
       ],
-      "queue_entries": [],
-      "contest": null,
+      "conflicting_submissions": [],
+      "merge_problem": null,
       "blocked_branch": null,
-      "round_start_boom_entry": null,
+      "review_start_boom_entry": null,
       "claims_origin": null,
       "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
       "at": "2026-12-25T09:30:00Z"
     },
     {
       "place_id": "0af7651916cd43dd8448eb211c80319c",
-      "lease": null,
+      "launch_id": null,
+      "lease_number": null,
       "wait_id": "019b5406-0010-7a3c-9e21-4f0d6b7c8a91",
       "waiting_on": "places_on_branch",
       "prerequisite": null,
@@ -360,10 +372,57 @@
       "waiting_since_at": "2026-12-25T09:30:00Z",
       "reason": null,
       "agent_tasks": [],
-      "queue_entries": [],
-      "contest": null,
+      "conflicting_submissions": [],
+      "merge_problem": null,
       "blocked_branch": null,
-      "round_start_boom_entry": null,
+      "review_start_boom_entry": null,
+      "claims_origin": null,
+      "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
+      "at": "2026-12-25T09:30:00Z"
+    },
+    {
+      "place_id": "0af7651916cd43dd8448eb211c80319c",
+      "launch_id": null,
+      "lease_number": null,
+      "wait_id": "019b5406-0010-7a3c-9e21-4f0d6b7c8a91",
+      "waiting_on": "unreadable_agent",
+      "prerequisite": null,
+      "question_id": null,
+      "stage": "code",
+      "run_id": "019b5405-0010-7a3c-9e21-4f0d6b7c8a91",
+      "awaited_move": null,
+      "waiting_since_at": "2026-12-25T09:30:00Z",
+      "reason": {
+        "text": "The agent's screen could not be read.",
+        "full_text_file": null
+      },
+      "agent_tasks": [],
+      "conflicting_submissions": [],
+      "merge_problem": null,
+      "blocked_branch": null,
+      "review_start_boom_entry": null,
+      "claims_origin": null,
+      "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
+      "at": "2026-12-25T09:30:00Z"
+    },
+    {
+      "place_id": "0af7651916cd43dd8448eb211c80319c",
+      "launch_id": null,
+      "lease_number": null,
+      "wait_id": "019b5406-0010-7a3c-9e21-4f0d6b7c8a91",
+      "waiting_on": "agent_still_running",
+      "prerequisite": null,
+      "question_id": null,
+      "stage": "code",
+      "run_id": "019b5405-0010-7a3c-9e21-4f0d6b7c8a91",
+      "awaited_move": null,
+      "waiting_since_at": "2026-12-25T09:30:00Z",
+      "reason": null,
+      "agent_tasks": [],
+      "conflicting_submissions": [],
+      "merge_problem": null,
+      "blocked_branch": null,
+      "review_start_boom_entry": null,
       "claims_origin": null,
       "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
       "at": "2026-12-25T09:30:00Z"

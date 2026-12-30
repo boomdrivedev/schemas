@@ -1,18 +1,32 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "description": "A stage could not start, because a part of it or a setting is missing.",
+  "description": "The start of a stage was refused, because a part of it or a setting is missing.",
   "x-permission": "boomdrive.host.report",
   "type": "object",
   "additionalProperties": false,
-  "required": ["place_id", "lease", "stage", "unfilled_part", "is_setting_missing", "reason", "cause", "at"],
+  "required": [
+    "place_id",
+    "launch_id",
+    "lease_number",
+    "stage",
+    "unfilled_part",
+    "is_setting_missing",
+    "reason",
+    "cause",
+    "at"
+  ],
   "properties": {
     "place_id": {
       "$ref": "shared.schema.json#/$defs/place_id",
       "description": "The place, by its id in flume's store."
     },
-    "lease": {
-      "$ref": "shared.schema.json#/$defs/lease_or_none",
-      "description": "The launch and the number of the lease that the place runs under, or null for a place that no lease gave."
+    "launch_id": {
+      "$ref": "shared.schema.json#/$defs/launch_id_or_none",
+      "description": "The launch that gave the place, or null where its caller gave the launch no id. It can stand without a lease: `lease_number` says whether a lease gave the place."
+    },
+    "lease_number": {
+      "$ref": "shared.schema.json#/$defs/lease_number_or_none",
+      "description": "The number of the lease that the place runs under, or null for a place that no lease gave."
     },
     "stage": {
       "$ref": "shared.schema.json#/$defs/stage",
@@ -32,7 +46,7 @@
     },
     "cause": {
       "$ref": "shared.schema.json#/$defs/cause_id",
-      "description": "The id of what caused the event: a request, an act, another event, or a turn of flume's own."
+      "description": "The id of what caused the event: a request, a call, another event, or a turn of flume's own."
     },
     "at": {
       "$ref": "shared.schema.json#/$defs/time",
@@ -42,7 +56,8 @@
   "examples": [
     {
       "place_id": "0af7651916cd43dd8448eb211c80319c",
-      "lease": null,
+      "launch_id": null,
+      "lease_number": null,
       "stage": "code",
       "unfilled_part": null,
       "is_setting_missing": true,
@@ -55,7 +70,8 @@
     },
     {
       "place_id": "0af7651916cd43dd8448eb211c80319c",
-      "lease": null,
+      "launch_id": null,
+      "lease_number": null,
       "stage": "propose",
       "unfilled_part": "claims",
       "is_setting_missing": false,

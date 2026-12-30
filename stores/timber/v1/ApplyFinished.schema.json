@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A run's end",
+  "description": "A run of an installation's apply ended under the start that it names, with timber's answer. An end counts only for the run whose begin counts, and only before that start lapsed. A converged run pushes its report, `v1.Reported`, and its end together, the report first. A refused one pushes its `v1.Refused` too, beside its end. An event whose installation is another than its start's counts for nothing.",
+  "x-permission": "timber.report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["repository", "component", "installation", "start", "run", "answer", "at"],
+  "properties": {
+    "repository": { "$ref": "shared.schema.json#/$defs/repository" },
+    "component": { "$ref": "shared.schema.json#/$defs/component" },
+    "installation": { "$ref": "shared.schema.json#/$defs/installation" },
+    "start": {
+      "description": "The start that the run ran, by its id: the one start that this end ends.",
+      "$ref": "shared.schema.json#/$defs/start"
+    },
+    "run": {
+      "description": "The run, by its id, as its begin has it.",
+      "$ref": "shared.schema.json#/$defs/run"
+    },
+    "answer": {
+      "description": "timber's answer, by the tag `type`: `converged`, the installation runs the index; `refused`, its apply was refused; `unreadable`, a source could not be read; or `absent`, a source lacks what the apply needs.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "index"],
+          "properties": {
+            "type": { "const": "converged" },
+            "index": {
+              "description": "The digest of the index that the run put there.",
+              "$ref": "shared.schema.json#/$defs/digest"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "source", "words"],
+          "properties": {
+            "type": { "const": "refused" },
+            "source": {
+              "description": "The source that refused.",
+              "$ref": "shared.schema.json#/$defs/source"
+            },
+            "words": {
+              "description": "That source's own words, verbatim.",
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "source", "words"],
+          "properties": {
+            "type": { "const": "unreadable" },
+            "source": {
+              "description": "The source that could not be read.",
+              "$ref": "shared.schema.json#/$defs/source"
+            },
+            "words": {
+              "description": "That source's own words, verbatim.",
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "source", "words"],
+          "properties": {
+            "type": { "const": "absent" },
+            "source": {
+              "description": "The source that lacks it.",
+              "$ref": "shared.schema.json#/$defs/source"
+            },
+            "words": {
+              "description": "That source's own words, verbatim.",
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      ]
+    },
+    "at": { "description": "When the run ended.", "type": "string", "format": "date-time" }
+  },
+  "examples": [
+    {
+      "repository": "acme/app",
+      "component": "srv",
+      "installation": "staging",
+      "start": "019b3e2b-1e40-7f22-9b33-4c5d6e7f8091",
+      "run": "019b3e2b-5a80-7a53-9d64-7f8091a2b3c4",
+      "answer": {
+        "type": "converged",
+        "index": "sha256:4d967a30111bf29f0eba01c448b375c1629b2fed01cdfcc3aed91f1b57d5dd5e"
+      },
+      "at": "2026-12-07T09:51:00Z"
+    },
+    {
+      "repository": "acme/app",
+      "component": "srv",
+      "installation": "staging",
+      "start": "019b3e2b-1e40-7f22-9b33-4c5d6e7f8091",
+      "run": "019b3e2b-5a80-7a53-9d64-7f8091a2b3c4",
+      "answer": {
+        "type": "refused",
+        "source": { "seam": "policy", "profile": "file" },
+        "words": "refused: the artifact lacks the claim `acceptance` its policy requires"
+      },
+      "at": "2026-12-07T09:51:00Z"
+    },
+    {
+      "repository": "acme/app",
+      "component": "srv",
+      "installation": "staging",
+      "start": "019b3e2a-5c00-7d10-8a21-3b4c5d6e7f80",
+      "run": "019b3e2a-9c40-7b31-8c42-5d6e7f8091a2",
+      "answer": {
+        "type": "unreadable",
+        "source": { "seam": "target", "profile": "cloudflare_workers" },
+        "words": "could not read the installation: the target did not answer"
+      },
+      "at": "2026-12-07T09:33:00Z"
+    },
+    {
+      "repository": "acme/app",
+      "component": "srv",
+      "installation": "staging",
+      "start": "019b3e2b-1e40-7f22-9b33-4c5d6e7f8091",
+      "run": "019b3e2b-5a80-7a53-9d64-7f8091a2b3c4",
+      "answer": {
+        "type": "absent",
+        "source": { "seam": "policy", "profile": "file" },
+        "words": "absent: the policy declares no installation `staging`"
+      },
+      "at": "2026-12-07T09:51:00Z"
+    }
+  ]
+}

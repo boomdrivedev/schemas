@@ -110,7 +110,7 @@
           "properties": {
             "answer": { "const": "refused" },
             "reason": {
-              "description": "Why the host refuses it: `landed`, the work landed, or `ended`, the place ended otherwise or the host holds it no more.",
+              "description": "Why the host refuses it: `landed`, the work landed, or `ended`, the place ended otherwise.",
               "type": "string",
               "enum": ["landed", "ended"]
             }

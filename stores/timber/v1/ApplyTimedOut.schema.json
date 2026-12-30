@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A lapse",
+  "description": "A start lapsed: no run began by the end of its wait, or its run had not ended one hour after the store's object took the run's begin. The cloud's object writes it by its own clock, and nobody else on a drive with a cloud. With no cloud, the computer does. It counts only while its start is out. An event whose installation is another than its start's counts for nothing.",
+  "x-permission": "timber.lapse",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["repository", "component", "installation", "start", "run", "at"],
+  "properties": {
+    "repository": { "$ref": "shared.schema.json#/$defs/repository" },
+    "component": { "$ref": "shared.schema.json#/$defs/component" },
+    "installation": { "$ref": "shared.schema.json#/$defs/installation" },
+    "start": {
+      "description": "The start that lapsed, by its id.",
+      "$ref": "shared.schema.json#/$defs/start"
+    },
+    "run": {
+      "description": "The run whose begin counts, by its id, or null where none began. It is a run's id, as `run` is written.",
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "at": {
+      "description": "When the start lapsed, by the clock of the one that writes it.",
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "examples": [
+    {
+      "repository": "acme/app",
+      "component": "srv",
+      "installation": "staging",
+      "start": "019b3e2a-5c00-7d10-8a21-3b4c5d6e7f80",
+      "run": null,
+      "at": "2026-12-07T09:45:00Z"
+    },
+    {
+      "repository": "acme/app",
+      "component": "srv",
+      "installation": "staging",
+      "start": "019b3e2b-1e40-7f22-9b33-4c5d6e7f8091",
+      "run": "019b3e2b-5a80-7a53-9d64-7f8091a2b3c4",
+      "at": "2026-12-07T10:46:00Z"
+    }
+  ]
+}

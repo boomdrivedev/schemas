@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A run's begin",
+  "description": "A run of an installation's apply began, before it changed anything, under the start that it names. By `run` the run finds its own begin in the store's order, and applies only where that one counts. A begin counts where its start counts and is out, and no other run holds a start of the installation, or, where it follows a pattern, of the installation and the start's channel. So of two runs under one start the first counts, and the other changes nothing and writes no end. An event whose installation is another than its start's counts for nothing.",
+  "x-permission": "timber.report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["repository", "component", "installation", "start", "run", "at"],
+  "properties": {
+    "repository": { "$ref": "shared.schema.json#/$defs/repository" },
+    "component": { "$ref": "shared.schema.json#/$defs/component" },
+    "installation": { "$ref": "shared.schema.json#/$defs/installation" },
+    "start": {
+      "description": "The start that the run runs, by its id.",
+      "$ref": "shared.schema.json#/$defs/start"
+    },
+    "run": {
+      "description": "The run, by the id that it makes.",
+      "$ref": "shared.schema.json#/$defs/run"
+    },
+    "at": {
+      "description": "When the run began, before it changed anything.",
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "examples": [
+    {
+      "repository": "acme/app",
+      "component": "srv",
+      "installation": "staging",
+      "start": "019b3e2b-1e40-7f22-9b33-4c5d6e7f8091",
+      "run": "019b3e2b-5a80-7a53-9d64-7f8091a2b3c4",
+      "at": "2026-12-07T09:46:00Z"
+    }
+  ]
+}

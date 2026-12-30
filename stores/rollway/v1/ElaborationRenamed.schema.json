@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "An elaboration renamed",
+  "description": "A member gave an elaboration another name. It carries no signature: nothing starts by it and nothing merges, and a member can undo it.",
+  "x-permission": "rollway.plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["elaboration", "subject", "by", "at"],
+  "properties": {
+    "elaboration": { "$ref": "shared.schema.json#/$defs/id" },
+    "subject": {
+      "description": "Its name from now on, in one line, as `subject` of `v1.ElaborationProposed` is.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^[^\\r\\n]+$"
+    },
+    "by": {
+      "description": "The member who renamed it, by their id.",
+      "$ref": "shared.schema.json#/$defs/member"
+    },
+    "at": { "description": "When it was renamed.", "$ref": "shared.schema.json#/$defs/time" }
+  },
+  "examples": [
+    {
+      "elaboration": "4e6a8c0b2d4f6a8c1e3b5d7f9a0c2e4b",
+      "subject": "Which acts a member signs, and what a page says of them",
+      "by": "mbr-0b6f4d2e-5c1a-4e8b-9f3d-7a2c6e1b8d40",
+      "at": "2026-12-16T09:00:00Z"
+    }
+  ]
+}

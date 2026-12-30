@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "An elaboration ended",
+  "description": "An elaboration was closed: by a member, by the end of its intents, or by its kind once it proposed and has nothing left to do. No answer closes one, and a new yes or a sent note opens it again. It carries no signature: nothing starts by it and nothing merges, and a member can undo it.",
+  "x-permission": "rollway.run",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["elaboration", "launch", "closed_by", "boom_entry", "at"],
+  "properties": {
+    "elaboration": { "$ref": "shared.schema.json#/$defs/id" },
+    "launch": {
+      "description": "The launch that ran last, by its id, or null where none ran.",
+      "type": ["string", "null"],
+      "pattern": "^lch-[0-9a-f]{32}$"
+    },
+    "closed_by": {
+      "description": "Who closed it, by the tag `by`: a member, the end of its intents, or its kind.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["by", "member"],
+          "properties": {
+            "by": { "const": "member" },
+            "member": { "$ref": "shared.schema.json#/$defs/member" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["by", "outcome"],
+          "properties": {
+            "by": { "const": "intents" },
+            "outcome": {
+              "description": "How the intent ended whose end closed the elaboration, the last one to end in Boom's log.",
+              "type": "string",
+              "enum": ["done", "canceled", "rejected"]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["by", "kind"],
+          "properties": {
+            "by": { "const": "kind" },
+            "kind": { "$ref": "shared.schema.json#/$defs/kind" }
+          }
+        }
+      ]
+    },
+    "boom_entry": {
+      "description": "The newest entry of Boom's log when it closed, or 0 where the log was empty.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "at": { "description": "When it was closed.", "$ref": "shared.schema.json#/$defs/time" }
+  },
+  "examples": [
+    {
+      "elaboration": "4e6a8c0b2d4f6a8c1e3b5d7f9a0c2e4b",
+      "launch": "lch-d042409958877c573c55b4790a7bee29",
+      "closed_by": { "by": "member", "member": "mbr-0b6f4d2e-5c1a-4e8b-9f3d-7a2c6e1b8d40" },
+      "boom_entry": 9120,
+      "at": "2026-12-16T16:00:00Z"
+    },
+    {
+      "elaboration": "9c978ff430463f2084c97610d0463ce5",
+      "launch": "lch-e6ba5e5a62452ca753d075e043efb54d",
+      "closed_by": { "by": "kind", "kind": "research" },
+      "boom_entry": 10554,
+      "at": "2026-12-27T18:00:00Z"
+    },
+    {
+      "elaboration": "f2852deb9772e669914954a14e171790",
+      "launch": null,
+      "closed_by": { "by": "intents", "outcome": "rejected" },
+      "boom_entry": 10612,
+      "at": "2026-12-28T12:00:00Z"
+    },
+    {
+      "elaboration": "9c978ff430463f2084c97610d0463ce5",
+      "launch": "lch-cf7779aa1b6e28f0a6ef0367ef0c7fdf",
+      "closed_by": { "by": "intents", "outcome": "rejected" },
+      "boom_entry": 10612,
+      "at": "2026-12-28T12:00:00Z"
+    }
+  ]
+}

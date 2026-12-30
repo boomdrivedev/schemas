@@ -1,13 +1,16 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "An intent's next elaboration proposed",
-  "description": "Rollway proposed an intent's next elaboration, the kind that runs it, and holds it for a member's yes.",
+  "description": "An elaboration, with the kind that runs it. Rollway proposed an intent's next one, and holds it for a member's yes. An intent's first one is written at the yes to the intent, by whoever makes the launch and before the launch: it covers that intent alone, and no `v1.ElaborationAnswered` is written for it, since the yes is Boom's.",
   "x-permission": "rollway.propose",
   "type": "object",
   "additionalProperties": false,
-  "required": ["elaboration", "subject", "intents", "kind", "place", "at"],
+  "required": ["elaboration", "subject", "intents", "kind", "based_on", "place", "at"],
   "properties": {
-    "elaboration": { "$ref": "shared.schema.json#/$defs/id" },
+    "elaboration": {
+      "description": "The elaboration's id. For an intent's first elaboration it is the first 32 hexadecimal digits of the SHA-256 digest of the text `first-elaboration:<drive>:<the intent's name>` in UTF-8, so written twice it is one.",
+      "$ref": "shared.schema.json#/$defs/id"
+    },
     "subject": {
       "description": "The elaboration in one line, what it is about: the name that each surface shows of it.",
       "type": "string",
@@ -26,6 +29,11 @@
       "description": "The kind the elaboration runs as.",
       "$ref": "shared.schema.json#/$defs/kind"
     },
+    "based_on": {
+      "description": "The elaborations that it is based on, by their ids, in the order that its page shows, and empty where there is none.",
+      "type": "array",
+      "items": { "$ref": "shared.schema.json#/$defs/id" }
+    },
     "place": {
       "description": "The place of the planning run or the agent that proposed it, or null where none did.",
       "type": ["string", "null"],
@@ -39,8 +47,30 @@
       "subject": "Which acts a member signs, and with which key",
       "intents": ["members-sign-every-act@5e6f7a8b9c0d"],
       "kind": "elaboration",
+      "based_on": [],
       "place": "0af7651916cd43dd8448eb211c80319c",
       "at": "2026-12-10T10:00:00Z"
+    },
+    {
+      "elaboration": "9c978ff430463f2084c97610d0463ce5",
+      "subject": "Refunds reach the buyer",
+      "intents": ["refunds-reach-the-buyer@51f7d3e8a2c6"],
+      "kind": "research",
+      "based_on": [],
+      "place": null,
+      "at": "2026-12-27T09:00:00Z"
+    },
+    {
+      "elaboration": "f2852deb9772e669914954a14e171790",
+      "subject": "Who checks a refund, and when",
+      "intents": [
+        "refunds-reach-the-buyer@51f7d3e8a2c6",
+        "checkout-in-under-a-minute@7c41d0e2a9b3"
+      ],
+      "kind": "ruling",
+      "based_on": ["9c978ff430463f2084c97610d0463ce5", "4e6a8c0b2d4f6a8c1e3b5d7f9a0c2e4b"],
+      "place": "0af7651916cd43dd8448eb211c80319c",
+      "at": "2026-12-28T09:00:00Z"
     }
   ]
 }

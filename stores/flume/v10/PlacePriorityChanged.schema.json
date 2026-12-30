@@ -4,31 +4,44 @@
   "x-permission": "boomdrive.host.report",
   "type": "object",
   "additionalProperties": false,
-  "required": ["place_id", "lease", "priority", "source", "control", "cause", "at"],
+  "required": [
+    "place_id",
+    "launch_id",
+    "lease_number",
+    "priority",
+    "priority_source",
+    "control_id",
+    "cause",
+    "at"
+  ],
   "properties": {
     "place_id": {
       "$ref": "shared.schema.json#/$defs/place_id",
       "description": "The place, by its id in flume's store."
     },
-    "lease": {
-      "$ref": "shared.schema.json#/$defs/lease_or_none",
-      "description": "The launch and the number of the lease that the place runs under, or null for a place that no lease gave."
+    "launch_id": {
+      "$ref": "shared.schema.json#/$defs/launch_id_or_none",
+      "description": "The launch that gave the place, or null where its caller gave the launch no id. It can stand without a lease: `lease_number` says whether a lease gave the place."
+    },
+    "lease_number": {
+      "$ref": "shared.schema.json#/$defs/lease_number_or_none",
+      "description": "The number of the lease that the place runs under, or null for a place that no lease gave."
     },
     "priority": {
       "$ref": "shared.schema.json#/$defs/priority",
       "description": "The place's priority from now on."
     },
-    "source": {
+    "priority_source": {
       "$ref": "shared.schema.json#/$defs/priority_source",
       "description": "What gave it."
     },
-    "control": {
+    "control_id": {
       "$ref": "shared.schema.json#/$defs/control_id_or_none",
-      "description": "The live control that gave it, or null."
+      "description": "The live control that gave it, by its id, or null."
     },
     "cause": {
       "$ref": "shared.schema.json#/$defs/cause_id",
-      "description": "The id of what caused the event: a request, an act, another event, or a turn of flume's own."
+      "description": "The id of what caused the event: a request, a call, another event, or a turn of flume's own."
     },
     "at": {
       "$ref": "shared.schema.json#/$defs/time",
@@ -38,19 +51,21 @@
   "examples": [
     {
       "place_id": "0af7651916cd43dd8448eb211c80319c",
-      "lease": null,
+      "launch_id": null,
+      "lease_number": null,
       "priority": 5,
-      "source": "caller",
-      "control": null,
+      "priority_source": "caller",
+      "control_id": null,
       "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
       "at": "2026-12-25T09:30:00Z"
     },
     {
       "place_id": "0af7651916cd43dd8448eb211c80319c",
-      "lease": null,
+      "launch_id": null,
+      "lease_number": null,
       "priority": -5,
-      "source": "control",
-      "control": "ctl-3fa85f64",
+      "priority_source": "control",
+      "control_id": "ctl-3fa85f64",
       "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
       "at": "2026-12-25T09:30:00Z"
     }

@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A proposal withdrawn",
+  "description": "An agent took back a proposal that waits for an answer, with its reason. It isn't signed, as an agent's `v1.ProposalChanged` isn't. Rollway refuses it where the proposal no longer waits or changed after the agent read it, where a part of it has any answer of a member or a member made one of its changes, and where a claim lacks its reason in `no_work`. Of a yes and a withdrawal written at the same moment, the first in the store's order counts, on every computer. After it the proposal is over: it takes no answer, no change and no parts, and its repositories are free for a new one. A plan that is to be made another way isn't withdrawn: the agent changes it.",
+  "x-permission": "rollway.propose",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["proposal", "proposal_hash", "place", "words", "no_work", "at"],
+  "properties": {
+    "proposal": {
+      "description": "The proposal that it takes back.",
+      "$ref": "shared.schema.json#/$defs/id"
+    },
+    "proposal_hash": { "$ref": "shared.schema.json#/$defs/proposal_hash" },
+    "place": {
+      "description": "The place of the agent that took it back, by its id in flume's store, or null where none did.",
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "words": {
+      "description": "Why, in words, which the page shows where the plan stood.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+    },
+    "no_work": {
+      "description": "A reason for each claim, in its repository, that a unit of the proposal ever named, as the proposal was made or in one of its changes, also where that unit was dropped from it since. Left out is a claim that an open unit of the drive's plan names there without this proposal, so it is empty only where nothing is left after that. The reasons stand with no yes. Those that the proposal itself held don't stand, so they are given here once more.",
+      "type": "array",
+      "items": { "$ref": "shared.schema.json#/$defs/no_work" }
+    },
+    "at": { "description": "When it was taken back.", "$ref": "shared.schema.json#/$defs/time" }
+  },
+  "examples": [
+    {
+      "proposal": "7b3e9d1f5a2c4e6088b0d2f4a6c8e0a2",
+      "proposal_hash": "053d4a7951e41c3a19ebe05334b542ec2d9a2c4aa020585eb606488354a1277f",
+      "place": "0af7651916cd43dd8448eb211c80319c",
+      "words": "Each rule holds on main since yesterday's merge.",
+      "no_work": [
+        {
+          "repository": "acme/site",
+          "claim": "an-order-shows-its-receipt@2f4b6d8e0a1c",
+          "why": "A merge of yesterday shows the receipt.",
+          "looked_at": {
+            "revision": "4f2a9c1e0b7d3a5f6c8e9d0a1b2c3d4e5f6a7b8c",
+            "paths": ["src/orders/receipt.ts"]
+          }
+        },
+        {
+          "repository": "acme/site",
+          "claim": "a-receipt-names-each-line@9a7c5e3b1d0f",
+          "why": "The same merge names each line.",
+          "looked_at": {
+            "revision": "4f2a9c1e0b7d3a5f6c8e9d0a1b2c3d4e5f6a7b8c",
+            "paths": ["src/orders/receipt.ts"]
+          }
+        }
+      ],
+      "at": "2026-12-29T11:00:00Z"
+    },
+    {
+      "proposal": "e1f2a3b4c5d6e7f8091a2b3c4d5e6f70",
+      "proposal_hash": "5f8beaa2f5d59c2cd043983b62cedac22fb5c0fdd3abea30c7ee66d16b3f25b0",
+      "place": null,
+      "words": "The parser is at its next version already.",
+      "no_work": [],
+      "at": "2026-12-14T09:30:00Z"
+    }
+  ]
+}
