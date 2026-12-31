@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A promotion approved",
+  "description": "A member's yes that a channel moves: the move as timber's own signed text, and the member's signature of it. The signed text with its signature is the promotion itself, so once timber takes the yes, its `v1.Promoted` holds the same two, and nobody signs again. The event moves nothing, and no timber acts because it saw one: the drive offers a yes to one computer at a time, under a numbered lease, and the timber there takes it or refuses it. Timber writes the move only while its computer holds that lease, is connected to the drive, has no event of its own still to send, and has read every event that the drive's store held when it connected. A move counts over any refusal of the same yes; of two moves the first that the drive settled counts. Timber takes a yes where the member may approve for the channel, the channel's last move is the one that the text names, and the version meets the policy that counts for the channel on that branch when timber takes the yes; and it refuses it where a copy beside the text says something else than the text. A yes holds for 24 hours from the press: the drive counts them from `at`, timber counts them from the time in the signed text, and timber refuses a yes whose two times differ. A time up to 5 minutes ahead of the computer's clock is taken, and one further ahead is refused. A yes that was refused, or that waited too long, is given anew. A way back to an older version is the same yes, with that version as `to`. The signature proves which text the member signed, and neither what the page showed nor which drive the yes was meant for, so timber checks each move against the policy by itself. This version holds no number of approvals, no reason in the member's words and no event that takes a yes back. A reader that does not know this event may pass over it. In the example every name is made up, and the signature is real, by a test key that stands for nobody: an Ed25519 key whose private half is the SHA-256 of the words `boomdrive schemas: a test key that anybody can make`.",
+  "x-permission": "boomdrive.read",
+  "x-skippable": true,
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "repository",
+    "branch",
+    "component",
+    "channel",
+    "artifact",
+    "statement",
+    "approver",
+    "signature",
+    "at"
+  ],
+  "properties": {
+    "id": {
+      "description": "The yes's id, which its writer makes. Where timber refuses the yes, `offer` of its `v1.Refused` names it. Not signed.",
+      "$ref": "shared.schema.json#/$defs/offer"
+    },
+    "repository": {
+      "description": "The repository whose channel it is, as timber names it. Not signed: a copy, for a reader that opens no signed text. The signed text names the repository by its address.",
+      "$ref": "shared.schema.json#/$defs/repository"
+    },
+    "branch": {
+      "description": "The branch whose policy timber reads for this move. Not signed, and the signed text doesn't name it. Timber takes a yes only where this branch's policy governs the channel, and where `policy.revision` in the signed text stands in this branch. With a branch that fails either, the yes is refused, and not judged by that branch's policy.",
+      "type": "string",
+      "minLength": 1
+    },
+    "component": {
+      "description": "The component whose channel it is. Not signed: a copy of `component` in the signed text.",
+      "$ref": "shared.schema.json#/$defs/component"
+    },
+    "channel": {
+      "description": "The channel to move. Not signed: a copy of `channel` in the signed text.",
+      "$ref": "shared.schema.json#/$defs/channel"
+    },
+    "artifact": {
+      "description": "What the yes lets through: the digest of the index of the version to move to. Not signed: a copy of `to.index` in the signed text.",
+      "$ref": "shared.schema.json#/$defs/digest"
+    },
+    "statement": {
+      "description": "The signed text itself, byte for byte as it was signed: timber's promotion claim, which is the JSON of an in-toto statement of the type `https://timber.dev/claim/promotion/v1`, in UTF-8. Its subject is the index moved to. Its `predicate` holds `channel`, `component`, `to` and `from` (each a `version` and an `index`, `from` null for the channel's first move), `predecessor`, `asker`, which is `person` in a yes, `policy` (a `revision` and `claims`), `at`, the time of the press, `repository`, the repository's address, or null where it has none, and `revision`, the commit of the version. The page writes it itself, from a `v1.PromotionPrepared` and its own clock, so that it asks for no signature under words that it did not draw. The JSON may have any spacing and any order of its keys, since timber checks the bytes as they are.",
+      "$ref": "shared.schema.json#/$defs/base64"
+    },
+    "approver": {
+      "description": "The member who pressed, by their id in the account's ledger. The drive takes this event only from the member that it names, who needs no more than leave to read the drive. Not signed, and it proves nothing: timber reads who signed from the key, and refuses the yes where that is somebody else.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "signature": {
+      "description": "The member's signature, made with their own key: an `sshsig` in the namespace `timber-claim`, hashed by SHA-512, over the DSSE encoding of the payload type `application/vnd.in-toto+json` and the bytes of `statement`. It covers `statement` and no other field.",
+      "$ref": "shared.schema.json#/$defs/sshsig"
+    },
+    "at": {
+      "description": "When the member pressed. Not signed: a copy of `at` in the signed text. The drive stops offering the yes 24 hours after it, and timber refuses a yes that is older by the signed time, or whose two times differ.",
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "examples": [
+    {
+      "id": "01a2a752-c830-7a31-9e52-6b7c8d9e0f1a",
+      "repository": "acme/shop",
+      "branch": "main",
+      "component": "shop",
+      "channel": "stable",
+      "artifact": "sha256:f5a19da9125df7676d1f1fd35c27f0a5649f836cc11c04f2ccbf2dd41c114c30",
+      "statement": "eyJfdHlwZSI6Imh0dHBzOi8vaW4tdG90by5pby9TdGF0ZW1lbnQvdjEiLCJzdWJqZWN0IjpbeyJkaWdlc3QiOnsic2hhMjU2IjoiZjVhMTlkYTkxMjVkZjc2NzZkMWYxZmQzNWMyN2YwYTU2NDlmODM2Y2MxMWMwNGYyY2NiZjJkZDQxYzExNGMzMCJ9fV0sInByZWRpY2F0ZVR5cGUiOiJodHRwczovL3RpbWJlci5kZXYvY2xhaW0vcHJvbW90aW9uL3YxIiwicHJlZGljYXRlIjp7ImNoYW5uZWwiOiJzdGFibGUiLCJjb21wb25lbnQiOiJzaG9wIiwidG8iOnsidmVyc2lvbiI6IjEuMS4wIiwiaW5kZXgiOiJzaGEyNTY6ZjVhMTlkYTkxMjVkZjc2NzZkMWYxZmQzNWMyN2YwYTU2NDlmODM2Y2MxMWMwNGYyY2NiZjJkZDQxYzExNGMzMCJ9LCJmcm9tIjp7InZlcnNpb24iOiIxLjAuMCIsImluZGV4Ijoic2hhMjU2OmZjMzRhOTZjYTNiMGUzNTg1ZDZkMDRmNDU2MDY0MTAzMWIwZjQxZTBjZjQyYmM5NTA3ZjUxYjlmNzY4OTBiZmMifSwicHJlZGVjZXNzb3IiOiJzaGEyNTY6ZTQ3MWIxOGQ4Njk5NTlhZjlkYjNmOGVkOWJlMTAxZTE1Y2U2OWRlZWE4ZjY1ODBkOGEwN2E3ZWI5N2UwNjQzNSIsImFza2VyIjoicGVyc29uIiwicG9saWN5Ijp7InJldmlzaW9uIjoiOGQxZTA3YjNjNGY1YTY5Nzg4Njk1MDQxMzJiM2M0ZDVlNmY3MDgxOSIsImNsYWltcyI6WyJzaGEyNTY6MThlMTEzNWJkNjJkYzBlZGI4ZDdkMDgyZDJkZmVhNDE5MDNiYWFmYjAzMmY0NGRjNGViYzE5MGE5NjVjZTMzNiIsInNoYTI1NjoyOTlkMDA5YzI3Mzk2ZmU3YTMwODM1NDRmNzcwZDNlZGU0MDM0OGZiZDA2NTk0NzkxZDM0M2U0YzA3NGEzNmI0Il19LCJhdCI6IjIwMjYtMTItMjRUMDk6MTI6MzBaIiwicmVwb3NpdG9yeSI6Imh0dHBzOi8vZ2l0aHViLmNvbS9hY21lL3Nob3AiLCJyZXZpc2lvbiI6IjhkMWUwN2IzYzRmNWE2OTc4ODY5NTA0MTMyYjNjNGQ1ZTZmNzA4MTkifX0=",
+      "approver": "mbr-4f1c2d3e-5a6b-4c7d-8e9f-0a1b2c3d4e5f",
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgICkr2qm5oveAFx63ep3AduDIbZ\nkxXSbU8BV9JcsL9VMAAAAMdGltYmVyLWNsYWltAAAAAAAAAAZzaGE1MTIAAABTAAAAC3Nz\naC1lZDI1NTE5AAAAQHXB81LKfaBcvNc3se1qMkmnBBJEcN7vNUY295SZ1Cjzldoz9cCEG9\nyV+sK+L+BUzX4zIzavyKF1XNwPXUeLOQQ=\n-----END SSH SIGNATURE-----\n",
+      "at": "2026-12-24T09:12:30Z"
+    }
+  ]
+}

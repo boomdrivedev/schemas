@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$comment": "What timber's events share: the repository each names, a component, a version, a commit as git names it and one by its full id, a digest, a channel, an installation, a required claim's signers, a soak's time, a team that approves, the longest access that an approver's yes may grant, a signed record's envelope, the source that answered, a signed policy offered by its id, a start by its id, a run by its id, the bytes of a statement as base64, and a member's armored `sshsig`.",
+  "$comment": "What timber's events share: the repository each names, a component, a version, a commit as git names it and one by its full id, a digest, a channel, an installation, a required claim's signers, a soak's time, a team that approves, the longest access that an approver's yes may grant, a signed record's envelope, the source that answered, a signed policy offered or a member's yes by its id, a start by its id, a run by its id, the bytes of a statement as base64, and a member's armored `sshsig`.",
   "$defs": {
     "repository": {
       "description": "The repository, as timber names it: the owner and the name of its landing's remote, lowercased, `<owner>/<name>`.",
@@ -101,7 +101,7 @@
       }
     },
     "offer": {
-      "description": "A signed policy offered, by its id: a UUID version 7, hyphenated and in lower case, which the page or timber's command line makes when it offers the signature.",
+      "description": "A signed policy offered, or a member's yes that a channel moves, by its id: a UUID version 7, hyphenated and in lower case, which its writer, the page or timber's command line, makes when it offers the signature.",
       "type": "string",
       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
     },

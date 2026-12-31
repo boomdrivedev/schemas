@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "A refusal",
-  "description": "An act was refused: a publish, a promotion, an apply or the record of a signed policy, with the refusing source's words verbatim, and the signed policy offered that it refuses, where it refuses one.",
+  "description": "An act was refused: a publish, a promotion, an apply or the record of a signed policy, with the refusing source's words verbatim, and the signed policy offered or the member's yes that it refuses, where it refuses one.",
   "x-permission": "timber.refuse",
   "type": "object",
   "additionalProperties": false,
@@ -74,7 +74,7 @@
       "minLength": 1
     },
     "offer": {
-      "description": "The signed policy offered that the refusal answers, or null where it refuses no offer. It is an offer's id, as `offer` is written.",
+      "description": "What the refusal answers, by its id: a signed policy offered, `v1.SignedPolicyOffered`, or, where `act` is `promote`, a member's yes that a channel moves, `v1.PromotionApproved`. It is null where the refusal answers neither. It is written as `offer` is.",
       "type": ["string", "null"],
       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
     },

@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A promotion prepared",
+  "description": "timber checked a move of a channel in everything but a person's yes, and gives the facts that the signed text of a yes needs. A page can't know them by itself, since the proofs that counted lie in the registry. It is an offer: it moves nothing, proves nothing, and ends no yes that was given and no other prepared move. Several can stand for one channel, from several computers. Nobody signs this event, so it proves nothing: a page may write the text from it, shows the member what that text says, and timber checks each yes from the start. This version does not say how many approvals a channel asks for. A reader that does not know this event may pass over it.",
+  "x-permission": "timber.promote",
+  "x-skippable": true,
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "repository",
+    "address",
+    "branch",
+    "component",
+    "channel",
+    "version",
+    "index",
+    "revision",
+    "from",
+    "predecessor",
+    "policy",
+    "at"
+  ],
+  "properties": {
+    "repository": {
+      "$ref": "shared.schema.json#/$defs/repository"
+    },
+    "address": {
+      "description": "The repository's address, as the signed text names it in `repository`: its landing's remote as an `https://` address, or null where the repository has none.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1
+    },
+    "branch": {
+      "description": "The branch whose policy was read. A yes to this move names the same one.",
+      "type": "string",
+      "minLength": 1
+    },
+    "component": {
+      "$ref": "shared.schema.json#/$defs/component"
+    },
+    "channel": {
+      "description": "The channel that could move.",
+      "$ref": "shared.schema.json#/$defs/channel"
+    },
+    "version": {
+      "description": "The version that the channel would move to, by its name.",
+      "$ref": "shared.schema.json#/$defs/version"
+    },
+    "index": {
+      "description": "The digest of that version's index, the file that names everything the version holds.",
+      "$ref": "shared.schema.json#/$defs/digest"
+    },
+    "revision": {
+      "description": "The commit that the version was made from.",
+      "$ref": "shared.schema.json#/$defs/revision"
+    },
+    "from": {
+      "description": "Where the channel was when the move was prepared, which the move leaves: a version and its index. It is null where the channel never moved.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "index"
+      ],
+      "properties": {
+        "version": {
+          "$ref": "shared.schema.json#/$defs/version"
+        },
+        "index": {
+          "description": "The digest of that version's index.",
+          "$ref": "shared.schema.json#/$defs/digest"
+        }
+      }
+    },
+    "predecessor": {
+      "description": "The channel's last move when this one was prepared, by the digest of its envelope, which is `digest` of its `v1.Promoted`. It is null where the channel never moved. A move counts only after the channel's last one, so once the channel has moved on, a yes to this move counts no more.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "policy": {
+      "description": "The policy that the version was checked against, and what met it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "revision",
+        "claims"
+      ],
+      "properties": {
+        "revision": {
+          "description": "The commit of `branch` that the policy was read at.",
+          "$ref": "shared.schema.json#/$defs/revision"
+        },
+        "claims": {
+          "description": "Each signed proof that met a requirement of the policy, by the digest of its envelope. It is empty where the policy asks for none.",
+          "type": "array",
+          "items": {
+            "$ref": "shared.schema.json#/$defs/digest"
+          }
+        }
+      }
+    },
+    "at": {
+      "description": "When timber prepared the move. It is never the time of the move: the signed text holds the time at which the member pressed.",
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "examples": [
+    {
+      "repository": "acme/shop",
+      "address": "https://github.com/acme/shop",
+      "branch": "main",
+      "component": "shop",
+      "channel": "stable",
+      "version": "1.1.0",
+      "index": "sha256:f5a19da9125df7676d1f1fd35c27f0a5649f836cc11c04f2ccbf2dd41c114c30",
+      "revision": "8d1e07b3c4f5a6978869504132b3c4d5e6f70819",
+      "from": {
+        "version": "1.0.0",
+        "index": "sha256:fc34a96ca3b0e3585d6d04f4560641031b0f41e0cf42bc9507f51b9f76890bfc"
+      },
+      "predecessor": "sha256:e471b18d869959af9db3f8ed9be101e15ce69deea8f6580d8a07a7eb97e06435",
+      "policy": {
+        "revision": "8d1e07b3c4f5a6978869504132b3c4d5e6f70819",
+        "claims": [
+          "sha256:18e1135bd62dc0edb8d7d082d2dfea41903baafb032f44dc4ebc190a965ce336",
+          "sha256:299d009c27396fe7a3083544f770d3ede40348fbd06594791d343e4c074a36b4"
+        ]
+      },
+      "at": "2026-12-24T09:00:00Z"
+    },
+    {
+      "repository": "acme/shop",
+      "address": "https://github.com/acme/shop",
+      "branch": "main",
+      "component": "shop",
+      "channel": "stable",
+      "version": "1.0.0",
+      "index": "sha256:fc34a96ca3b0e3585d6d04f4560641031b0f41e0cf42bc9507f51b9f76890bfc",
+      "revision": "4f2a9c1d5e6b7a8f9012345678901234567890ab",
+      "from": null,
+      "predecessor": null,
+      "policy": {
+        "revision": "4f2a9c1d5e6b7a8f9012345678901234567890ab",
+        "claims": [
+          "sha256:3742707e3470193bf47b2aa1f25e90f3d0d0b0b758b28223c94c53dbcf055a01"
+        ]
+      },
+      "at": "2026-12-22T09:00:00Z"
+    }
+  ]
+}
