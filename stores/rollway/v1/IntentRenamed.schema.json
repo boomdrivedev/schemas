@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "An intent renamed",
+  "description": "A member gave an intent another name in words. The newest one is the intent's title. Its name in Boom never changes: each claim, unit, link and command goes on using that one. It carries no signature: nothing starts by it and nothing merges, and a member can undo it.",
+  "x-permission": "rollway.plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["intent", "subject", "by", "at"],
+  "properties": {
+    "intent": {
+      "description": "The intent, by its name in Boom with no version, since its title stays when its words change.",
+      "type": "string",
+      "maxLength": 300,
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "subject": {
+      "description": "Its name in words from now on, in one line, as `subject` of `v1.ElaborationRenamed` is.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^[^\\r\\n]+$"
+    },
+    "by": {
+      "description": "The member who renamed it, by their id.",
+      "$ref": "shared.schema.json#/$defs/member"
+    },
+    "at": { "description": "When it was renamed.", "$ref": "shared.schema.json#/$defs/time" }
+  },
+  "examples": [
+    {
+      "intent": "checkout-takes-gift-cards",
+      "subject": "Gift cards at checkout",
+      "by": "mbr-0b6f4d2e-5c1a-4e8b-9f3d-7a2c6e1b8d40",
+      "at": "2027-01-02T15:55:00Z"
+    }
+  ]
+}

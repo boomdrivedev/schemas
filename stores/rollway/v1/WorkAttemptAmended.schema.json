@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "An attempt at a unit amended",
-  "description": "An amendment of a unit whose work has started: newer versions of one claim or more caused it, and it gives the unit's agent the unit's new words and what to change, while the unit's work goes on in its bolt. It names the attempt by its launch, and no place, so it finds the work also before a host has it. Work that has not started takes the newer version with no such event. A split or a cancel of a unit is a change of the plan, and never this event. An attempt's amendments are in the store's order, and each names the one before it in `follows`. The store takes each one, also one written twice or of work that has ended.",
+  "description": "An amendment of a unit whose work has started: newer versions of one claim or more caused it, and it gives the unit's agent the unit's new words and what to change, while the unit's work goes on in its bolt. It names the attempt by its launch, and no place, so it finds the work also before a host has it. A unit that has not started takes `v1.UnitAmended`, and never this event. A split or a cancel of a unit is a change of the plan, and never this event. An attempt's amendments are in the store's order, and each names the one before it in `follows`. The store takes each one, also one written twice or of work that has ended.",
   "x-permission": "rollway.run",
   "type": "object",
   "additionalProperties": false,

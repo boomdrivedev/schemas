@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A unit amended",
+  "description": "Planning's answer for a unit that has not started, also one that came back, when a claim that it names got a newer version: the unit stays as it is, or it gets new words. A unit that stays is amended too: the amendment then holds the words that the unit has, and its `change` says that nothing changes. The event names no launch, since no work goes on. The cloud's broker sends no message for it, and the unit's brief names the newer versions once the unit starts. Work that has started takes `v1.WorkAttemptAmended`, and never this event. A split or a cancel of a unit is a change of the plan, and never this event. It carries no signature: a person signed the accept of each newer version. The store takes each one, also one written twice or of a unit that has started.",
+  "x-permission": "rollway.run",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "unit",
+    "host",
+    "amendment",
+    "at"
+  ],
+  "properties": {
+    "unit": {
+      "description": "The unit.",
+      "$ref": "shared.schema.json#/$defs/id"
+    },
+    "host": {
+      "description": "The computer that writes this event, by its id as the cloud names it, `hst-` and 32 hexadecimal digits in lower case, and never by its name, which two computers can share and anybody can change. It is null on a drive with no account, where a computer has no such id. The cloud's store takes the event only from the computer that it names, and refuses null. The store does not check the amendment's `made_by`, so a reader compares this computer with the one that ran that planning run.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^hst-[0-9a-f]{32}$"
+    },
+    "amendment": {
+      "description": "The amendment, whole. Its `follows` names the amendment of the unit's `v1.UnitAmended` before this one, or is null for the unit's first, since a unit that has not started has no attempt at work.",
+      "$ref": "shared.schema.json#/$defs/unit_amendment"
+    },
+    "at": {
+      "description": "When it was amended.",
+      "$ref": "shared.schema.json#/$defs/time"
+    }
+  },
+  "examples": [
+    {
+      "unit": "5a7c9e1b3d5f7a9c0e2b4d6f8a1c3e5b",
+      "host": "hst-0123456789abcdef0123456789abcdef",
+      "amendment": {
+        "id": "2c8e4a6f0b1d4937a5c3e9f7d1b60824",
+        "follows": null,
+        "made_by": "4bf92f3577b34da6a3ce929d0e0e4736",
+        "claims": [
+          {
+            "claim": "an-export-writes-each-time-in-utc@2b3c4d5e6f70",
+            "replaces": "an-export-writes-each-time-in-utc@91a2b3c4d5e6"
+          }
+        ],
+        "words": "Write the day's refunds to a file, one row for each refund, with each time in UTC.",
+        "change": "Write the time of each refund in UTC, with a `Z` at its end, in place of the shop's own time."
+      },
+      "at": "2027-01-02T09:20:00Z"
+    }
+  ]
+}
