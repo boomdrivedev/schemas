@@ -81,6 +81,10 @@
       "$ref": "shared.schema.json#/$defs/intent_or_none",
       "description": "The intent it serves, or null for none."
     },
+    "intents": {
+      "$ref": "shared.schema.json#/$defs/intents",
+      "description": "Every intent that the place serves, each at its version, as its launch gave them, the one in `intent` first, and empty for work with none. A reader takes it where it stands, and else `intent`. An older record lacks it, and so does a launch by hand that names an intent with no version, which has `intent` alone. Flume gives the step's agent `BOOM_INTENTS` from it. What joins or leaves while the elaboration is open reaches the agent as a message, and changes no launch."
+    },
     "place_name": {
       "$ref": "shared.schema.json#/$defs/name",
       "description": "The place's name."
@@ -247,6 +251,7 @@
       "elaboration": null,
       "closes_itself": false,
       "intent": null,
+      "intents": [],
       "place_name": "store-drives",
       "kind": "fix",
       "repository": "acme/api",
@@ -317,6 +322,7 @@
         "name": "steady-stores",
         "digest": "3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c"
       },
+      "intents": ["steady-stores@3c3c3c3c3c3c"],
       "place_name": "keeps-a-store",
       "kind": "change",
       "repository": null,
@@ -451,6 +457,7 @@
         "name": "steady-stores",
         "digest": null
       },
+      "intents": ["steady-stores@3c3c3c3c3c3c", "a-store-says-why-it-stopped@7d8e9f0a1b2c"],
       "place_name": "who-checks-a-refund",
       "kind": "research",
       "repository": "acme/api",

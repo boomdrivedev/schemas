@@ -28,7 +28,7 @@
       "maxLength": 200
     },
     "envelope": {
-      "description": "The message as the member signed it, in the form of `v9.MoveSigned.envelope`: DSSE's JSON envelope of the statement, with one signature. Its statement has the predicate type `https://boomdrive.dev/claim/message/v1`, and its predicate holds `body` alone: `drive`, `launch` and `message`. Its one subject is the message: `name` is the message's id, and `digest.sha256` the SHA-256, in 64 lowercase hexadecimal digits, of the RFC 8785 JSON, in UTF-8, of `{ \"said\", \"words\" }`.",
+      "description": "The message as the member signed it, in the form of `v9.MoveSigned.envelope`: DSSE's JSON envelope of the statement, with one signature. Its statement has the predicate type `https://boomdrive.dev/claim/message/v2`, and its predicate holds `body` alone: `drive`, `launch`, `message` and `at`, the text of this event's `at`. Of a message whose statement has another type, flume answers that it was sent before this computer's update, and to send it again. Its one subject is the message: `name` is the message's id, and `digest.sha256` the SHA-256, in 64 lowercase hexadecimal digits, of the RFC 8785 JSON, in UTF-8, of `{ \"said\", \"words\" }`.",
       "type": "object",
       "additionalProperties": false,
       "required": ["payloadType", "payload", "signatures"],
@@ -70,7 +70,7 @@
       }
     },
     "at": {
-      "description": "When it was sent.",
+      "description": "When it was sent. It is the text that the member's page signed, and the store writes it unchanged.",
       "$ref": "shared.schema.json#/$defs/time"
     }
   },
@@ -92,11 +92,11 @@
       "by": "member-7f3a",
       "envelope": {
         "payloadType": "application/vnd.in-toto+json",
-        "payload": "eyJfdHlwZSI6Imh0dHBzOi8vaW4tdG90by5pby9TdGF0ZW1lbnQvdjEiLCJwcmVkaWNhdGUiOnsiYm9keSI6eyJkcml2ZSI6IjRkZGEyOTYzLTc3ZmEtODZjOS1hMDU3LTAzMzNmMDU4Nzc5MSIsImxhdW5jaCI6ImxjaC1kMDQyNDA5OTU4ODc3YzU3M2M1NWI0NzkwYTdiZWUyOSIsIm1lc3NhZ2UiOiIwMTliNmExMC0wMDEwLTdjNDQtYTE1NS02ZTdmODA5MWEyYjMifX0sInByZWRpY2F0ZVR5cGUiOiJodHRwczovL2Jvb21kcml2ZS5kZXYvY2xhaW0vbWVzc2FnZS92MSIsInN1YmplY3QiOlt7ImRpZ2VzdCI6eyJzaGEyNTYiOiI5MTRjOWU0NDVhYjc5MTIyMzBhOGI4MWIzNmE4NzhjODZlZmNhNTQ5M2NhOTE1ZmQxMzE2NTI1ODI5ZTZiMTZmIn0sIm5hbWUiOiIwMTliNmExMC0wMDEwLTdjNDQtYTE1NS02ZTdmODA5MWEyYjMifV19",
+        "payload": "eyJfdHlwZSI6Imh0dHBzOi8vaW4tdG90by5pby9TdGF0ZW1lbnQvdjEiLCJwcmVkaWNhdGUiOnsiYm9keSI6eyJhdCI6IjIwMjYtMTItMjlUMTQ6MDA6MDBaIiwiZHJpdmUiOiI0ZGRhMjk2My03N2ZhLTg2YzktYTA1Ny0wMzMzZjA1ODc3OTEiLCJsYXVuY2giOiJsY2gtZDA0MjQwOTk1ODg3N2M1NzNjNTViNDc5MGE3YmVlMjkiLCJtZXNzYWdlIjoiMDE5YjZhMTAtMDAxMC03YzQ0LWExNTUtNmU3ZjgwOTFhMmIzIn19LCJwcmVkaWNhdGVUeXBlIjoiaHR0cHM6Ly9ib29tZHJpdmUuZGV2L2NsYWltL21lc3NhZ2UvdjIiLCJzdWJqZWN0IjpbeyJkaWdlc3QiOnsic2hhMjU2IjoiOTE0YzllNDQ1YWI3OTEyMjMwYThiODFiMzZhODc4Yzg2ZWZjYTU0OTNjYTkxNWZkMTMxNjUyNTgyOWU2YjE2ZiJ9LCJuYW1lIjoiMDE5YjZhMTAtMDAxMC03YzQ0LWExNTUtNmU3ZjgwOTFhMmIzIn1dfQ==",
         "signatures": [
           {
-            "keyid": "SHA256:HwvrC2jrifxQWpjMOsNhqiUQ4MjQAbCS4gSsIWKGCKc",
-            "sig": "U1NIU0lHAAAAAQAAAIwAAAAic2stZWNkc2Etc2hhMi1uaXN0cDI1NkBvcGVuc3NoLmNvbQAAAAhuaXN0cDI1NgAAAEEEC2DHOgmoR5YmzTi/wYlFA0c07wKIcejKJsCKVugabLQIkSty8RTFBtrcfF3dgXCwLrLXqPuGO86aS+LA638tDgAAABFhcHAuYm9vbWRyaXZlLmRldgAAAAx0aW1iZXItY2xhaW0AAAAAAAAABnNoYTUxMgAAAHgAAAAic2stZWNkc2Etc2hhMi1uaXN0cDI1NkBvcGVuc3NoLmNvbQAAAEkAAAAgV4Mwi9tnbSwZwp/KPrWltp7YHS9HStx34KBDODWbhsUAAAAhAMzsVIDH8VEHN5lNhxBjtpgh3sOvbsSb3G0+aV3j8SF8AQAAAAE="
+            "keyid": "SHA256:bbXpuKG6zhzdmnxq256TlqzFBzRl2f6OOg722cYNbU8",
+            "sig": "U1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURoAAAAMdGltYmVyLWNsYWltAAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQEjvbuRA+SAUxHK+iVbJiQtegPgx0+xyep2MK0OJejdxliTxrJaGpyGr6HqrK41uN27Ei+S0T9wHJKX4F1UqpAw="
           }
         ]
       },
@@ -110,11 +110,11 @@
       "by": "member-7f3a",
       "envelope": {
         "payloadType": "application/vnd.in-toto+json",
-        "payload": "eyJfdHlwZSI6Imh0dHBzOi8vaW4tdG90by5pby9TdGF0ZW1lbnQvdjEiLCJwcmVkaWNhdGUiOnsiYm9keSI6eyJkcml2ZSI6IjRkZGEyOTYzLTc3ZmEtODZjOS1hMDU3LTAzMzNmMDU4Nzc5MSIsImxhdW5jaCI6ImxjaC1kMDQyNDA5OTU4ODc3YzU3M2M1NWI0NzkwYTdiZWUyOSIsIm1lc3NhZ2UiOiIwMTliNmExNC05NDAwLTdkNTUtYjI2Ni03ZjgwOTFhMmIzYzQifX0sInByZWRpY2F0ZVR5cGUiOiJodHRwczovL2Jvb21kcml2ZS5kZXYvY2xhaW0vbWVzc2FnZS92MSIsInN1YmplY3QiOlt7ImRpZ2VzdCI6eyJzaGEyNTYiOiJmZjlkMmM2N2FhMzZjMzZiNGEwMmZlOGMxZjkzNGZlMjYzZmUwZGUxMmY5NzAxOTcyZjUyMGQ1MDdhNzdlZDY3In0sIm5hbWUiOiIwMTliNmExNC05NDAwLTdkNTUtYjI2Ni03ZjgwOTFhMmIzYzQifV19",
+        "payload": "eyJfdHlwZSI6Imh0dHBzOi8vaW4tdG90by5pby9TdGF0ZW1lbnQvdjEiLCJwcmVkaWNhdGUiOnsiYm9keSI6eyJhdCI6IjIwMjYtMTItMjlUMTQ6MDU6MDBaIiwiZHJpdmUiOiI0ZGRhMjk2My03N2ZhLTg2YzktYTA1Ny0wMzMzZjA1ODc3OTEiLCJsYXVuY2giOiJsY2gtZDA0MjQwOTk1ODg3N2M1NzNjNTViNDc5MGE3YmVlMjkiLCJtZXNzYWdlIjoiMDE5YjZhMTQtOTQwMC03ZDU1LWIyNjYtN2Y4MDkxYTJiM2M0In19LCJwcmVkaWNhdGVUeXBlIjoiaHR0cHM6Ly9ib29tZHJpdmUuZGV2L2NsYWltL21lc3NhZ2UvdjIiLCJzdWJqZWN0IjpbeyJkaWdlc3QiOnsic2hhMjU2IjoiZmY5ZDJjNjdhYTM2YzM2YjRhMDJmZThjMWY5MzRmZTI2M2ZlMGRlMTJmOTcwMTk3MmY1MjBkNTA3YTc3ZWQ2NyJ9LCJuYW1lIjoiMDE5YjZhMTQtOTQwMC03ZDU1LWIyNjYtN2Y4MDkxYTJiM2M0In1dfQ==",
         "signatures": [
           {
-            "keyid": "SHA256:HwvrC2jrifxQWpjMOsNhqiUQ4MjQAbCS4gSsIWKGCKc",
-            "sig": "U1NIU0lHAAAAAQAAAIwAAAAic2stZWNkc2Etc2hhMi1uaXN0cDI1NkBvcGVuc3NoLmNvbQAAAAhuaXN0cDI1NgAAAEEEC2DHOgmoR5YmzTi/wYlFA0c07wKIcejKJsCKVugabLQIkSty8RTFBtrcfF3dgXCwLrLXqPuGO86aS+LA638tDgAAABFhcHAuYm9vbWRyaXZlLmRldgAAAAx0aW1iZXItY2xhaW0AAAAAAAAABnNoYTUxMgAAAHgAAAAic2stZWNkc2Etc2hhMi1uaXN0cDI1NkBvcGVuc3NoLmNvbQAAAEkAAAAgHMTgK+jBPkzMQqZqy1dDOZVVaDDxXhgsauGhYeSe78MAAAAhAIqbiNOp5W96wBGH3lixAbJag9C1qVB/aM2l+bD67ToiAQAAAAE="
+            "keyid": "SHA256:bbXpuKG6zhzdmnxq256TlqzFBzRl2f6OOg722cYNbU8",
+            "sig": "U1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURoAAAAMdGltYmVyLWNsYWltAAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQJcMkVl00iQyhgPs+c21pyxlwww4CqYDcwmL8iNMS6t70GEUOEfSTeVT/LzarXXlMsHUrXiP/4FG94wzqEUJFAE="
           }
         ]
       },

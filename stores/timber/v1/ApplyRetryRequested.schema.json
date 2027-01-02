@@ -1,17 +1,17 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "An ask",
-  "description": "A person asked to try an installation's apply again. The store takes an ask that names a member from that member alone. It counts only where its start is the newest that counts of the installation, or, where it follows a pattern, of the installation and the start's channel, and lapsed or ended, whatever its answer was. So a person can also put back a version that somebody changed by hand at its target. A second ask for the same start counts for nothing. It isn't signed: it moves no channel, and timber checks the version's approval again at the run that it leads to. An event whose installation is another than its start's counts for nothing.",
+  "description": "A person asked to try an installation's apply again. The store takes an ask that names a member from that member alone. It counts only where its start is the newest that counts of the installation, or, where it follows a pattern, of the installation and the start's channel, and lapsed or ended, whatever its answer was. So a person can also put back a version that somebody changed by hand at its target. A second ask for the same start counts for nothing. Where the installation follows a pattern, an ask with no start counts for nothing. An ask that names no start counts only while no start of the installation counts, and leads to a start at try 1. It isn't signed: it moves no channel, and timber checks the version's approval again at the run that it leads to. An event whose installation is another than its start's counts for nothing.",
   "x-permission": "timber.ask",
   "type": "object",
   "additionalProperties": false,
-  "required": ["repository", "component", "installation", "start", "id", "member", "at"],
+  "required": ["repository", "component", "installation", "id", "member", "at"],
   "properties": {
     "repository": { "$ref": "shared.schema.json#/$defs/repository" },
     "component": { "$ref": "shared.schema.json#/$defs/component" },
     "installation": { "$ref": "shared.schema.json#/$defs/installation" },
     "start": {
-      "description": "The start to try again, by its id.",
+      "description": "The start to try again, by its id. Left out where no start of the installation counts, as where each deploy of it came before starts were recorded.",
       "$ref": "shared.schema.json#/$defs/start"
     },
     "id": {
@@ -45,6 +45,14 @@
       "id": "019b3e32-1b90-7d55-b266-7f8091a2b3c4",
       "member": null,
       "at": "2026-12-07T11:30:00Z"
+    },
+    {
+      "repository": "acme/app",
+      "component": "srv",
+      "installation": "production-eu",
+      "id": "019b3e33-2c00-7e66-8377-8091a2b3c4d5",
+      "member": null,
+      "at": "2026-12-07T11:45:00Z"
     }
   ]
 }

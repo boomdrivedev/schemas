@@ -5,7 +5,7 @@
   "x-permission": "rollway.propose",
   "type": "object",
   "additionalProperties": false,
-  "required": ["repositories", "place", "boom_point", "no_work", "at"],
+  "required": ["repositories", "place", "boom_point", "at"],
   "properties": {
     "repositories": {
       "description": "Each repository the run planned, whether it proposed work there or nothing.",
@@ -20,7 +20,7 @@
     },
     "boom_point": { "$ref": "shared.schema.json#/$defs/boom_point" },
     "no_work": {
-      "description": "Why a claim needs no work in a repository, one for each such claim and repository, from a run that made no proposal. Beside a proposal it is empty, since the proposal holds the reasons, so none stands twice. The reasons here stand with no yes.",
+      "description": "Not written. `v1.NoWorkFound` holds the reasons of a run that made no proposal. An older record holds them here, and is most often empty: why a claim needs no work in a repository, one for each such claim and repository. Those stand with no yes, as the others do.",
       "type": "array",
       "items": { "$ref": "shared.schema.json#/$defs/no_work" }
     },
@@ -31,8 +31,13 @@
       "repositories": ["acme/site", "boomdrivedev/timber"],
       "place": "0af7651916cd43dd8448eb211c80319c",
       "boom_point": 4725,
-      "no_work": [],
       "at": "2026-12-10T09:00:00Z"
+    },
+    {
+      "repositories": ["boomdrivedev/flume"],
+      "place": null,
+      "boom_point": 0,
+      "at": "2026-12-10T09:05:00Z"
     },
     {
       "repositories": ["boomdrivedev/flume"],

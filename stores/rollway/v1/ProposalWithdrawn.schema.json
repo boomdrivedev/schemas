@@ -24,7 +24,7 @@
       "maxLength": 400
     },
     "no_work": {
-      "description": "A reason for each claim, in its repository, that a unit of the proposal ever named, as the proposal was made or in one of its changes, also where that unit was dropped from it since. Left out is a claim that an open unit of the drive's plan names there without this proposal, so it is empty only where nothing is left after that. The reasons stand with no yes. Those that the proposal itself held don't stand, so they are given here once more.",
+      "description": "A reason for each claim, in its repository, that a unit of the proposal ever named, as the proposal was made or in one of its changes, also where that unit was dropped from it since. Left out is a claim that an open unit of the drive's plan names there without this proposal, so it is empty only where nothing is left after that. The reasons stand with no yes. Those that the proposal itself held don't stand, so they are given here once more. A run that takes back a plan gives its reasons here, and writes no `v1.NoWorkFound` of them.",
       "type": "array",
       "items": { "$ref": "shared.schema.json#/$defs/no_work" }
     },

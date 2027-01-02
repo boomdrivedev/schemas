@@ -14,6 +14,12 @@
       "$ref": "shared.schema.json#/$defs/name",
       "description": "The drive, by its id. `local` is the one that stays on this computer."
     },
+    "launch_id": {
+      "description": "The launch that the place was made of, by its id, or null for a place that no launch of a drive made. By it a computer knows each launch that it started. An older record lacks it.",
+      "type": ["string", "null"],
+      "minLength": 1,
+      "maxLength": 200
+    },
     "path": {
       "$ref": "shared.schema.json#/$defs/host_path",
       "description": "The place's folder."
@@ -44,6 +50,16 @@
       "location_path": "/work/places",
       "cause": "019b5400-0001-7a3c-9e21-4f0d6b7c8a91",
       "at": "2026-12-25T09:30:00Z"
+    },
+    {
+      "place": "4bf92f3577b34da6a3ce929d0e0e4736",
+      "drive_id": "4dda2963-77fa-86c9-a057-0333f0587791",
+      "launch_id": "lch-3f2a9c41d07e5b86a1c4e9f02d7b6a35",
+      "path": "/work/places/a/fix-the-footer-3f2a9c",
+      "repository_path": "/work/clones/site",
+      "location_path": "/work/places",
+      "cause": "019b5400-0002-7a3c-9e21-4f0d6b7c8a91",
+      "at": "2026-12-25T09:35:00Z"
     }
   ]
 }

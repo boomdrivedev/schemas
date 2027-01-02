@@ -50,7 +50,7 @@
       "$ref": "shared.schema.json#/$defs/time"
     },
     "touch": {
-      "description": "The member's signature by a key that stands for them in the account's ledger: an armored `sshsig` in the namespace `boomdrive`, by a security key or a passkey that shows that a person was present, over the lines `boomdrive/1`, `terminal-opened`, the digest of the ledger's domain, `sha256:` and 64 lowercase hexadecimal digits, the drive, the member, `key` and `touched_at`, each ending in a newline.",
+      "description": "The member's signature by a key that the account's ledger lets sign this for the member, which shows that a person was present: an armored `sshsig` in the namespace `boomdrive`, over the lines `boomdrive/1`, `terminal-opened`, the digest of the ledger's domain, `sha256:` and 64 lowercase hexadecimal digits, the drive, the member, `key` and `touched_at`, each ending in a newline.",
       "type": "string",
       "minLength": 1,
       "maxLength": 8192

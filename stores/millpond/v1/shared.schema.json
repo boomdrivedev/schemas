@@ -254,7 +254,7 @@
           "$ref": "#/$defs/elaboration_kind"
         },
         "intents": {
-          "description": "The intents that the elaboration covers, one or more, each by its name, one that a join or an attach of the batch names.",
+          "description": "The intents that the elaboration covers, one or more, each by its name: a new intent that a join of the batch names, or one in progress.",
           "type": "array",
           "minItems": 1,
           "items": {
@@ -269,8 +269,19 @@
             "pattern": "^[a-z0-9]+(-[a-z0-9]+)*@[0-9a-f]{12}$"
           }
         },
+        "signals": {
+          "description": "The signals of the batch whose words the elaboration takes up, in the batch's order. Empty where it takes up none: it is the agent's own idea, and `why` says what led to it. An older record lacks the field, which says neither.",
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+            "description": "The signal, `<key>#<n>`, as a take's join gives it.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
         "why": {
-          "description": "Why this kind, in one sentence, as the intent's card shows it.",
+          "description": "Why this elaboration, in one sentence, as its card shows it.",
           "type": "string",
           "minLength": 1,
           "maxLength": 300

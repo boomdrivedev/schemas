@@ -89,7 +89,7 @@
       }
     },
     "bolt": {
-      "description": "A bolt that a proposal touches: its id, its repository, its name, its goal, and whether the proposal makes it new or adds to it open.",
+      "description": "A bolt that a proposal touches: its id, its repository, its name, its goal, whether the proposal makes it new or adds to it open, and the promotion policy that the plan names for a new one, if any.",
       "type": "object",
       "additionalProperties": false,
       "required": ["bolt", "repository", "name", "goal", "new"],
@@ -104,6 +104,10 @@
         "new": {
           "description": "Whether the proposal makes the bolt, or touches an open one.",
           "type": "boolean"
+        },
+        "policy": {
+          "description": "The promotion policy that the plan names for a new bolt: a yes to the proposal approves it too. Left out of a new bolt, the plan names none, and the bolt takes its branch's. An open bolt, whose `new` is false, never has one here, and a plan changes nothing of its policy: only a member's signed `v1.BoltPolicySet` does, and Rollway refuses a plan that names one.",
+          "$ref": "#/$defs/policy"
         }
       }
     },
@@ -284,6 +288,10 @@
               "items": { "type": "string", "minLength": 1, "maxLength": 1000 }
             }
           }
+        },
+        "unit": {
+          "description": "The unit of the drive's plan that makes the claim hold there, where the reason rests on one that is in work already. Such a reason stands only while that unit is in work or merged. It is left out where the reason rests on no unit.",
+          "$ref": "#/$defs/id"
         }
       }
     },
@@ -531,7 +539,11 @@
             "bolt": { "$ref": "#/$defs/id" },
             "repository": { "$ref": "#/$defs/repository" },
             "name": { "$ref": "#/$defs/name" },
-            "goal": { "$ref": "#/$defs/words" }
+            "goal": { "$ref": "#/$defs/words" },
+            "policy": {
+              "description": "The promotion policy that the change names for the new bolt, as the `policy` of the proposal's own new bolts. Left out, it names none.",
+              "$ref": "#/$defs/policy"
+            }
           }
         },
         {
@@ -776,13 +788,13 @@
       }
     },
     "act_signature": {
-      "description": "A member's act, signed: an armored SSH signature in the namespace `rollway`, by the member's passkey or security key, over the RFC 8785 JSON, in UTF-8, of the event's arguments without `signature`. Nothing is signed that the event does not hold, and the event holds nothing but the signature that is not signed. The key that the signature carries names the member, by the Account's ledger.",
+      "description": "A member's act, signed: an armored SSH signature in the namespace `rollway`, by a key that the account's ledger lets sign this for the member, over the RFC 8785 JSON, in UTF-8, of the event's arguments without `signature`. Nothing is signed that the event does not hold, and the event holds nothing but the signature that is not signed. The key that the signature carries names the member, by the Account's ledger.",
       "type": "string",
       "maxLength": 4000,
       "pattern": "^-----BEGIN SSH SIGNATURE-----\n[A-Za-z0-9+/=\n]+\n-----END SSH SIGNATURE-----\n?$"
     },
     "proposal_hash": {
-      "description": "A proposal as its last change leaves it, by its hash: the SHA-256, in 64 lowercase hexadecimal digits, of the RFC 8785 JSON, in UTF-8, of one object. Its fields are `format`, `rollway-proposal/1`; `proposal`, the proposal's id; `repositories`, in the order of their text; `changes`, the number of the proposal's last change, or 0; `bolts`, in the order of their ids, each with `bolt`, `repository`, `name`, `goal` and `new`; `units`, in the order of their ids, each with `does`, `id`, `repository`, `bolt`, `name`, `kind`, `words`, `points`, `claims` and `waits`, its claims in the order of their text, and its waits whole, in the order of the bytes of each one's own RFC 8785 JSON; `no_work`, the proposal's reasons that nothing is needed, whole, in the order of `repository` and then `claim`; and `milestones`, with `new` in the order of the event's own list, which nobody sorts, since the yes gives the new milestones that order, and `places` in the order of `claim` and then of the bytes of each one's own RFC 8785 JSON, each whole. A field with no value is null, and a list with none is empty: neither is left out. The order is that of the bytes. The proposal's answers and its parts are not in it, so an answer to one part refuses no answer to another; nor are its reasons, its point and its place, which no event changes.",
+      "description": "A proposal as its last change leaves it, by its hash: the SHA-256, in 64 lowercase hexadecimal digits, of the RFC 8785 JSON, in UTF-8, of one object. Its fields are `format`, `rollway-proposal/1`; `proposal`, the proposal's id; `repositories`, in the order of their text; `changes`, the number of the proposal's last change, or 0; `bolts`, in the order of their ids, each with `bolt`, `repository`, `name`, `goal` and `new`, and with `policy` only where the plan names one; `units`, in the order of their ids, each with `does`, `id`, `repository`, `bolt`, `name`, `kind`, `words`, `points`, `claims` and `waits`, its claims in the order of their text, and its waits whole, in the order of the bytes of each one's own RFC 8785 JSON; `no_work`, the proposal's reasons that nothing is needed, whole, in the order of `repository` and then `claim`, each with `unit` only where it names one; and `milestones`, with `new` in the order of the event's own list, which nobody sorts, since the yes gives the new milestones that order, and `places` in the order of `claim` and then of the bytes of each one's own RFC 8785 JSON, each whole. A field with no value is null, and a list with none is empty: neither is left out. The order is that of the bytes. The proposal's answers and its parts are not in it, so an answer to one part refuses no answer to another; nor are its reasons, its point and its place, which no event changes.",
       "type": "string",
       "pattern": "^[0-9a-f]{64}$"
     },

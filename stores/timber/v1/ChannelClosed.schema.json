@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "A closed channel",
-  "description": "timber closed a channel because the branch whose merges moved it was deleted: the channel, that branch and when. A close is the last act on the channel's chain, and the deleted branch's run carries no publish.",
-  "x-permission": "timber.promote",
+  "description": "A channel closed, because the branch whose merges moved it was deleted: the channel, that branch and when. The store's own object writes it, once sluice's store of the drive says that the branch was deleted, and nobody else: no principal holds its permission. A close is the last act on the channel's chain.",
+  "x-permission": "timber.lapse",
   "type": "object",
   "additionalProperties": false,
   "required": ["repository", "component", "channel", "branch", "at"],
@@ -14,7 +14,7 @@
       "$ref": "shared.schema.json#/$defs/component"
     },
     "channel": {
-      "description": "The channel timber closed.",
+      "description": "The channel that closed.",
       "$ref": "shared.schema.json#/$defs/channel"
     },
     "branch": {
@@ -23,7 +23,7 @@
       "minLength": 1
     },
     "at": {
-      "description": "When timber closed the channel.",
+      "description": "When the channel closed.",
       "type": "string",
       "format": "date-time"
     }

@@ -239,9 +239,9 @@
       "pattern": "^[^/\\r\\n][^\\r\\n]*$"
     },
     "ended": {
-      "description": "Why a place's work ended: its submission landed, it was dropped, it was done, or its launch made no place.",
+      "description": "Why a place's work ended: its submission landed, it was dropped, it was done, its launch made no place, or it failed. `failed`: the place reached a final state that its kind names `failed`.",
       "type": "string",
-      "enum": ["landed", "dropped", "done", "refused"]
+      "enum": ["landed", "dropped", "done", "refused", "failed"]
     },
     "entry": {
       "description": "A submission in the merge queue: its number, and its branch or null.",
@@ -301,9 +301,9 @@
       ]
     },
     "fix_outcome": {
-      "description": "How a fix ended: it landed, it was dropped, or its launch was refused.",
+      "description": "How a fix ended: it landed, it was dropped, its launch was refused, or it failed. `failed`: the place reached a final state that its kind names `failed`.",
       "type": "string",
-      "enum": ["landed", "dropped", "refused"]
+      "enum": ["landed", "dropped", "refused", "failed"]
     },
     "fix_ref_or_none": {
       "description": "The base place that a fix is for, the fix's number there, and its cause. Or null.",
@@ -353,6 +353,16 @@
       "type": ["integer", "null"],
       "minimum": 0,
       "maximum": 9007199254740991
+    },
+    "intents": {
+      "description": "Intents of Boom's, each at one version, as `<name>@<version>`: its name in lowercase words joined by hyphens, and the 12 hexadecimal digits of its version.",
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "string",
+        "maxLength": 200,
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*@[0-9a-f]{12}$"
+      }
     },
     "intent_or_none": {
       "description": "The intent that a place serves: its name, and its digest. The SHA-256 of its document, or null where the launch gave a name alone. Or null.",

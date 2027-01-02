@@ -88,7 +88,7 @@
       }
     },
     "elaborations": {
-      "description": "Curation's choice of an elaboration for each new intent, and for an intent in progress to which the batch adds something new. Each new intent stands in one entry.",
+      "description": "Curation's choice of one or more elaborations for each new intent, and for an intent in progress. Each new intent stands in one entry or more, and each entry waits for its own yes. An entry has no id of its own: it is its batch and its place in this list, which never changes. The id of an elaboration that is proposed from it is made from both. Where an intent stands in one entry of the batch alone, that id is made of the intent and the batch, as it is made today, so that no answer is asked twice.",
       "type": "array",
       "items": {
         "$ref": "shared.schema.json#/$defs/elaboration"
@@ -150,6 +150,9 @@
           "kind": "ruling",
           "intents": [
             "the-shop-has-one-page"
+          ],
+          "signals": [
+            "palette/dlv-3f9c2a7e5b1d4c8a9e0f6b2d7a4c1e85#1"
           ],
           "why": "The words state the rule whole.",
           "questions": []

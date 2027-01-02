@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Claims that need no work found",
+  "description": "A planning run that made no proposal looked at due claims and found that each needs no work in a repository. Its reasons stand with no yes. Each entry counts by itself, by its repository and its claim. A run may write more than one event. Beside a proposal the proposal holds the reasons, and a run that takes one back gives them in its `v1.ProposalWithdrawn`, so none stands twice. Of the records of one rule in one repository, of either event, the newest in the store's order counts.",
+  "x-permission": "rollway.propose",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["place", "at", "no_work"],
+  "properties": {
+    "place": {
+      "description": "The planning run's place, by its id in flume's store, or null where its brief named none.",
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "at": { "description": "When the run wrote it.", "$ref": "shared.schema.json#/$defs/time" },
+    "no_work": {
+      "description": "Why each claim needs no work in its repository.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "items": { "$ref": "shared.schema.json#/$defs/no_work" }
+    }
+  },
+  "examples": [
+    {
+      "place": "0af7651916cd43dd8448eb211c80319c",
+      "at": "2027-01-01T09:00:00Z",
+      "no_work": [
+        {
+          "repository": "acme/bakery",
+          "claim": "the-opening-hours-stand-on-the-front-page@a1b2c3d4e5f6",
+          "why": "The front page shows the opening hours already.",
+          "looked_at": {
+            "revision": "77b0e3d9a1c2b3d4e5f6a7b8c9d0e1f2a3b4c5d6",
+            "paths": ["src/pages/index.html"]
+          }
+        }
+      ]
+    },
+    {
+      "place": null,
+      "at": "2027-01-01T11:20:00Z",
+      "no_work": [
+        {
+          "repository": "acme/bakery",
+          "claim": "each-screen-has-a-title@0a1b2c3d4e5f",
+          "why": "The repository has no screen.",
+          "looked_at": {
+            "revision": "77b0e3d9a1c2b3d4e5f6a7b8c9d0e1f2a3b4c5d6",
+            "paths": []
+          }
+        },
+        {
+          "repository": "acme/bakery",
+          "claim": "each-baker-has-a-page@3f9c0a1b2d4e",
+          "why": "The unit that builds the bakers' pages makes it hold.",
+          "looked_at": {
+            "revision": "77b0e3d9a1c2b3d4e5f6a7b8c9d0e1f2a3b4c5d6",
+            "paths": []
+          },
+          "unit": "554bbe2532433dc4b4c79ab0d4fa6780"
+        }
+      ]
+    }
+  ]
+}

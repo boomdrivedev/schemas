@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A claim's planning blocked",
+  "description": "No event ends it. A planning run was given a due claim and made no unit for it in a repository, since something that nobody has said or given yet is needed first. It is no part of a proposal: no answer to one approves, drops or ends it. It stands until a unit there names the claim, a later run finds that the claim needs no work there, or the claim's version is no longer the accepted one. Of the records of one rule in one repository, of either event, the newest in the store's order counts.",
+  "x-permission": "rollway.propose",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["repository", "claim", "subject", "needs", "place", "at"],
+  "properties": {
+    "repository": {
+      "description": "The repository in which the run made no unit for the claim.",
+      "$ref": "shared.schema.json#/$defs/repository"
+    },
+    "claim": {
+      "description": "The due claim, by the version that the run was given.",
+      "$ref": "shared.schema.json#/$defs/record"
+    },
+    "subject": {
+      "description": "What the work is called to a person, in words, on one line and with no control character. It names no bolt and no unit, and a later plan can give the work another name.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]*$"
+    },
+    "needs": {
+      "description": "What is needed before the work can be planned, the first needed first.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["words"],
+        "properties": {
+          "words": {
+            "description": "One thing that is needed, on one line and with no control character. It says what is needed, and never who gives it, where, or what happens then.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400,
+            "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]*$"
+          }
+        }
+      }
+    },
+    "place": {
+      "description": "The planning run's place, by its id in flume's store, or null where its brief named none.",
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "at": { "description": "When the run wrote it.", "$ref": "shared.schema.json#/$defs/time" }
+  },
+  "examples": [
+    {
+      "repository": "acme/bakery",
+      "claim": "each-baker-has-a-page@3f9c0a1b2d4e",
+      "subject": "Meet the bakers",
+      "needs": [
+        { "words": "which breads each baker is known for" },
+        { "words": "a photo of each baker" }
+      ],
+      "place": "0af7651916cd43dd8448eb211c80319c",
+      "at": "2027-01-01T09:00:00Z"
+    },
+    {
+      "repository": "acme/bakery",
+      "claim": "each-baker-has-a-page@3f9c0a1b2d4e",
+      "subject": "Meet the bakers",
+      "needs": [{ "words": "a go-ahead for the bakers' pages" }],
+      "place": null,
+      "at": "2027-01-02T10:30:00Z"
+    }
+  ]
+}

@@ -1,0 +1,283 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "An alert reported",
+  "description": "An outside source reported an alert: that it is open, or that it cleared. An alert is one `source`, one `group` and one `opening`, and `from` is no part of what names it, so a source can move to another computer. It is open from its first `open`. It is over from its first `cleared`, whatever comes after or came before: once an opening is cleared, it stays cleared. A report with the source `sluice` counts only from the cloud, and one with the source `millpond` only from a computer. Any other counts only from the computer that the drive's settings name for that source, and the name is what is compared. The cloud takes no push from a computer that says that it is the cloud, or whose `source` is `sluice`. The alert's capture is made once, from its first `open` in the store's order. Its key is `<source>/` and the first 32 hexadecimal digits of the SHA-256 of the RFC 8785 JSON of the list `[source, group, opening]`, in UTF-8. A later report changes no capture. An `open` that stands after a `cleared` of its opening makes no capture. The page still shows the alert, as over. `about`, `severity` and `title` are those of the alert's newest report: the newest is the one with the latest `happened_at`, and of two alike the later in the store's order. What doesn't fit a field, its writer replaces, so that no alert is lost for it. It starts no work.",
+  "x-permission": "millpond.report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "from",
+    "source",
+    "group",
+    "opening",
+    "state",
+    "times",
+    "title",
+    "severity",
+    "url",
+    "about",
+    "facts",
+    "words",
+    "happened_at",
+    "at"
+  ],
+  "properties": {
+    "from": {
+      "description": "Who reported it, by the tag `by`: the drive's cloud, or a computer's adapter.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["by"],
+          "properties": {
+            "by": { "const": "cloud" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["by", "computer", "host"],
+          "properties": {
+            "by": { "const": "computer" },
+            "computer": {
+              "description": "The computer's name, as its `host.toml` gives it, on one line. The drive's settings name an adapter's computer by it.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]*$"
+            },
+            "host": {
+              "description": "The computer's id as the cloud names it, `hst-` and 32 hexadecimal digits in lower case, or null where the computer has no account.",
+              "type": ["string", "null"],
+              "pattern": "^hst-[0-9a-f]{32}$"
+            }
+          }
+        }
+      ]
+    },
+    "source": {
+      "description": "The name that the drive gives this source. Two accounts at one service are two sources, since their ids can be the same. `sluice` is the cloud's word of a check that failed after a merge, and `millpond` is Millpond's own, of a source that it can't read.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z0-9][a-z0-9_-]*$"
+    },
+    "group": {
+      "description": "The source's own grouping id, as it gave it, on one line. A longer one is replaced by its SHA-256. For the source `sluice` it names the platform too, so that a pass on one platform clears no failure on another. For the source `millpond` it holds the computer's name too, as `from` gives it, so that two computers that read one source have two alerts.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]*$"
+    },
+    "opening": {
+      "description": "What tells this opening from an earlier one of the same group, on one line: the alert's cycle, or the commit where a check first failed. An opening is never used again once it was cleared. Where the source gives none, it is the time of the first report of this fault, as its writer saw it.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]*$"
+    },
+    "state": {
+      "description": "`open` or `cleared`, in lowercase words joined by `_`. The list can grow: a reader that does not know the word changes nothing in what it shows, and takes no capture.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(_[a-z0-9]+)*$"
+    },
+    "times": {
+      "description": "How often the source has reported this opening, this report included. The greatest number counts.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "title": {
+      "description": "What it is, in the source's words, on one line.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]*$"
+    },
+    "severity": {
+      "description": "The source's own word for how bad it is, on one line, and never ours, or null where it gives none.",
+      "type": ["string", "null"],
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]*$"
+    },
+    "url": {
+      "description": "The link to it at the source, which begins with `https://` or `http://` and is on one line, or null where there is none.",
+      "type": ["string", "null"],
+      "maxLength": 2000,
+      "pattern": "^https?://[^\\x00-\\x1f\\x7f-\\x9f]*$"
+    },
+    "about": {
+      "description": "What it is about, each a repository, with the component, the installation and the version where the source tells them. Empty means that it is about no repository.",
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["repository"],
+        "properties": {
+          "repository": {
+            "$ref": "shared.schema.json#/$defs/repository"
+          },
+          "component": {
+            "description": "The component of the repository. Left out where the source tells none. It is on one line.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]*$"
+          },
+          "installation": {
+            "description": "The installation of the component. Left out where the source tells none. It is on one line.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]*$"
+          },
+          "version": {
+            "description": "The version of the component. Left out where the source tells none. It is on one line.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]*$"
+          }
+        }
+      }
+    },
+    "facts": {
+      "description": "What this source alone knows, each fact by its name. The rules of the inbox match on them.",
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "value"],
+        "properties": {
+          "name": {
+            "description": "The fact's name: lowercase letters, digits, `_` and `-`.",
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^[a-z0-9_-]+$"
+          },
+          "value": {
+            "description": "The fact, on one line.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]*$"
+          }
+        }
+      }
+    },
+    "words": {
+      "description": "What else the source says, or null. It may hold line ends, and no other control character.",
+      "type": ["string", "null"],
+      "maxLength": 4000,
+      "pattern": "^[^\\x00-\\x09\\x0b\\x0c\\x0e-\\x1f\\x7f-\\x9f]*$"
+    },
+    "happened_at": {
+      "description": "When it happened, at the source.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "at": {
+      "description": "When the report was written here.",
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "examples": [
+    {
+      "from": { "by": "cloud" },
+      "source": "sluice",
+      "group": "acme/shop main cli:test linux-x86_64",
+      "opening": "3f1c0b7a9d2e4c6f8a1b3d5e7f9012345678abcd",
+      "state": "open",
+      "times": 1,
+      "title": "cli:test failed on main",
+      "severity": null,
+      "url": null,
+      "about": [{ "repository": "acme/shop" }],
+      "facts": [
+        { "name": "branch", "value": "main" },
+        {
+          "name": "commit",
+          "value": "3f1c0b7a9d2e4c6f8a1b3d5e7f9012345678abcd"
+        },
+        { "name": "check", "value": "cli:test" },
+        { "name": "platform", "value": "linux-x86_64" },
+        { "name": "run", "value": "c17/0" },
+        {
+          "name": "output_sha256",
+          "value": "5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c"
+        },
+        { "name": "output_host", "value": "build-1" }
+      ],
+      "words": "cli::a_refund_is_refused",
+      "happened_at": "2027-01-02T09:20:00Z",
+      "at": "2027-01-02T09:20:04Z"
+    },
+    {
+      "from": {
+        "by": "computer",
+        "computer": "build-1",
+        "host": "hst-0123456789abcdef0123456789abcdef"
+      },
+      "source": "datadog",
+      "group": "monitor:8812/env:production",
+      "opening": "2027-01-02T11:04:00Z",
+      "state": "cleared",
+      "times": 41,
+      "title": "Checkout answers slowly",
+      "severity": "P2",
+      "url": "https://monitoring.example.com/monitors/8812",
+      "about": [
+        {
+          "repository": "acme/shop",
+          "component": "web",
+          "installation": "production",
+          "version": "1.42.0"
+        }
+      ],
+      "facts": [],
+      "words": null,
+      "happened_at": "2027-01-02T11:52:00Z",
+      "at": "2027-01-02T12:02:10Z"
+    },
+    {
+      "from": {
+        "by": "computer",
+        "computer": "build-1",
+        "host": "hst-0123456789abcdef0123456789abcdef"
+      },
+      "source": "github-advisories",
+      "group": "GHSA-0000-0000-0000",
+      "opening": "2027-01-01T18:40:00Z",
+      "state": "open",
+      "times": 1,
+      "title": "A package lets a caller read another's files",
+      "severity": "high",
+      "url": "https://github.com/advisories/GHSA-0000-0000-0000",
+      "about": [{ "repository": "acme/shop" }, { "repository": "acme/site" }],
+      "facts": [{ "name": "package", "value": "pkg:npm/example" }],
+      "words": "Fixed in version 4.2.1.\nEvery older version is affected.",
+      "happened_at": "2027-01-01T18:40:00Z",
+      "at": "2027-01-02T06:00:03Z"
+    },
+    {
+      "from": { "by": "computer", "computer": "build-2", "host": null },
+      "source": "millpond",
+      "group": "build-2 datadog",
+      "opening": "2027-01-02T08:10:00Z",
+      "state": "open",
+      "times": 3,
+      "title": "datadog can't be read from build-2",
+      "severity": null,
+      "url": null,
+      "about": [],
+      "facts": [{ "name": "source", "value": "datadog" }],
+      "words": "The key was refused.",
+      "happened_at": "2027-01-02T08:40:00Z",
+      "at": "2027-01-02T08:40:01Z"
+    }
+  ]
+}

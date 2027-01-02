@@ -1,34 +1,59 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "A bolt's policy set",
-  "description": "A member or an agent set a bolt's promotion policy, with no signature. The host that wrote the event gives who set it. A bolt with no such event takes its branch's policy.",
-  "x-permission": "rollway.plan",
+  "description": "A member set a bolt's promotion policy, by an act that they sign. An event with no signature, as each older record is, counts for nothing, whoever `by` names. An agent that wants a bolt to wait asks a member. No event sets a manual bolt back to `auto`: an approval is the one way that it lands. A bolt with no event that counts takes the policy that its approved plan names, else its branch's. A signed one is a signed act of the form `rollway-act/1` and holds every field: the member signs every field of it but `signature`.",
+  "x-permission": "rollway.answer",
   "type": "object",
   "additionalProperties": false,
   "required": ["bolt", "policy", "by", "at"],
   "properties": {
+    "format": {
+      "description": "The form of the signed act, with its version. An unsigned record lacks it.",
+      "const": "rollway-act/1"
+    },
+    "act": {
+      "description": "Which act it is: the event's name without its version, so that the bytes of one act are never those of another. An unsigned record lacks it.",
+      "const": "BoltPolicySet"
+    },
+    "drive": { "$ref": "shared.schema.json#/$defs/drive" },
     "bolt": { "$ref": "shared.schema.json#/$defs/id" },
     "policy": { "$ref": "shared.schema.json#/$defs/policy" },
     "by": {
-      "description": "Who set it: a member's id, or the id of the place whose agent set it.",
+      "description": "The member who set it, by their member id, whom the key of the signature names too. An unsigned record can name the place of an agent.",
       "type": "string",
       "minLength": 1,
       "maxLength": 200
     },
+    "read_up_to": { "$ref": "shared.schema.json#/$defs/read_up_to" },
+    "signers_last_act": {
+      "description": "The SHA-256 of the signed bytes of the signer's act before this one in this store, by any key of the same member, in 64 lowercase hexadecimal digits, or null for their first. An unsigned record lacks it.",
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "signature": { "$ref": "shared.schema.json#/$defs/act_signature" },
     "at": { "description": "When it was set.", "$ref": "shared.schema.json#/$defs/time" }
   },
   "examples": [
+    {
+      "format": "rollway-act/1",
+      "act": "BoltPolicySet",
+      "drive": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "bolt": "a2fd697b8fc88845934e3ac225cbf08d",
+      "policy": "manual",
+      "by": "mbr-0b6f4d2e-5c1a-4e8b-9f3d-7a2c6e1b8d40",
+      "read_up_to": {
+        "number": 59,
+        "head": "6b1d0c5f8e2a4937b6c8d0e1f2a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5"
+      },
+      "signers_last_act": "bdd338ed266ead1344e3620c653ad53d30c4c5b742eb73c913ebbc7313350ced",
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg11qYAYKxCrfVS/7TyWQHOg7hcv\nPapiMlrwIaaPcHURoAAAAHcm9sbHdheQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQy\nNTUxOQAAAEBYMgfSaOD/RuFdiEq4mHfkQ7VjVEj0/1Mxs1BSHTxuWBoooFSmDFxZ0252mR\nGnr/MhHg06FZBYTo6zpAiX2A0N\n-----END SSH SIGNATURE-----\n",
+      "at": "2026-12-24T12:31:00Z"
+    },
     {
       "bolt": "8a1f3c5e7b9d2f4a6c8e0b1d3f5a7c9e",
       "policy": "manual",
       "by": "member-7f3a",
       "at": "2026-12-12T09:00:00Z"
-    },
-    {
-      "bolt": "8a1f3c5e7b9d2f4a6c8e0b1d3f5a7c9e",
-      "policy": "manual",
-      "by": "0af7651916cd43dd8448eb211c80319c",
-      "at": "2026-12-12T09:05:00Z"
     }
   ]
 }

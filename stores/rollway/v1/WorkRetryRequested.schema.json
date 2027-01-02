@@ -1,12 +1,21 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "A retry of a unit or a bolt requested",
-  "description": "A member or an agent asked for work to be tried again. It answers one of two things: a launch that ended with nothing merged, and then `request_number` is null; or a bolt's request to merge that has the status `failed` or `rejected`, whose launch has not ended, and then `request_number` is that request's number. A request that comes twice, or late, names an end or a failure that has its answer, and does nothing. Exactly one of `member` and `place` is given, and the other is null. It carries no signature.",
+  "description": "A member or an agent asked for work to be tried again. It answers one of two things: a launch that ended with nothing merged, and then `request_number` is null; or a bolt's request to merge that has the status `failed` or `rejected`, whose launch has not ended, and then `request_number` is that request's number. It answers a launch's end once, or one request to merge once, by its number. One that comes twice, or late, names an end or a failure that has its answer, and does nothing. Exactly one of `member` and `place` is given, and the other is null. A member's retry counts only where it is signed by the key of that member: it is then a signed act of the form `rollway-act/1`, holds each field of one, and the member signs every field of it but `signature`. One with no signature counts only where it was written before its store knew signed ones. An agent's retry carries its place and has no signature, and none of the other fields of a signed act. Any other event counts for nothing.",
   "x-permission": "rollway.plan",
   "type": "object",
   "additionalProperties": false,
   "required": ["work", "launch", "request_number", "member", "place", "words", "at"],
   "properties": {
+    "format": {
+      "description": "The form of the signed act, with its version. A record with no signature lacks it.",
+      "const": "rollway-act/1"
+    },
+    "act": {
+      "description": "Which act it is: the event's name without its version, so that the bytes of one act are never those of another. A record with no signature lacks it.",
+      "const": "WorkRetryRequested"
+    },
+    "drive": { "$ref": "shared.schema.json#/$defs/drive" },
     "work": {
       "description": "What is to be tried again.",
       "$ref": "shared.schema.json#/$defs/work"
@@ -22,7 +31,7 @@
       "maximum": 9007199254740991
     },
     "member": {
-      "description": "The member who asked, by their id, or null where an agent asked.",
+      "description": "The member who asked, by their id, whom the key of the signature names too, or null where an agent asked.",
       "type": ["string", "null"],
       "minLength": 1,
       "maxLength": 200
@@ -38,16 +47,32 @@
       "minLength": 1,
       "maxLength": 8000
     },
+    "read_up_to": { "$ref": "shared.schema.json#/$defs/read_up_to" },
+    "signers_last_act": {
+      "description": "The SHA-256 of the signed bytes of the signer's act before this one in this store, by any key of the same member, in 64 lowercase hexadecimal digits, or null for their first. A record with no signature lacks it.",
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "signature": { "$ref": "shared.schema.json#/$defs/act_signature" },
     "at": { "description": "When it was asked.", "$ref": "shared.schema.json#/$defs/time" }
   },
   "examples": [
     {
+      "format": "rollway-act/1",
+      "act": "WorkRetryRequested",
+      "drive": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "work": { "type": "unit", "id": "c03bb9317777ad1c77de97aebe4b6ce5" },
       "launch": "lch-9ff5ace8b34aa3f1a6b413bf3caaae5b",
       "request_number": null,
       "member": "mbr-0b6f4d2e-5c1a-4e8b-9f3d-7a2c6e1b8d40",
       "place": null,
       "words": "Keep one row for each line, and name the columns as the page names them.",
+      "read_up_to": {
+        "number": 46,
+        "head": "02b5b731415738cdab644a8c17572203fa6e6fa0f7a22021b110bed1ece286c4"
+      },
+      "signers_last_act": "f8621aacb00b4833fbe99ed12a46fbe825e487b45bcf56b4a646daea140da418",
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg11qYAYKxCrfVS/7TyWQHOg7hcv\nPapiMlrwIaaPcHURoAAAAHcm9sbHdheQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQy\nNTUxOQAAAEA1ZddHwaPqKRuQ050aXIl32SdfQXJQ0u+71D+oAjqovu6P7JW1MEfBFgYlmn\n9hF12flLz3xc9gwv6EX2MxFekF\n-----END SSH SIGNATURE-----\n",
       "at": "2026-12-24T10:24:00Z"
     },
     {
@@ -60,13 +85,31 @@
       "at": "2026-12-24T11:15:00Z"
     },
     {
+      "format": "rollway-act/1",
+      "act": "WorkRetryRequested",
+      "drive": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "work": { "type": "bolt", "id": "a2fd697b8fc88845934e3ac225cbf08d" },
       "launch": "lch-6791e0ed211b1408b6d9da87523872c6",
       "request_number": 1,
       "member": "mbr-0b6f4d2e-5c1a-4e8b-9f3d-7a2c6e1b8d40",
       "place": null,
       "words": null,
+      "read_up_to": {
+        "number": 58,
+        "head": "3f9cb4be7f2f40a104de6f55a9debb738c42793b66f4ebb4a52aabebc13e7428"
+      },
+      "signers_last_act": "fc094e6dd177ea30e00b610b40973dd2ee9e35a40ae686a4ac6e9223cafc88d6",
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg11qYAYKxCrfVS/7TyWQHOg7hcv\nPapiMlrwIaaPcHURoAAAAHcm9sbHdheQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQy\nNTUxOQAAAEBKHeZEjiOLDro2VZK6TXYqNJPqUXNv74yvF40J2Fuw7opA+rxvzyiMdRq9nF\nAGPkyla+PV8pI26GJ/RnoctxYI\n-----END SSH SIGNATURE-----\n",
       "at": "2026-12-24T12:20:00Z"
+    },
+    {
+      "work": { "type": "unit", "id": "c03bb9317777ad1c77de97aebe4b6ce5" },
+      "launch": "lch-9ff5ace8b34aa3f1a6b413bf3caaae5b",
+      "request_number": null,
+      "member": "mbr-0b6f4d2e-5c1a-4e8b-9f3d-7a2c6e1b8d40",
+      "place": null,
+      "words": "Keep one row for each line, and name the columns as the page names them.",
+      "at": "2026-12-24T10:24:00Z"
     }
   ]
 }
